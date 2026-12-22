@@ -1,0 +1,176 @@
+import { isFunction } from "@auaust/toolkit";
+import { assemble } from "@auaust/toolkit/array";
+import { freeze } from "@auaust/toolkit/object";
+
+import { commandSource } from "#core/operations/commandSource.ts";
+import { loadDeclarations } from "#core/operations/loadDeclarations.ts";
+import { isEntry } from "#core/utils/isEntry.ts";
+import { listNames } from "#core/utils/listNames.ts";
+import type {
+  CommandMemory,
+  CommandSource,
+  ComposedProgram,
+  ExtensionDeclaration,
+  ExtensionSplit,
+  OptionDeclaration,
+  ParsingCommandDeclaration,
+  ProgramDeclaration,
+  ResolutionSettings,
+} from "#core/types";
+import type { Output } from "#scenarios";
+
+function toGroup(
+  { name, options, commands }: ExtensionDeclaration,
+  output: Pick<Output, "scenarios">,
+): ParsingCommandDeclaration {
+  return freeze({
+    kind: "parsing",
+    name: `${name} extension`,
+    aliases: freeze([]),
+    annotations: freeze([]),
+    arguments: freeze([]),
+    options: freeze(
+      options.map((source) => {
+        return isFunction(source) ? () => source(output) : source;
+      }),
+    ),
+    subcommands: commands,
+  });
+}
+
+/**
+ * Records in `owners` the names `group` declares or mounts, their declarer
+ * being `declarer`.
+ *
+ * @throws {TypeError} When another declarer holds one of them.
+ * @confined
+ */
+function claimNames(
+  owners: Map<string, string>,
+  group: ParsingCommandDeclaration,
+  declarer: string,
+): void {
+  for (const name of group.subcommands.filter(isEntry).flatMap(listNames)) {
+    const owner = owners.get(name) ?? declarer;
+
+    if (owner !== declarer) {
+      throw new TypeError(
+        `The ${owner} and the ${declarer} both declare the ${name} command`,
+      );
+    }
+
+    owners.set(name, declarer);
+  }
+}
+
+/**
+ * @throws {TypeError} When `extension` acts on an option it does not declare.
+ */
+function checkTriggers(
+  { name, split, set, takeOver, wrap }: ExtensionDeclaration,
+  options: readonly OptionDeclaration[],
+): void {
+  const triggers = assemble(
+    split !== undefined && [split.option],
+    set?.options,
+    set?.debugOption !== undefined && [set.debugOption],
+    takeOver?.options,
+    wrap?.options,
+  );
+
+  for (const trigger of triggers) {
+    if (!options.some((option) => option.name === trigger)) {
+      throw new TypeError(
+        `The ${name} extension acts on the --${trigger} option, which it does not declare`,
+      );
+    }
+  }
+}
+
+async function compose(
+  program: ProgramDeclaration,
+  { output, extensions = [] }: ResolutionSettings,
+  { reader }: CommandMemory,
+): Promise<ComposedProgram> {
+  const { root } = program;
+  const options = new Map<OptionDeclaration, ExtensionDeclaration>();
+  const triggers = new Set<OptionDeclaration>();
+  const separators = new Map<OptionDeclaration, ExtensionSplit>();
+  const sources: CommandSource[] = [];
+  const owners = new Map<string, string>();
+
+  if (root.kind === "parsing") {
+    claimNames(owners, root, `${root.name} program`);
+  }
+
+  for (const extension of extensions) {
+    const group = toGroup(extension, output);
+
+    const loaded = await loadDeclarations(reader, group, freeze([]));
+
+    if (loaded.failures.options.length > 0) {
+      throw loaded.failures.options[0];
+    }
+
+    checkTriggers(extension, loaded.options);
+
+    for (const option of loaded.options) {
+      options.set(option, extension);
+
+      if (extension.takeOver?.options.includes(option.name)) {
+        triggers.add(option);
+      }
+
+      if (extension.split?.option === option.name) {
+        separators.set(option, extension.split);
+      }
+    }
+
+    if (group.subcommands.length === 0) {
+      continue;
+    }
+
+    claimNames(owners, group, group.name);
+
+    sources.push({
+      ...commandSource({ commands: group.subcommands, label: group.name }),
+      reserved: true,
+    });
+  }
+
+  const holdsCommands = root.kind === "parsing" && root.subcommands.length > 0;
+
+  return {
+    root: holdsCommands && sources.length > 0
+      ? freeze({
+          ...root,
+          subcommands: freeze([...root.subcommands, ...sources]),
+        })
+      : root,
+    options,
+    triggers,
+    separators,
+  };
+}
+
+/**
+ * Adds to `program` what the extensions of its run declare, once for as long
+ * as `memory` lives.
+ *
+ * @throws {TypeError} When two extensions, or one and the program's root, declare
+ * one command; when one acts on an option it does not declare.
+ * @throws {unknown} What an extension's options fail to load with.
+ */
+export function composeProgram(
+  program: ProgramDeclaration,
+  settings: ResolutionSettings,
+  memory: CommandMemory,
+): Promise<ComposedProgram> {
+  const composed = (
+    memory.composed.get(program) ?? compose(program, settings, memory)
+  );
+
+  memory.composed.set(program, composed);
+
+  return composed;
+}

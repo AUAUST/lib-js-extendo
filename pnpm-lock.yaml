@@ -184,10 +184,20 @@ settings:
 importers:
 
   .:
+    dependencies:
+      leven:
+        specifier: 4.1.0
+        version: 4.1.0
+      std-env:
+        specifier: ^4.3.0
+        version: 4.3.0
     devDependencies:
       '@auaust/engrenage':
         specifier: ^0.30.1
         version: 0.30.1(@changesets/cli@3.2.0)(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(@vitest/coverage-istanbul@5.1.2)(baseline-browser-mapping@2.11.46)(eslint@10.17.0(jiti@2.7.0))(jiti@2.7.0)(jscpd@5.4.4)(lefthook@2.3.3)(magicast@0.5.5)(node-releases@2.0.70)(prettier@3.10.3)(tsdown@0.23.11(tsx@4.23.16)(typescript@6.0.3))(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
+      '@auaust/toolkit':
+        specifier: ^0.10.1
+        version: 0.10.1
       '@changesets/cli':
         specifier: ^3.0.0
         version: 3.2.0
@@ -279,6 +289,10 @@ packages:
         optional: true
       vitest:
         optional: true
+
+  '@auaust/toolkit@0.10.1':
+    resolution: {integrity: sha512-c/aVQHOcxeYxEZsd3OakcrEObkMKSW0HXz01euRDIiP0Or4h9Mx2lqZHlNDjjwituA0msytJ+ge7Ex0XB/fuTA==}
+    engines: {node: '>=22'}
 
   '@babel/helper-string-parser@7.29.20':
     resolution: {integrity: sha512-sPRQqeKNPZPktD7DhGmytVyH0Ay2SSAMww5db18ElaHSYjeQAJU6sDteBQSNRK9lJyOMPReVD5AzsFDAE2vhew==}
@@ -2418,6 +2432,8 @@ snapshots:
       - magicast
       - supports-color
       - tsrs
+
+  '@auaust/toolkit@0.10.1': {}
 
   '@babel/helper-string-parser@7.29.20': {}
 

@@ -1,0 +1,21 @@
+import { describeDeclared } from "#extensions/help/operations/describeDeclared.ts";
+import { describeHelpOption } from "#extensions/help/operations/describeHelpOption.ts";
+import type { OptionDeclaration } from "#core";
+import type { HelpOption, HelpReading } from "#extensions/help/types";
+
+/**
+ * What help states of `options`, their texts and choices loaded.
+ */
+export function describeHelpOptions(
+  options: readonly OptionDeclaration[],
+  reading: HelpReading,
+): Promise<HelpOption[]> {
+  return Promise.all(
+    options.map(async (option) => {
+      return describeHelpOption(
+        option,
+        await describeDeclared(option, reading),
+      );
+    }),
+  );
+}

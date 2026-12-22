@@ -4,7 +4,19 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "paths": {
-      "@auaust/extendo": ["./src/entry.ts"]
+      "@auaust/extendo": ["./src/entry.ts"],
+      "@auaust/extendo/core": ["./src/core/entry.ts"],
+      "@auaust/extendo/discovery": ["./src/discovery/entry.ts"],
+      "@auaust/extendo/chain": ["./src/extensions/chain/entry.ts"],
+      "@auaust/extendo/help": ["./src/extensions/help/entry.ts"],
+      "@auaust/extendo/output": ["./src/extensions/output/entry.ts"],
+      "@auaust/extendo/timings": ["./src/extensions/timings/entry.ts"],
+      "@auaust/extendo/verbosity": ["./src/extensions/verbosity/entry.ts"],
+      "@auaust/extendo/version": ["./src/extensions/version/entry.ts"],
+      "@auaust/extendo/launch": ["./src/launch/entry.ts"],
+      "@auaust/extendo/reports": ["./src/reports/entry.ts"],
+      "@auaust/extendo/scenarios": ["./src/scenarios/entry.ts"],
+      "@auaust/extendo/testing": ["./src/testing/entry.ts"]
     }
   },
   "files": [],

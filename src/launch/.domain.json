@@ -1,0 +1,4 @@
+{
+  "purpose": "Launch a program from its executable: enable Node's module compile cache, then load the program and the run engine, so the cache covers them.",
+  "specifier": "launch"
+}

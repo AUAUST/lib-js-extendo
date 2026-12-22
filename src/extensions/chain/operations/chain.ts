@@ -1,0 +1,39 @@
+import { extension, option } from "#core";
+import { invocationSeparator } from "#extensions/chain/constants";
+import { isChainable } from "#extensions/chain/operations/isChainable.ts";
+
+/**
+ * The extension running several invocations in one process, `--next`
+ * separating them.
+ */
+export const chain = extension({
+  name: "chain",
+  options: option({
+    name: "next",
+    type: "boolean",
+    multiple: true,
+    description: `chain another invocation as ${invocationSeparator} <command path> [arguments] [options], run in order in one process; the first failure stops the rest, earlier ones keeping their effects; write --<option>=${invocationSeparator} for the text ${invocationSeparator}`,
+  }),
+  split: {
+    option: "next",
+    async engine() {
+      const {
+        chainEngine,
+      } = await import("#extensions/chain/operations/chainEngine.ts");
+
+      return chainEngine;
+    },
+  },
+  remark(command) {
+    const chainable = isChainable(command);
+
+    return {
+      data: { chainable },
+      ...(!chainable && {
+        text: command.kind === "forwarding"
+          ? "never chains"
+          : "never chains, nor does any command below it",
+      }),
+    };
+  },
+});

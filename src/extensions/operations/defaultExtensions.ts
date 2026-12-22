@@ -1,0 +1,19 @@
+import { freeze } from "@auaust/toolkit/object";
+
+import { chain } from "#extensions/chain";
+import { help } from "#extensions/help";
+import { output } from "#extensions/output";
+import { timings } from "#extensions/timings";
+import { verbosity } from "#extensions/verbosity";
+import type { ExtensionDeclaration } from "#core";
+
+/**
+ * The extensions a run given none uses, in the order help lists their options.
+ */
+export const defaultExtensions: readonly ExtensionDeclaration[] = freeze([
+  verbosity,
+  output,
+  timings,
+  help,
+  chain,
+]);

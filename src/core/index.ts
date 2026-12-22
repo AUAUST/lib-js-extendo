@@ -1,0 +1,87 @@
+export { annotation } from "#core/operations/annotation.ts";
+export { argument } from "#core/operations/argument.ts";
+export { command } from "#core/operations/command.ts";
+export { commandMount } from "#core/operations/commandMount.ts";
+export { commandSource } from "#core/operations/commandSource.ts";
+export { describeArgumentUsage } from "#core/operations/describeArgumentUsage.ts";
+export { describeCommandUsage } from "#core/operations/describeCommandUsage.ts";
+export { describeOptionFlags } from "#core/operations/describeOptionFlags.ts";
+export { extension } from "#core/operations/extension.ts";
+export { findRunContext } from "#core/operations/findRunContext.ts";
+export { forwardingCommand } from "#core/operations/forwardingCommand.ts";
+export { getRunContext } from "#core/operations/getRunContext.ts";
+export { isDebugEnvironment } from "#core/operations/isDebugEnvironment.ts";
+export { option } from "#core/operations/option.ts";
+export { program } from "#core/operations/program.ts";
+export { reportCommandError } from "#core/operations/reportCommandError.ts";
+export { resolveInvocation } from "#core/operations/resolveInvocation.ts";
+export { runProgram } from "#core/operations/runProgram.ts";
+
+// @barrel apis
+export type * from "#core/apis";
+// @end
+
+// @barrel errors
+export { CommandUsageError } from "#core/errors/CommandUsageError.ts";
+// @end
+
+// @barrel utils
+export { agreesInRun } from "#core/utils/agreesInRun.ts";
+export { conflictingOptions } from "#core/utils/conflictingOptions.ts";
+export { createRun } from "#core/utils/createRun.ts";
+export { deferRejections } from "#core/utils/deferRejections.ts";
+export { describeError } from "#core/utils/describeError.ts";
+export { describeFailures } from "#core/utils/describeFailures.ts";
+export { describeThrown } from "#core/utils/describeThrown.ts";
+export { disagreeingRunOption } from "#core/utils/disagreeingRunOption.ts";
+export { isCommand } from "#core/utils/isCommand.ts";
+export { isCommandUsageError } from "#core/utils/isCommandUsageError.ts";
+export { isEntry } from "#core/utils/isEntry.ts";
+export { isFailingExitCode } from "#core/utils/isFailingExitCode.ts";
+export { listNames } from "#core/utils/listNames.ts";
+export { loadLazy } from "#core/utils/loadLazy.ts";
+export { mergeCommandSources } from "#core/utils/mergeCommandSources.ts";
+export { readPrinters } from "#core/utils/readPrinters.ts";
+export { recordValues } from "#core/utils/recordValues.ts";
+export { splitSettled } from "#core/utils/splitSettled.ts";
+export { suggestName } from "#core/utils/suggestName.ts";
+export { toDebugVariable } from "#core/utils/toDebugVariable.ts";
+export { toOptionKey } from "#core/utils/toOptionKey.ts";
+export { toSources } from "#core/utils/toSources.ts";
+export type * from "#core/utils/agreesInRun.ts";
+export type * from "#core/utils/conflictingOptions.ts";
+export type * from "#core/utils/createRun.ts";
+export type * from "#core/utils/deferRejections.ts";
+export type * from "#core/utils/describeError.ts";
+export type * from "#core/utils/describeFailures.ts";
+export type * from "#core/utils/describeThrown.ts";
+export type * from "#core/utils/disagreeingRunOption.ts";
+export type * from "#core/utils/isCommand.ts";
+export type * from "#core/utils/isCommandUsageError.ts";
+export type * from "#core/utils/isEntry.ts";
+export type * from "#core/utils/isFailingExitCode.ts";
+export type * from "#core/utils/listNames.ts";
+export type * from "#core/utils/loadLazy.ts";
+export type * from "#core/utils/mergeCommandSources.ts";
+export type * from "#core/utils/readPrinters.ts";
+export type * from "#core/utils/recordValues.ts";
+export type * from "#core/utils/splitSettled.ts";
+export type * from "#core/utils/suggestName.ts";
+export type * from "#core/utils/toDebugVariable.ts";
+export type * from "#core/utils/toOptionKey.ts";
+export type * from "#core/utils/toSources.ts";
+// @end
+
+// @barrel types
+export type * from "#core/types";
+// @end
+
+// @barrel factories
+export { createCommandLookup } from "#core/factories/createCommandLookup.ts";
+export { createCommandMemory } from "#core/factories/createCommandMemory.ts";
+export { createPendingReporter } from "#core/factories/createPendingReporter.ts";
+export { createPhaseTimer } from "#core/factories/createPhaseTimer.ts";
+export { createProgramInspector } from "#core/factories/createProgramInspector.ts";
+export { createSourceReader } from "#core/factories/createSourceReader.ts";
+export { createStepReader } from "#core/factories/createStepReader.ts";
+// @end

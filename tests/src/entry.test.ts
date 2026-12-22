@@ -1,7 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 
-describe("@auaust/extendo", () => {
-  it("loads through its package name", async () => {
-    await expect(import("@auaust/extendo")).resolves.toBeDefined();
-  });
+import * as main from "@auaust/extendo";
+import * as core from "@auaust/extendo/core";
+import { keys } from "@auaust/toolkit/object";
+
+it("offers the core with default output and extensions", () => {
+  expect(keys(main).toSorted()).toStrictEqual(
+    [...keys(core), "defaultExtensions"].toSorted(),
+  );
+
+  expect(main.runProgram).not.toBe(core.runProgram);
 });

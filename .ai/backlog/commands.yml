@@ -1,0 +1,14 @@
+purpose: Declaring commands, arguments, options and programs, and running them.
+entries:
+  - id: BL-40a0de
+    title: Inline actions naming two parameters or more get each typed as the union of all
+    sites:
+      - src/core/operations/command.ts
+    want: each inline parameter typed by its own declaration
+    created: 2026-12-22T02:44:39Z
+  - id: BL-e1e9c9
+    title: Every start loads leven, which only name suggestions use
+    sites:
+      - src/core/utils/suggestName.ts
+    want: leven loaded once a name is unknown
+    created: 2026-12-22T02:44:42Z

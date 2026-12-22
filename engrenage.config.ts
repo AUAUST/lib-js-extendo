@@ -1,4 +1,5 @@
 import { defineConfig } from "@auaust/engrenage/config";
+import { constants } from "@auaust/engrenage/roles";
 
 export default defineConfig({
   preset: "library",
@@ -34,8 +35,20 @@ export default defineConfig({
     },
   },
   src: {
+    roles: [constants({ subpath: false })],
     structure: {
       purpose: "The published library, within the Compass.",
+      layers: [
+        "entries",
+        "reports",
+        "scenarios",
+        "core",
+        "extensions",
+        "discovery",
+        "defaults",
+        "launch",
+        "testing",
+      ],
     },
   },
   tests: {

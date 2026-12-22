@@ -1,0 +1,293 @@
+import { describe, expect, test, vi } from "vitest";
+
+import {
+  argument,
+  command,
+  CommandUsageError,
+  forwardingCommand,
+  option,
+  program,
+  resolveInvocation,
+  type CommandDeclaration,
+} from "#core";
+import { defaultExtensions } from "#extensions";
+
+function createLeaf(
+  load = vi.fn<
+    () => Promise<(count: number, note: string, loaded: unknown) => void>
+  >(),
+) {
+  return command({
+    name: "leaf",
+    aliases: ["l"],
+    arguments: [argument({ name: "count", parse: Number })],
+    options: [
+      option({
+        name: "note",
+        type: "string",
+        required: true,
+      }),
+      () => {
+        return Promise.resolve([option({ name: "loaded", type: "boolean" })]);
+      },
+    ],
+    action: load,
+    parse(count, { note }, { options }) {
+      return [count, note, options.loaded];
+    },
+  });
+}
+
+const output = { scenarios: ["agent", "json"] };
+
+function resolve(root: CommandDeclaration, ...args: string[]) {
+  return resolveInvocation(
+    program({
+      root,
+    }),
+    args,
+    { output, extensions: defaultExtensions },
+  );
+}
+
+describe("resolveInvocation", () => {
+  test("resolves the path, the action's values and the run options of any level, loading no action", async () => {
+    const load = vi.fn<
+      () => Promise<(count: number, note: string, loaded: unknown) => void>
+    >();
+
+    const group = command({ name: "program", subcommands: [createLeaf(load)] });
+
+    await expect(
+      resolve(
+        group,
+        "--quiet",
+        "l",
+        "3",
+        "--note",
+        "hi",
+        "--loaded",
+        "--output",
+        "json",
+      ),
+    ).resolves.toMatchObject({
+      kind: "invocation",
+      path: ["leaf"],
+      parameters: [3, "hi", true],
+      values: {
+        quiet: true,
+        output: "json",
+        verbose: undefined,
+      },
+    });
+
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  test("fails on a run option given twice with different values, at any level", async () => {
+    const group = command({ name: "program", subcommands: [createLeaf()] });
+
+    const resolution = await resolve(
+      group,
+      "--output",
+      "json",
+      "leaf",
+      "3",
+      "--note",
+      "hi",
+      "--output",
+      "json",
+      "--output",
+      "agent",
+    );
+
+    expect(resolution.kind === "failure" && resolution.errors).toEqual([
+      new CommandUsageError(
+        "option '--output <scenario>' argument 'agent' disagrees with 'json' given earlier in the run",
+      ),
+    ]);
+  });
+
+  test("applies a run option given after --help, ignoring every other token there", async () => {
+    const group = command({ name: "program", subcommands: [createLeaf()] });
+
+    await expect(
+      resolve(group, "leaf", "--help", "--bogus", "3", "--output", "json"),
+    ).resolves.toMatchObject({
+      kind: "takeOver",
+      path: ["leaf"],
+      extension: { name: "help" },
+      values: { output: "json" },
+    });
+  });
+
+  test("reports every usage error the arguments hold", async () => {
+    const group = command({ name: "program", subcommands: [createLeaf()] });
+
+    const resolution = await resolve(
+      group,
+      "--quiet",
+      "leaf",
+      "--bogus",
+      "--verbose",
+      "--output",
+      "rich",
+    );
+
+    expect(resolution).toMatchObject({ kind: "failure", path: ["leaf"] });
+
+    expect(resolution.kind === "failure" && resolution.errors).toEqual([
+      new CommandUsageError("unknown option '--bogus'"),
+      new CommandUsageError(
+        "option '--output <scenario>' argument 'rich' is invalid. Allowed choices are agent, json.",
+      ),
+      new CommandUsageError("required option '--note <value>' not specified"),
+      new CommandUsageError("missing required argument 'count'"),
+      new CommandUsageError(
+        "option '--quiet' cannot be used with option '--verbose'",
+      ),
+    ]);
+  });
+
+  test("names an unknown option matching a positional argument as positional, with the command's usage line", async () => {
+    const group = command({ name: "program", subcommands: [createLeaf()] });
+
+    await expect(
+      resolve(group, "leaf", "--count", "3", "--note", "hi"),
+    ).resolves.toMatchObject({
+      kind: "failure",
+      errors: [
+        new CommandUsageError(
+          "unknown option '--count': 'count' is a positional argument; usage: program leaf <count> [options]",
+        ),
+      ],
+    });
+  });
+
+  test("fails on an unknown command", async () => {
+    const group = command({ name: "program", subcommands: [createLeaf()] });
+
+    await expect(resolve(group, "nope")).resolves.toMatchObject({
+      kind: "failure",
+      errors: [new CommandUsageError("unknown command 'nope'")],
+    });
+  });
+
+  test("hands a forwarding command every token after its name raw", async () => {
+    await expect(
+      resolveInvocation(
+        program({
+          root: command({
+            name: "program",
+            subcommands: [
+              forwardingCommand({
+                name: "vitest",
+                action: vi.fn<() => void>(),
+              }),
+            ],
+          }),
+        }),
+        ["--verbose", "vitest", "--quiet", "--next"],
+        { output, extensions: defaultExtensions },
+      ),
+    ).resolves.toMatchObject({
+      kind: "invocation",
+      path: ["vitest"],
+      parameters: [["--quiet", "--next"]],
+      values: { verbose: true, quiet: undefined },
+    });
+  });
+
+  test("binds an option to the command it follows, failing on a group's own before its subcommand", async () => {
+    const check = option({
+      name: "check",
+      type: "boolean",
+    });
+
+    const codegen = program({
+      root: command({
+        name: "codegen",
+        options: [check],
+        subcommands: [
+          command({
+            name: "rules",
+            options: [check],
+            action: vi.fn(),
+          }),
+        ],
+        action: vi.fn(),
+      }),
+    });
+
+    const resolveCodegen = (...args: string[]) => {
+      return resolveInvocation(codegen, args, {
+        output,
+        extensions: defaultExtensions,
+      });
+    };
+
+    await expect(resolveCodegen("rules", "--check")).resolves.toMatchObject({
+      kind: "invocation",
+      path: ["rules"],
+      parameters: [{ check: true }],
+    });
+
+    await expect(resolveCodegen("--check", "rules")).resolves.toMatchObject({
+      kind: "failure",
+      path: ["rules"],
+      errors: [
+        new CommandUsageError(
+          "option '--check' applies to 'codegen', which does not run when 'rules' is given: give it after 'rules'",
+        ),
+      ],
+    });
+  });
+
+  test("takes a negative number as one argument unless every flag it spans is declared", async () => {
+    const leaf = command({
+      name: "leaf",
+      arguments: [
+        argument({
+          name: "values",
+          variadic: true,
+          optional: true,
+        }),
+      ],
+      options: [
+        option({
+          name: "one",
+          type: "boolean",
+          short: "1",
+        }),
+        option({
+          name: "two",
+          type: "boolean",
+          short: "2",
+        }),
+        option({
+          name: "exponent",
+          type: "boolean",
+          short: "e",
+        }),
+      ],
+      action: vi.fn<() => Promise<() => void>>(),
+    });
+
+    await expect(resolve(leaf, "-13", "-1e5")).resolves.toMatchObject({
+      kind: "invocation",
+      parameters: [
+        ["-13", "-1e5"],
+        {
+          one: undefined,
+          two: undefined,
+          exponent: undefined,
+        },
+      ],
+    });
+
+    await expect(resolve(leaf, "-12")).resolves.toMatchObject({
+      kind: "invocation",
+      parameters: [[], { one: true, two: true }],
+    });
+  });
+});

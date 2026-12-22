@@ -1,0 +1,4 @@
+{
+  "specifier": "chain",
+  "purpose": "Run several invocations in one process, --next separating them."
+}

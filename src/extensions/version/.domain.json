@@ -1,0 +1,4 @@
+{
+  "specifier": "version",
+  "purpose": "Print a program's version on --version."
+}

@@ -70,7 +70,6 @@ Effect levels, purest first: `pure` < `printing` < `confined` < `observing` < `e
 | Role | Purpose | Files | Companions | Exports | Level | Imports | Namespaces |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `index` | The domain's public surface. | `index.ts` |  |  | evaluation confined |  | `src`, `tests`, `tooling` |
-| `constants` | Deeply read-only constants of the domain. | `constants.ts` |  | `subpath` | pure | public | `src`, `tests`, `tooling` |
 | `declarations` | Ambient type declarations. | `*.d.ts` |  |  |  |  | `src`, `tests`, `tooling` |
 | `types` | Types only, one per module. |  |  | values `none`, types `named-match`, `index` |  | type-only | `src`, `tests`, `tooling` |
 | `utils` | Confined functions, one per module. |  |  | values `named-match`, types `named` | confined |  | `src`, `tooling` |
@@ -84,6 +83,8 @@ Effect levels, purest first: `pure` < `printing` < `confined` < `observing` < `e
 | `entrypoint` | The package entry of a public domain, re-exporting the public subset of its surface. | `entry.ts` |  |  | evaluation confined |  | `src` |
 | `evaluated` | A module whose evaluation is its behavior. | `*.config.ts` |  |  | effectful |  | `src`, `tooling` |
 | `apis` | Interfaces of the objects the domain creates and hands out, one per module. |  |  | values `none`, types `named-match`, `index` | pure | type-only, public | `src`, `tests`, `tooling` |
+| `constants` | Deeply read-only constants of the domain. | `constants.ts` |  |  | pure | public | `src` |
+| `constants` | Deeply read-only constants of the domain. | `constants.ts` |  | `subpath` | pure | public | `tests`, `tooling` |
 | `testfixtures` | Static test inputs. |  |  |  | pure |  | `tests` |
 | `testdoubles` | Stub, fake and spy factories, each building its double on call. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `tests` |
 | `testhelpers` | Reusable test helpers. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `tests` |

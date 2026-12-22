@@ -1,2 +1,6 @@
 # Generated from the backlog files by every backlog write. Do not edit.
-{}
+commands:
+  purpose: Declaring commands, arguments, options and programs, and running them.
+  entries:
+    - BL-40a0de
+    - BL-e1e9c9

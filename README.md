@@ -1,0 +1,168 @@
+# @auaust/extendo
+
+Declare commands, run them and report their output: a small engine, and parts a program picks, replaces or adds. A run loads only what it uses.
+
+```sh
+pnpm add @auaust/extendo
+```
+
+## Declare a program
+
+```ts
+// greet.ts
+import { argument, command, option } from "@auaust/extendo";
+
+export const greet = command({
+  name: "greet",
+  description: "Greet someone.",
+  arguments: [argument({ name: "name", description: "who to greet" })],
+  options: [
+    option({
+      name: "loud",
+      type: "boolean",
+      short: "l",
+      description: "greet in capitals",
+    }),
+  ],
+  async action() {
+    const { greetSomeone } = await import("./greetSomeone.ts");
+
+    return greetSomeone;
+  },
+});
+```
+
+```ts
+// greetSomeone.ts
+import { getRunContext } from "@auaust/extendo";
+
+export function greetSomeone(
+  name: string,
+  { loud = false }: { loud?: boolean | undefined },
+): void {
+  const greeting = `Hello ${name}`;
+
+  getRunContext().reporter.log(loud ? greeting.toUpperCase() : greeting);
+}
+```
+
+```ts
+// program.ts
+import { command, commandMount, program } from "@auaust/extendo";
+
+export const demo = program({
+  root: command({
+    name: "demo",
+    subcommands: [
+      commandMount({
+        name: "greet",
+        origin: "./greet.ts",
+        async load() {
+          const { greet } = await import("./greet.ts");
+
+          return greet;
+        },
+      }),
+    ],
+  }),
+});
+```
+
+A mount loads its command only once it is named or listed, so a program starts as fast with a hundred commands as with one. `directorySource`, from `@auaust/extendo/discovery`, mounts the programs of a directory.
+
+## Run it
+
+```ts
+// cli.ts
+import { launch } from "@auaust/extendo/launch";
+
+await launch(async () => {
+  const { demo } = await import("./program.ts");
+
+  return { program: demo };
+});
+```
+
+```sh
+node cli.ts greet Ada --loud
+node cli.ts --help
+```
+
+`launch` turns on Node's compile cache, then loads the program. `runProgram`, from the main entry, runs a program already loaded.
+
+## Extend it
+
+A run given no extensions uses `defaultExtensions`: help, chaining, verbosity, output choice and timings. Name your own to drop, replace or add some:
+
+```ts
+// extended.ts
+import {
+  defaultExtensions,
+  extension,
+  option,
+  runProgram,
+} from "@auaust/extendo";
+import { lineEntry } from "@auaust/extendo/reports";
+import { version } from "@auaust/extendo/version";
+
+import { demo } from "./program.ts";
+
+const outcome = extension({
+  name: "outcome",
+  options: option({
+    name: "outcome",
+    type: "boolean",
+    description: "print how the run ended",
+  }),
+  wrap: {
+    options: ["outcome"],
+    engine({ failed, print }) {
+      print(lineEntry(failed ? "failed" : "passed"), "log");
+    },
+  },
+});
+
+await runProgram(demo, {
+  extensions: [...defaultExtensions, version("1.2.0"), outcome],
+});
+```
+
+An extension splits a run into several, sets its verbosity or scenario, answers instead of the command, or reports once it ends. Give its `engine` as a function importing it to load it only once triggered.
+
+## Test it
+
+```ts
+// greet.test.ts
+import { expect, test } from "vitest";
+
+import { captureProgram } from "@auaust/extendo/testing";
+
+import { demo } from "./program.ts";
+
+test("greets", async () => {
+  const {
+    output,
+    exitCode,
+    failure,
+  } = await captureProgram(demo, ["greet", "Ada"]);
+
+  expect(output).toBe("Hello Ada\n");
+  expect(exitCode).toBe(0);
+  expect(failure).toBeUndefined();
+});
+```
+
+A failing run resolves too: check `failure` or `exitCode`. `captureAction` runs one action within a run context. Neither depends on a test runner.
+
+## Entries
+
+| Entry                                                              | Holds                                                                |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `@auaust/extendo`                                                  | `/core`, its `runProgram` with default output and extensions         |
+| `/core`                                                            | The declarers and the engine, whose `runProgram` takes its output    |
+| `/launch`                                                          | `launch`, for executables                                            |
+| `/help`, `/version`, `/chain`, `/verbosity`, `/output`, `/timings` | One extension each                                                   |
+| `/reports`                                                         | Reporters, report entries, styled text and the dense printer         |
+| `/scenarios`                                                       | `scenarioOutput` and the default scenarios: `agent`, `human`, `json` |
+| `/discovery`                                                       | Programs found in directories                                        |
+| `/testing`                                                         | Captured runs                                                        |
