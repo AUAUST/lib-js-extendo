@@ -133,3 +133,8 @@ entries:
     tried: reading tsdown.config.ts by a relative path after cd into node_modules
     stopped: the path resolved through the pnpm symlink target; read from the root instead
     created: 2026-12-22T14:22:42Z
+  - id: FR-2c76ef
+    subject: zsh glob and equals expansion in shell commands
+    tried: an unquoted --include=* and a bare ======= separator
+    stopped: zsh expanded both; quoted or reworded them
+    created: 2026-12-22T20:01:38Z

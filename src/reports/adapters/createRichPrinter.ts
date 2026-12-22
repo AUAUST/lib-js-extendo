@@ -2,6 +2,7 @@ import { styleText } from "node:util";
 
 import { isString } from "@auaust/toolkit";
 import { join } from "@auaust/toolkit/array";
+import { getOwn } from "@auaust/toolkit/object";
 
 import { formatReportTime } from "#reports/utils/formatReportTime.ts";
 import { layoutNodeBody } from "#reports/utils/layoutNodeBody.ts";
@@ -77,8 +78,10 @@ function createPainter(
 
   const columns = stream.isTTY ? stream.columns - margin.length : undefined;
 
-  function style(format: TextFormat, text: string): string {
-    return text === "" ? text : styleText(format, text, { stream });
+  function style(format: TextFormat | undefined, text: string): string {
+    return format === undefined || text === ""
+      ? text
+      : styleText(format, text, { stream });
   }
 
   function show(span: ReportSpan): string {
@@ -100,7 +103,7 @@ function createPainter(
       spans.map((span) => {
         return isString(span)
           ? span
-          : style(spanFormats[span.style], show(span));
+          : style(getOwn(spanFormats, span.style), show(span));
       }),
       "",
     );

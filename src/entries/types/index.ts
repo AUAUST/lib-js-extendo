@@ -3,6 +3,7 @@
 export type * from "#entries/types/CompletionEntry.ts";
 export type * from "#entries/types/DataEntry.ts";
 export type * from "#entries/types/FieldItems.ts";
+export type * from "#entries/types/LaterEntry.ts";
 export type * from "#entries/types/LineEntry.ts";
 export type * from "#entries/types/ListEntry.ts";
 export type * from "#entries/types/Report.ts";

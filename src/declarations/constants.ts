@@ -1,6 +1,7 @@
 /**
- * The version of what copies of the library running in one process share: only
- * a change adding optional members keeps it.
+ * The version of what copies of the library running in one process share. Only
+ * a change an older copy handles keeps it: an optional member, a report entry
+ * kind holding a `LaterEntry`'s text, or a span style, which prints unstyled.
  */
 export const protocolVersion = 1;
 

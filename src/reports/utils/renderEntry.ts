@@ -8,6 +8,7 @@ import {
   type TreeNode,
 } from "#entries";
 import { listChildNodes } from "#reports/utils/listChildNodes.ts";
+import { readLaterEntry } from "#reports/utils/readLaterEntry.ts";
 import { readReportText } from "#reports/utils/readReportText.ts";
 import type { EntryPainter } from "#reports/types";
 
@@ -221,8 +222,8 @@ function renderTable(
 }
 
 /**
- * The lines `entry` prints as `painter` paints them: nothing for an entry
- * holding no item, row or node.
+ * The lines `entry` prints as `painter` paints them: nothing for an entry holding
+ * no item, row or node, its text for one of a kind added later.
  *
  * @pure
  */
@@ -294,6 +295,10 @@ export function renderEntry(
       return entries.flatMap((content) => {
         return renderEntry(content, painter);
       });
+    }
+
+    default: {
+      return [painter.text(readLaterEntry(entry satisfies never))];
     }
   }
 }

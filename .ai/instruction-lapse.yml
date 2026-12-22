@@ -26,3 +26,8 @@ entries:
     happened: Two `gh issue view` calls, refused by a hook, then repeated through the planning command
     expected: Issues read through `pnpm metalbrain planning issue read`
     created: 2026-12-22T05:04:13Z
+  - id: IL-6494d8
+    subject: issue read through gh
+    happened: ran gh issue view for issue 10; the hook refused it
+    expected: issue read through pnpm metalbrain planning issue read
+    created: 2026-12-22T20:00:27Z

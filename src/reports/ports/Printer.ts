@@ -7,7 +7,8 @@ import type { ReportKind } from "#reports/types";
  */
 export interface Printer {
   /**
-   * Renders `entry`, reported through `kind`; never filters it.
+   * Renders `entry`, reported through `kind`; never filters it. One of a kind
+   * added after the printer was written holds the `text` to print instead.
    */
   print(entry: ReportEntry, kind: ReportKind): void;
   /**

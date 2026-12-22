@@ -5,6 +5,7 @@ export type * from "#entries/types";
 export { completionEntry } from "#entries/utils/completionEntry.ts";
 export { dataEntry } from "#entries/utils/dataEntry.ts";
 export { formatDuration } from "#entries/utils/formatDuration.ts";
+export { joinReportText } from "#entries/utils/joinReportText.ts";
 export { lineEntry } from "#entries/utils/lineEntry.ts";
 export { listEntry } from "#entries/utils/listEntry.ts";
 export { stackEntry } from "#entries/utils/stackEntry.ts";

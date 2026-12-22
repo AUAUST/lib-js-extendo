@@ -1,4 +1,5 @@
 import { listChildNodes } from "#reports/utils/listChildNodes.ts";
+import { readLaterEntry } from "#reports/utils/readLaterEntry.ts";
 import { readReportText } from "#reports/utils/readReportText.ts";
 import { selectStream } from "#reports/utils/selectStream.ts";
 import type { ReportEntry, TreeNode } from "#entries";
@@ -69,6 +70,10 @@ function readFields(
 
     case "stack": {
       return { trace: entry.trace };
+    }
+
+    default: {
+      return { text: readReportText(readLaterEntry(entry satisfies never)) };
     }
   }
 }

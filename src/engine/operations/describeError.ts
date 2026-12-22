@@ -1,7 +1,7 @@
-import { join } from "@auaust/toolkit/array";
 import { isError } from "@auaust/toolkit/error";
 
 import { describeThrown } from "#engine/operations/describeThrown.ts";
+import { joinReportText, type ReportText } from "#entries";
 import type { FailureDescriber } from "#declarations";
 
 /**
@@ -9,11 +9,16 @@ import type { FailureDescriber } from "#declarations";
  * once, each as `describe` states, else its message; a value neither an error
  * nor a string is inspected.
  */
+export function describeError(error: unknown): string;
+export function describeError(
+  error: unknown,
+  describe: FailureDescriber | undefined,
+): ReportText;
 export function describeError(
   error: unknown,
   describe?: FailureDescriber,
-): string {
-  const lines = [describe?.(error) ?? describeThrown(error)];
+): ReportText {
+  const lines: ReportText[] = [describe?.(error) ?? describeThrown(error)];
   const seen = new Set<unknown>([error]);
 
   for (
@@ -26,9 +31,14 @@ export function describeError(
     const description = describe?.(cause);
 
     if (description !== null) {
-      lines.push(`Caused by: ${description ?? describeThrown(cause)}`);
+      lines.push(
+        joinReportText(
+          ["Caused by: ", description ?? describeThrown(cause)],
+          "",
+        ),
+      );
     }
   }
 
-  return join(lines, "\n");
+  return joinReportText(lines, "\n");
 }

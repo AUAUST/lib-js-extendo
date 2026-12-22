@@ -11,3 +11,10 @@ entries:
     facts:
       - It would save at most 2.5 kB minified of the engine, before added overhead (estimate at f17d114).
     created: 2026-12-22T13:36:48Z
+  - id: DS-c19b8f
+    subject: "@clack/prompts behind an extendo entry"
+    need: asking the user from any program
+    reason: only engrenage asks more than yes or no; every consumer would install it
+    facts:
+      - 1.8.1 minifies to 22 kB for five functions and loads in 11 ms, against 0.5 ms for node:readline/promises (run, 2026-12-22)
+    created: 2026-12-22T20:00:19Z

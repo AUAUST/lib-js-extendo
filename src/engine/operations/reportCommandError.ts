@@ -1,7 +1,6 @@
-import { join } from "@auaust/toolkit/array";
-
 import { describeError } from "#engine/operations/describeError.ts";
 import { reportErrorStack } from "#engine/operations/reportErrorStack.ts";
+import { joinReportText } from "#entries";
 import type { FailureDescriber } from "#declarations";
 import type { Reporter } from "#reports";
 
@@ -36,7 +35,7 @@ export function reportCommandError(
 
   const lines = explanation === undefined
     ? [described]
-    : [explanation, `Caused by: ${described}`];
+    : [explanation, joinReportText(["Caused by: ", described], "")];
 
   if (!debug) {
     lines.push(
@@ -46,7 +45,7 @@ export function reportCommandError(
     );
   }
 
-  reporter.error(join(lines, "\n"));
+  reporter.error(joinReportText(lines, "\n"));
 
   if (describe !== undefined) {
     reporter.debug(describeError(error));

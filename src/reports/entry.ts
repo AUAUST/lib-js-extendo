@@ -29,7 +29,6 @@ export type {
   ReportEntry,
   Reporter,
   ReportField,
-  ReportingContext,
   ReportKind,
   ReportSpan,
   ReportText,

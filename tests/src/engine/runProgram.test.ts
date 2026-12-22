@@ -7,6 +7,7 @@ import {
   program,
   type RunSlot,
 } from "@auaust/extendo";
+import { styled } from "@auaust/extendo/reports";
 import { captureAction, captureProgram } from "@auaust/extendo/testing";
 import { isError } from "@auaust/toolkit";
 
@@ -157,6 +158,36 @@ describe("runProgram", () => {
       expect(output).not.toContain("Caused by: inner");
     });
 
+    test("prints a styled description styled, after the run's explanation", async () => {
+      const { root } = createFailingProgram();
+
+      const inner = [styled("path", "a.ts"), " is missing"];
+
+      const { reports, output } = await captureProgram(
+        program({
+          root: command({
+            name: "styling",
+            describe(failure) {
+              return isError(failure) && failure.message === "inner"
+                ? inner
+                : undefined;
+            },
+            subcommands: [root],
+          }),
+        }),
+        ["program", "failing"],
+        { explain: () => "the fix" },
+      );
+
+      expect(output).toContain(
+        "the fix\nCaused by: outer\nCaused by: a.ts is missing",
+      );
+
+      expect(reports[0]?.entry).toMatchObject({
+        text: expect.arrayContaining(inner),
+      });
+    });
+
     test("still prints the original messages with --debug", async () => {
       const { output } = await captureProgram(createDescribedProgram(), [
         "--debug",
@@ -252,43 +283,45 @@ describe("runProgram", () => {
   });
 
   test("ends an aborted run with exit code 130, reporting its error at debug only", async () => {
-    const settings = {
-      signal: AbortSignal.abort(),
-      onError: vi.fn(),
-    };
+    const onError = vi.fn();
 
-    const silent = await captureProgram(
-      createFailingProgram(),
-      ["failing"],
-      settings,
-    );
+    function abortRunning(args: readonly string[]) {
+      const controller = new AbortController();
 
-    const debugged = await captureProgram(
-      createFailingProgram(),
-      ["failing", "--debug"],
-      settings,
-    );
+      return captureAction(
+        () => {
+          controller.abort();
+
+          throw new Error("outer", { cause: new Error("inner") });
+        },
+        args,
+        { signal: controller.signal, onError },
+      );
+    }
+
+    const silent = await abortRunning([]);
+
+    const debugged = await abortRunning(["--debug"]);
 
     expect(silent).toMatchObject({ output: "", exitCode: 130 });
     expect(debugged.output).toContain("outer\nCaused by: inner");
     expect(debugged.output).toContain("    at ");
     expect(debugged.exitCode).toBe(130);
-    expect(settings.onError).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
   });
 
   test("keeps the failing exit code an aborted action sets", async () => {
-    const declared = program({
-      root: command({
-        name: "program",
-        action() {
-          process.exitCode = 3;
-        },
-      }),
-    });
+    const controller = new AbortController();
 
-    const { exitCode } = await captureProgram(declared, [], {
-      signal: AbortSignal.abort(),
-    });
+    const { exitCode } = await captureAction(
+      () => {
+        controller.abort();
+
+        process.exitCode = 3;
+      },
+      [],
+      { signal: controller.signal },
+    );
 
     expect(exitCode).toBe(3);
   });
