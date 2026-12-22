@@ -19,6 +19,7 @@ import { loadCommandLayers } from "#engine/operations/loadCommandLayers.ts";
 import { parseCommandTokens } from "#engine/operations/parseCommandTokens.ts";
 import { readCommandMemory } from "#engine/operations/readCommandMemory.ts";
 import { rejectCommand } from "#engine/operations/rejectCommand.ts";
+import { checkConflictNames } from "#engine/utils/checkConflictNames.ts";
 import { checkOptionValues } from "#engine/utils/checkOptionValues.ts";
 import { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
 import { describeSpilledValues } from "#engine/utils/describeSpilledValues.ts";
@@ -139,7 +140,7 @@ async function finish(
   invocation:
     | Pick<
         Extract<Resolution, { kind: "invocation" }>,
-        "path" | "declaration" | "parameters"
+        "path" | "declaration" | "commandOptions" | "parameters"
       >
     | undefined,
   unnamed = false,
@@ -203,6 +204,8 @@ async function routeLevel(
   }: PathProgress,
 ): Promise<RoutedLevel> {
   const tokens = timer.time(runPhases.routing, () => {
+    checkConflictNames(declaration, layers, runOptions);
+
     return parseCommandTokens(
       declaration,
       {
@@ -306,6 +309,7 @@ function finishCommand(
     parameters && {
       path,
       declaration,
+      commandOptions: freeze([...tokens.given.keys()]),
       parameters: freeze([...parameters]),
     },
   );
@@ -344,7 +348,7 @@ async function resolvePath(
 ): Promise<Resolution> {
   const progress = await startPath(program, settings, timer);
 
-  const { commands, composed, errors, names, reader } = progress;
+  const { commands, composed, errors, names, reader, runValues } = progress;
 
   let declaration = composed.root;
   let rest = args;
@@ -356,6 +360,7 @@ async function resolvePath(
       return finish(progress, {
         path,
         declaration,
+        commandOptions: freeze([]),
         parameters: freeze([freeze([...rest])]),
       });
     }
@@ -401,7 +406,7 @@ async function resolvePath(
     }
 
     timer.time(runPhases.validation, () => {
-      checkOptionValues(layers.options, tokens.given, errors);
+      checkOptionValues(layers.options, tokens.given, errors, runValues);
     });
 
     if (route === undefined) {
@@ -426,7 +431,8 @@ async function resolvePath(
  * Times each phase behind `scope`; usage errors suggest the closest known name.
  *
  * @throws {TypeError} When two sources of a group that load provide one name,
- * the later not shadowable.
+ * the later not shadowable; when an option of a command on the path conflicts
+ * with a name neither that command nor an extension declares.
  * @throws {Error} When a source provides a name after a loader fails, that
  * loader's error; when the mount a name matches fails to load.
  * @throws {unknown} What a failing layer of a command on the path throws, unless

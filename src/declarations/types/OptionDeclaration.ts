@@ -41,7 +41,8 @@ export interface OptionDeclaration<
   readonly list: boolean;
   readonly choices?: PathLazy<readonly string[]>;
   /**
-   * The names of the options it cannot be used with.
+   * The options it cannot be used with, by name; only an extension's option may
+   * name one the run lacks.
    */
   readonly conflicts: readonly string[];
   // @debt the item `parse` returns is untyped, unlike an argument's: typing it needs `Value` split into item, list and presence as `ArgumentDeclaration` does

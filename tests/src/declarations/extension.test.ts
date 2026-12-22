@@ -352,6 +352,63 @@ describe("extension", () => {
     );
   });
 
+  test("fails naming the command's option conflicting with one the run lacks, never an extension's", async () => {
+    const root = command({
+      name: "cli",
+      options: [
+        option({
+          name: "strict",
+          type: "boolean",
+          conflicts: ["quiet"],
+        }),
+      ],
+      action: vi.fn(),
+    });
+
+    const partial = extension({
+      name: "partial",
+      options: option({
+        name: "brief",
+        type: "boolean",
+        conflicts: ["absent"],
+      }),
+    });
+
+    expect(await print(root, [])).toContain(
+      "The cli command declares the --strict option as conflicting with --quiet, which neither it nor an extension of the run declares",
+    );
+
+    expect(await print(root, undefined)).toBe("");
+    expect(await print(leaf, [partial], "--brief")).toBe("");
+
+    const present = command({
+      name: "cli",
+      options: [option({ name: "absent", type: "boolean" })],
+      action: vi.fn(),
+    });
+
+    expect(await print(present, [partial], "--absent", "--brief")).toBe(
+      "option '--absent' cannot be used with option '--brief'\n",
+    );
+  });
+
+  test("keeps a layer's failure over the conflicts naming its options", async () => {
+    const root = command({
+      name: "cli",
+      options: [
+        option({
+          name: "strict",
+          type: "boolean",
+          conflicts: ["loaded"],
+        }),
+        () => Promise.reject(new Error("layer failed")),
+      ],
+      action: vi.fn(),
+    });
+
+    expect(await print(root, undefined)).toContain("layer failed");
+  });
+
   test("keeps the values of a command's option and an extension's sharing a key apart", async () => {
     const action = vi.fn();
     const set = vi.fn();

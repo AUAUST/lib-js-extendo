@@ -3,6 +3,7 @@ import type { CommandDeclaration } from "#declarations/types/CommandDeclaration.
 import type { CommandPath } from "#declarations/types/CommandPath.ts";
 import type { ExtensionDeclaration } from "#declarations/types/ExtensionDeclaration.ts";
 import type { FailureDescriber } from "#declarations/types/FailureDescriber.ts";
+import type { OptionDeclaration } from "#declarations/types/OptionDeclaration.ts";
 import type { ResolvedOptions } from "#declarations/types/ResolvedOptions.ts";
 import type { TakeOverRequest } from "#declarations/types/TakeOverRequest.ts";
 
@@ -14,6 +15,10 @@ interface ResolvedInvocation extends ResolvedOptions {
    * The program's root, then each command of `path`.
    */
   readonly commands: readonly [CommandDeclaration, ...CommandDeclaration[]];
+  /**
+   * The command's own options given.
+   */
+  readonly commandOptions: readonly OptionDeclaration[];
   /**
    * The parameters the command's action receives.
    */

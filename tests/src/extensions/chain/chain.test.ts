@@ -234,6 +234,54 @@ describe("chaining", () => {
     expect(event).not.toHaveBeenCalled();
   });
 
+  test.each([
+    [
+      "quiet",
+      ["strict", "--exact", "--next", "strict", "--quiet"],
+      "invocation 1: option '--exact' cannot be used with option '--quiet'\n",
+    ],
+    [
+      "quiet",
+      ["strict", "--quiet", "--next", "strict", "--exact"],
+      "invocation 2: option '--exact' cannot be used with option '--quiet'\n",
+    ],
+    [
+      "next",
+      ["strict", "--next", "strict", "--exact"],
+      "invocation 2: option '--exact' cannot be used with option '--next'\n",
+    ],
+  ])(
+    "rejects a command's option conflicting with the run's --%s (%j)",
+    async (name, args, message) => {
+      const action = vi.fn();
+
+      const declared = program({
+        root: command({
+          name: "program",
+          subcommands: [
+            command({
+              name: "strict",
+              options: [
+                option({
+                  name: "exact",
+                  type: "boolean",
+                  conflicts: [name],
+                }),
+              ],
+              action: () => Promise.resolve(action),
+            }),
+          ],
+        }),
+      });
+
+      const { output, exitCode } = await run(declared, ...args);
+
+      expect(output).toBe(message);
+      expect(exitCode).toBe(1);
+      expect(action).not.toHaveBeenCalled();
+    },
+  );
+
   test("rejects a command declaring --next", async () => {
     const declared = program({
       root: command({

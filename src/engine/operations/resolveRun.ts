@@ -19,8 +19,8 @@ export async function resolveRun(
     separators,
   } = await composeProgram(program, settings, readCommandMemory());
 
-  for (const [{ name }, split] of separators) {
-    if (args.includes(`--${name}`)) {
+  for (const [separator, split] of separators) {
+    if (args.includes(`--${separator.name}`)) {
       const {
         resolveChain,
       } = await import("#engine/operations/resolveChain.ts");
@@ -28,7 +28,11 @@ export async function resolveRun(
       return resolveChain(
         program,
         args,
-        { engine: split.engine, options: [...options.keys()] },
+        {
+          engine: split.engine,
+          separator,
+          options: [...options.keys()],
+        },
         settings,
       );
     }

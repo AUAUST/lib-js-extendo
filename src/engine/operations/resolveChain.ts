@@ -9,9 +9,9 @@ import {
 } from "#declarations";
 import { resolveInvocation } from "#engine/operations/resolveInvocation.ts";
 import { agreesInRun } from "#engine/utils/agreesInRun.ts";
-import { conflictingOptions } from "#engine/utils/conflictingOptions.ts";
 import { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
 import { disagreeingRunOption } from "#engine/utils/disagreeingRunOption.ts";
+import { findConflicts } from "#engine/utils/findConflicts.ts";
 import { loadLazy } from "#engine/utils/loadLazy.ts";
 import { recordValues } from "#engine/utils/recordValues.ts";
 import type { ResolutionSettings, RunResolution } from "#engine/types";
@@ -30,22 +30,12 @@ function agreeOptions(
   const earlier = new Map(given);
 
   for (const [option, value] of values) {
-    const conflicting = [...earlier.keys()].find((other) => {
-      return (
-        option.conflicts.includes(other.name) ||
-        other.conflicts.includes(option.name)
-      );
-    });
+    const [conflict] = findConflicts([option], [...earlier.keys()]);
 
     const previous = earlier.get(option);
 
-    if (conflicting !== undefined) {
-      errors.push(
-        conflictingOptions(
-          describeOptionFlags(option),
-          describeOptionFlags(conflicting),
-        ),
-      );
+    if (conflict !== undefined) {
+      errors.push(conflict);
     } else if (earlier.has(option) && !agreesInRun(value, previous)) {
       errors.push(
         disagreeingRunOption(describeOptionFlags(option), value, previous),
@@ -54,6 +44,27 @@ function agreeOptions(
       given.set(option, value);
     }
   }
+}
+
+/**
+ * The options one invocation's command may conflict with although the invocation
+ * does not hold them: `separator`, and those of extensions given to another
+ * of `resolutions`.
+ *
+ * @pure
+ */
+function listOutside(
+  resolution: Resolution,
+  resolutions: readonly Resolution[],
+  separator: OptionDeclaration,
+): OptionDeclaration[] {
+  const given = resolutions.flatMap((other) => {
+    return [...other.given.keys()];
+  });
+
+  return [...new Set([separator, ...given])].filter((option) => {
+    return !resolution.given.has(option);
+  });
 }
 
 async function measureInvocation(
@@ -73,17 +84,20 @@ async function measureInvocation(
 }
 
 /**
- * Resolves each invocation `engine` splits `args` into from the program's root;
- * `options`, those of extensions, apply to the whole run and must agree. An
- * invocation failing to resolve, or one `engine` refuses, fails the chain.
+ * Resolves each invocation `engine` splits `args` into on `separator`, from
+ * the program's root; `options`, those of extensions, apply to the whole run:
+ * they must agree and conflict with no option given to a command. An invocation
+ * failing to resolve, or one `engine` refuses, fails the chain.
  */
 export async function resolveChain(
   program: ProgramDeclaration,
   args: readonly string[],
   {
     engine,
+    separator,
     options,
   }: Pick<ExtensionSplit, "engine"> & {
+    readonly separator: OptionDeclaration;
     readonly options: readonly OptionDeclaration[];
   },
   settings: ResolutionSettings,
@@ -123,6 +137,15 @@ export async function resolveChain(
 
       if (refusal !== undefined) {
         found.push(new CommandUsageError(refusal));
+      }
+
+      if (resolution.kind === "invocation") {
+        found.push(
+          ...findConflicts(
+            resolution.commandOptions,
+            listOutside(resolution, resolutions, separator),
+          ),
+        );
       }
 
       invocations.push(resolution);

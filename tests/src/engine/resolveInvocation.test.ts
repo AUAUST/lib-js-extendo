@@ -149,6 +149,40 @@ describe("resolveInvocation", () => {
     ]);
   });
 
+  test.each([
+    ["before the command", ["--quiet", "strict", "--exact"]],
+    ["before the option", ["strict", "--quiet", "--exact"]],
+    ["after the option", ["strict", "--exact", "--quiet"]],
+  ])(
+    "rejects a run option conflicting with the command's, given %s",
+    async (_place, args) => {
+      const group = command({
+        name: "program",
+        subcommands: [
+          command({
+            name: "strict",
+            options: [
+              option({
+                name: "exact",
+                type: "boolean",
+                conflicts: ["quiet"],
+              }),
+            ],
+            action: vi.fn(),
+          }),
+        ],
+      });
+
+      const resolution = await resolve(group, ...args);
+
+      expect(resolution.kind === "failure" && resolution.errors).toEqual([
+        new CommandUsageError(
+          "option '--exact' cannot be used with option '--quiet'",
+        ),
+      ]);
+    },
+  );
+
   test("names an unknown option matching a positional argument as positional, with the command's usage line", async () => {
     const group = command({ name: "program", subcommands: [createLeaf()] });
 

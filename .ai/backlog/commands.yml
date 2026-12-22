@@ -145,3 +145,12 @@ entries:
       - Engrenage init without a terminal fails even when nothing is missing, the check running on creation (read, 2026-12-22).
       - "Interscript askStoreConfirmation.ts: Ctrl-C reports a failure, exit 1; raising SIGINT on the interface event fixes it (copy run, 2026-12-22)."
     created: 2026-12-22T20:04:00Z
+  - id: BL-5c032b
+    title: An extension's option conflicting with a separator such as --next is accepted in a chain
+    sites:
+      - src/engine/operations/resolveChain.ts
+    why: Commands' options conflicting with it fail the run; extensions' options are never compared with it
+    done: Giving both is the usage error other conflicts give
+    facts:
+      - An extension option declaring conflicts next, given with --next, ran with exit code 0 (captureProgram probe, 2026-12-22)
+    created: 2026-12-22T21:54:18Z
