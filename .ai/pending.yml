@@ -1,7 +1,7 @@
 entries:
   - id: PD-0bd1cc
     subject: publishing kept off until 0.0.1
-    what: remove `ci:publish` from `packageScripts.exclude` in engrenage.config.ts and sync, then the owner configures npm trusted publishing for publish.yml
-    why: "the code issues #5 to #8 and a last merger come first; npm docs say an unused publisher expires in 2 days"
+    what: the owner pushes main, configures npm trusted publishing for publish.yml, then merges the release pull request; then check the published package installs and runs
+    why: publishing is on in the configuration; npm docs say an unused publisher expires in 2 days
     owner: AUAUST/lib-js-extendo#3
     created: 2026-12-22T03:54:50Z

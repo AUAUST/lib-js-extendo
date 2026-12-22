@@ -21,12 +21,6 @@ entries:
     leads:
       - Interscript `scripts/processes/operations/runProcess.ts` holds 126 lines for 6 callers; engrenage `src/foundation/processes` does the same work.
     created: 2026-12-22T04:13:49Z
-  - id: BL-84550a
-    title: Long commands have no shared way to report progress
-    want: "Decide between a report entry each printer renders and a helper over `Reporter`: steps, counts, elapsed time and totals."
-    leads:
-      - Interscript `scripts/intents/factories/createProgressPrinter.ts` does it in 131 lines; only its printing half could move.
-    created: 2026-12-22T04:13:52Z
   - id: BL-817bba
     title: Failure texts from a describer are plain strings only
     want: Decide whether a describer may return report entries, so that failures can be styled and span several lines.
