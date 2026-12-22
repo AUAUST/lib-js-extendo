@@ -5,18 +5,15 @@ import { describeThrown } from "#core/utils/describeThrown.ts";
 import type { FailureDescriber } from "#core/types";
 
 /**
- * `error`, then a `Caused by:` line per cause, each once, each as `describe`
- * states, else its message; a value neither an error nor a string is inspected.
+ * `error`, then a `Caused by:` line per cause `describe` does not skip, each
+ * once, each as `describe` states, else its message; a value neither an error
+ * nor a string is inspected.
  */
 export function describeError(
   error: unknown,
   describe?: FailureDescriber,
 ): string {
-  function describeOne(failure: unknown): string {
-    return describe?.(failure) ?? describeThrown(failure);
-  }
-
-  const lines = [describeOne(error)];
+  const lines = [describe?.(error) ?? describeThrown(error)];
   const seen = new Set<unknown>([error]);
 
   for (
@@ -25,7 +22,12 @@ export function describeError(
     cause = isError(cause) ? cause.cause : undefined
   ) {
     seen.add(cause);
-    lines.push(`Caused by: ${describeOne(cause)}`);
+
+    const description = describe?.(cause);
+
+    if (description !== null) {
+      lines.push(`Caused by: ${description ?? describeThrown(cause)}`);
+    }
   }
 
   return join(lines, "\n");

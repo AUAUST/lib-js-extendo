@@ -39,14 +39,6 @@ entries:
     leads:
       - Interscript `tests/helpers/loadProgramActions.ts` works around it.
     created: 2026-12-22T04:13:56Z
-  - id: BL-8b5c19
-    title: A failure describer cannot leave a cause out of a report
-    sites:
-      - src/core/utils/describeError.ts
-    why: Any program attaching data as a cause prints a useless `Caused by:` line.
-    want: A describer returning `null` skips a cause at normal verbosity, debug still printing it; for the error itself, `null` falls back to its message.
-    done: Before 0.0.1.
-    created: 2026-12-22T04:13:58Z
   - id: BL-f2cc29
     title: "`Source` accepts iterables and async iterables no known consumer passes"
     sites:
@@ -73,13 +65,6 @@ entries:
     want: "Decide what is published: maps alone if they embed their sources, or neither; the setting may belong to the library preset of engrenage."
     done: Before 0.0.1 if the setting is local.
     created: 2026-12-22T04:15:23Z
-  - id: BL-ff7244
-    title: Whether any program rewords failures through the `describe` of a command
-    why: It takes about 45 lines beside the `explain` of a run.
-    want: Remove it if no consumer uses it, before 0.0.1.
-    leads:
-      - Engrenage shows no use; Interscript holds 22 unread pattern matches.
-    created: 2026-12-22T04:15:24Z
   - id: BL-c9312b
     title: A program named with a leading digit names a debug variable no shell can set
     sites:

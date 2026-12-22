@@ -14,6 +14,16 @@ describe("describeError", () => {
     );
   });
 
+  test("leaves out a cause its describer answers null for, keeping the causes below it", () => {
+    const skipped = new Error("skipped", { cause: new Error("root") });
+
+    expect(
+      describeError(new Error("outer", { cause: skipped }), (failure) => {
+        return failure === skipped ? null : undefined;
+      }),
+    ).toBe("outer\nCaused by: root");
+  });
+
   test("keeps a thrown string as it is", () => {
     expect(describeError("failed")).toBe("failed");
   });

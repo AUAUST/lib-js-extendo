@@ -168,6 +168,31 @@ describe("runProgram", () => {
       expect(output).toContain("outer\nCaused by: translated inner");
       expect(output).toContain("outer\nCaused by: inner");
     });
+
+    test("prints a cause its describer leaves out only with --debug", async () => {
+      const { root } = createFailingProgram();
+
+      const skipping = program({
+        root: command({
+          name: "skipping",
+          describe: () => null,
+          subcommands: [root],
+        }),
+      });
+
+      const normal = await captureProgram(skipping, ["program", "failing"]);
+
+      expect(normal.output).toContain("outer");
+      expect(normal.output).not.toContain("Caused by");
+
+      const debugged = await captureProgram(skipping, [
+        "--debug",
+        "program",
+        "failing",
+      ]);
+
+      expect(debugged.output).toContain("outer\nCaused by: inner");
+    });
   });
 
   test("prints a usage error alone and loads no action", async () => {

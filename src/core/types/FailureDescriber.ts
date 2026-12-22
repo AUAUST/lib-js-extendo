@@ -1,5 +1,6 @@
 /**
- * The text a failure report shows for `failure`, a failed run's error or one of
- * its causes, or `undefined` to show its own message.
+ * The text a report shows for `failure`, a run's error or one of its
+ * causes; `undefined` shows its message, as `null` does for the error,
+ * leaving out a cause.
  */
-export type FailureDescriber = (failure: unknown) => string | undefined;
+export type FailureDescriber = (failure: unknown) => string | null | undefined;
