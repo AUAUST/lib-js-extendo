@@ -48,8 +48,10 @@ export function forwardingCommand({
     kind: "forwarding",
     name,
     aliases: freeze([...aliases]),
-    ...defined({ description: deferRejections(description) }),
     annotations: freeze([...annotations]),
     action: deferRejections(action),
+    ...defined({
+      description: deferRejections(description),
+    }),
   });
 }

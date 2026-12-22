@@ -1,6 +1,6 @@
 import { extension, option } from "#core";
 import { invocationSeparator } from "#extensions/chain/constants";
-import { isChainable } from "#extensions/chain/operations/isChainable.ts";
+import { isChainable } from "#extensions/chain/utils/isChainable.ts";
 
 /**
  * The extension running several invocations in one process, `--next`

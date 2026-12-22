@@ -1,4 +1,4 @@
-import { freeze, values } from "@auaust/toolkit/object";
+import { assign, freeze, values } from "@auaust/toolkit/object";
 
 import { deferRejections } from "#core/utils/deferRejections.ts";
 import type { Annotation } from "#core/types";
@@ -21,14 +21,17 @@ export function annotation<Data extends object>(
     write(data: Data): Annotation {
       deferRejections(values(data));
 
-      return freeze({ extension, data: freeze({ ...data }) });
+      return freeze({
+        extension,
+        data: freeze({ ...data }),
+      });
     },
     read({ annotations }: { readonly annotations: readonly Annotation[] }) {
       const stated: Partial<Data> = {};
 
       for (const { extension: owner, data } of annotations) {
         if (owner === extension) {
-          Object.assign(stated, data);
+          assign(stated, data);
         }
       }
 

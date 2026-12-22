@@ -6,9 +6,9 @@ import {
   type CommandDeclaration,
   type CommandPath,
 } from "#core";
+import { helpAnnotation } from "#extensions/help/declarers/helpAnnotation.ts";
 import { describeDeclared } from "#extensions/help/operations/describeDeclared.ts";
 import { describeHelpOptions } from "#extensions/help/operations/describeHelpOptions.ts";
-import { helpAnnotation } from "#extensions/help/operations/helpAnnotation.ts";
 import { loadHelpText } from "#extensions/help/operations/loadHelpText.ts";
 import { recordHelpFailure } from "#extensions/help/utils/recordHelpFailure.ts";
 import type {

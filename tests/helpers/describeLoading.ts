@@ -83,8 +83,9 @@ const environment = /\/node_modules\/std-env\//u;
 const engines = [
   /\/chainEngine\.ts/u,
   /\/timingsEntry\.ts/u,
-  /\/extensions\/help\/operations\/(?!help(?:Annotation|Notes)?\.ts)/u,
+  /\/extensions\/help\/operations\//u,
   /\/extensions\/help\/utils\//u,
+  /\/extensions\/version\/operations\//u,
 ];
 
 const loadedPrinters = [/\/createRichPrinter\.ts/u, /\/jsonPrinter\.ts/u];
@@ -217,7 +218,7 @@ await runProgram(
   { argv: ["node", "cli", "leaf"], extensions: [...defaultExtensions, version("1.2.3")] },
 );`);
 
-      expect(loaded).toContain("/src/extensions/help/operations/help.ts");
+      expect(loaded).toContain("/src/extensions/help/declarers/help.ts");
 
       for (const engine of engines) {
         expect(loaded).not.toMatch(engine);

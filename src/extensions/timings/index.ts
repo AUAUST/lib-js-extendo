@@ -1,3 +1,3 @@
-// @barrel operations
-export { timings } from "#extensions/timings/operations/timings.ts";
+// @barrel declarers
+export { timings } from "#extensions/timings/declarers/timings.ts";
 // @end

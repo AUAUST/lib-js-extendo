@@ -195,6 +195,34 @@ describe("command", () => {
     });
   });
 
+  test("rejects an option loaded among its arguments and an argument among its options", async () => {
+    const action = vi.fn();
+
+    const misplacedOption = command({
+      name: "leaf",
+      // @ts-expect-error an option is no argument
+      arguments: () => option({ name: "extra", type: "string" }),
+      action,
+    });
+
+    const misplacedArgument = command({
+      name: "leaf",
+      // @ts-expect-error an argument is no option
+      options: () => argument({ name: "extra" }),
+      action,
+    });
+
+    await expect(run(misplacedOption, "leaf", "a")).rejects.toThrow(
+      "The arguments of the leaf command load a value that is no argument",
+    );
+
+    await expect(run(misplacedArgument, "leaf")).rejects.toThrow(
+      "The options of the leaf command load a value that is no option",
+    );
+
+    expect(action).not.toHaveBeenCalled();
+  });
+
   test("never starts an action whose run was aborted while it loaded", async () => {
     const controller = new AbortController();
 

@@ -84,6 +84,7 @@ Effect levels, purest first: `pure` < `printing` < `confined` < `observing` < `e
 | `evaluated` | A module whose evaluation is its behavior. | `*.config.ts` |  |  | effectful |  | `src`, `tooling` |
 | `apis` | Interfaces of the objects the domain creates and hands out, one per module. |  |  | values `none`, types `named-match`, `index` | pure | type-only, public | `src`, `tests`, `tooling` |
 | `constants` | Deeply read-only constants of the domain. | `constants.ts` |  |  | pure | public | `src` |
+| `declarers` | Builders of the declarations a program is made of. |  |  | values `named-match`, types `named-match` | confined |  | `src` |
 | `constants` | Deeply read-only constants of the domain. | `constants.ts` |  | `subpath` | pure | public | `tests`, `tooling` |
 | `testfixtures` | Static test inputs. |  |  |  | pure |  | `tests` |
 | `testdoubles` | Stub, fake and spy factories, each building its double on call. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `tests` |

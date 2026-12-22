@@ -9,6 +9,7 @@ export interface ArgumentDeclaration<
   List extends boolean = boolean,
   Optional extends boolean = boolean,
 > {
+  readonly kind: "argument";
   readonly name: string;
   readonly description?: PathLazy<string>;
   readonly optional: Optional;

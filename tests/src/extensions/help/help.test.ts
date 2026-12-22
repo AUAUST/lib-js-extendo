@@ -271,6 +271,40 @@ describe("help", () => {
     );
   });
 
+  test("states a boolean option repeatable, its value staying true", async () => {
+    const action = vi.fn();
+
+    const declared = program({
+      root: command({
+        name: "tools",
+        options: [
+          option({
+            name: "again",
+            type: "boolean",
+            multiple: true,
+          }),
+        ],
+        action,
+      }),
+    });
+
+    const help = await printHelp(declared, ["--help"]);
+
+    expect(help).toMatch(/^ {2}--again +\(repeatable\)$/mu);
+    expect(help).toMatch(/^ {2}--next .*\(repeatable\)$/mu);
+
+    await captureProgram(declared, ["--again", "--again"]);
+
+    expect(action).toHaveBeenCalledWith({ again: true });
+
+    option({
+      name: "again",
+      type: "boolean",
+      // @ts-expect-error a boolean option splits no value
+      separator: ",",
+    });
+  });
+
   test("lists a command whose options layer fails, apart from its error", async () => {
     const root = command({
       name: "program",

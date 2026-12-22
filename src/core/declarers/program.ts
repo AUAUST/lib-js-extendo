@@ -15,5 +15,8 @@ export function program({
    */
   root: CommandDeclaration;
 }): ProgramDeclaration {
-  return freeze({ kind: "program", root });
+  return freeze({
+    kind: "program",
+    root,
+  });
 }

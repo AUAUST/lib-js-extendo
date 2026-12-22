@@ -1,3 +1,3 @@
-// @barrel operations
-export { output } from "#extensions/output/operations/output.ts";
+// @barrel declarers
+export { output } from "#extensions/output/declarers/output.ts";
 // @end

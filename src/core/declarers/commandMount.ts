@@ -54,7 +54,9 @@ export function commandMount({
     aliases: freeze([...aliases]),
     origin,
     annotations: freeze([...annotations]),
-    ...defined({ check }),
     load: deferRejections(load),
+    ...defined({
+      check,
+    }),
   });
 }

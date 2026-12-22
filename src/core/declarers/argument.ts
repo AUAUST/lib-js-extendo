@@ -45,6 +45,7 @@ export function argument({
   parse,
 }: ArgumentInput): ArgumentDeclaration {
   return freeze({
+    kind: "argument",
     name,
     optional,
     variadic,

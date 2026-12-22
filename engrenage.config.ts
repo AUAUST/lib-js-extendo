@@ -1,5 +1,12 @@
 import { defineConfig } from "@auaust/engrenage/config";
-import { constants } from "@auaust/engrenage/roles";
+import { constants, role } from "@auaust/engrenage/roles";
+
+const declarers = role({
+  name: "declarers",
+  purpose: "Builders of the declarations a program is made of.",
+  exports: "named-match",
+  effects: "confined",
+});
 
 export default defineConfig({
   preset: "library",
@@ -38,7 +45,7 @@ export default defineConfig({
     },
   },
   src: {
-    roles: [constants({ subpath: false })],
+    roles: [constants({ subpath: false }), declarers],
     structure: {
       purpose: "The published library, within the Compass.",
       layers: [

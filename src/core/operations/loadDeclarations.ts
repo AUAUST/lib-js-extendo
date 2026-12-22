@@ -11,11 +11,11 @@ import type {
 } from "#core/types";
 
 function isOption(value: unknown): value is OptionDeclaration {
-  return get(value, "key") !== undefined && get(value, "name") !== undefined;
+  return get(value, "kind") === "option";
 }
 
 function isArgument(value: unknown): value is ArgumentDeclaration {
-  return get(value, "list") !== undefined && get(value, "name") !== undefined;
+  return get(value, "kind") === "argument";
 }
 
 async function gather<Declared>(

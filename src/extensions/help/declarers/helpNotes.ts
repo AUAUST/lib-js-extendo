@@ -1,4 +1,4 @@
-import { helpAnnotation } from "#extensions/help/operations/helpAnnotation.ts";
+import { helpAnnotation } from "#extensions/help/declarers/helpAnnotation.ts";
 import type { Annotation } from "#core";
 import type { HelpNotes } from "#extensions/help/types";
 

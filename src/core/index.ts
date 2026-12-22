@@ -1,18 +1,21 @@
-export { annotation } from "#core/operations/annotation.ts";
-export { argument } from "#core/operations/argument.ts";
-export { command } from "#core/operations/command.ts";
-export { commandMount } from "#core/operations/commandMount.ts";
-export { commandSource } from "#core/operations/commandSource.ts";
+// @barrel declarers
+export { annotation } from "#core/declarers/annotation.ts";
+export { argument } from "#core/declarers/argument.ts";
+export { command } from "#core/declarers/command.ts";
+export { commandMount } from "#core/declarers/commandMount.ts";
+export { commandSource } from "#core/declarers/commandSource.ts";
+export { extension } from "#core/declarers/extension.ts";
+export { forwardingCommand } from "#core/declarers/forwardingCommand.ts";
+export { option } from "#core/declarers/option.ts";
+export { program } from "#core/declarers/program.ts";
+// @end
+
 export { describeArgumentUsage } from "#core/operations/describeArgumentUsage.ts";
 export { describeCommandUsage } from "#core/operations/describeCommandUsage.ts";
 export { describeOptionFlags } from "#core/operations/describeOptionFlags.ts";
-export { extension } from "#core/operations/extension.ts";
 export { findRunContext } from "#core/operations/findRunContext.ts";
-export { forwardingCommand } from "#core/operations/forwardingCommand.ts";
 export { getRunContext } from "#core/operations/getRunContext.ts";
 export { isDebugEnvironment } from "#core/operations/isDebugEnvironment.ts";
-export { option } from "#core/operations/option.ts";
-export { program } from "#core/operations/program.ts";
 export { reportCommandError } from "#core/operations/reportCommandError.ts";
 export { resolveInvocation } from "#core/operations/resolveInvocation.ts";
 export { runProgram } from "#core/operations/runProgram.ts";

@@ -37,6 +37,9 @@ export function commandSource({
     kind: "source",
     commands: freezeInput(commands),
     shadowable,
-    ...defined({ label, find }),
+    ...defined({
+      label,
+      find,
+    }),
   });
 }

@@ -1,4 +1,4 @@
-import { chainAnnotation } from "#extensions/chain/operations/chainAnnotation.ts";
+import { chainAnnotation } from "#extensions/chain/declarers/chainAnnotation.ts";
 import type { CommandDeclaration } from "#core";
 
 /**

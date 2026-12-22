@@ -3,7 +3,7 @@ import { assemble } from "@auaust/toolkit/array";
 import { getOrSet } from "@auaust/toolkit/maplike";
 import { freeze } from "@auaust/toolkit/object";
 
-import { commandSource } from "#core/operations/commandSource.ts";
+import { commandSource } from "#core/declarers/commandSource.ts";
 import { loadDeclarations } from "#core/operations/loadDeclarations.ts";
 import { isEntry } from "#core/utils/isEntry.ts";
 import { listNames } from "#core/utils/listNames.ts";

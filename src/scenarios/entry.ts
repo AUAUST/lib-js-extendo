@@ -10,4 +10,5 @@ export type {
   PrinterLoader,
   ScenarioDetector,
   ScenarioPrinters,
+  ScenarioSelection,
 } from "#scenarios";

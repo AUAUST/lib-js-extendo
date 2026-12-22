@@ -19,7 +19,7 @@ export const output = extension({
   },
   set: {
     options: ["output"],
-    /** @effectful */
+    /** @confined */
     engine({ values, setScenario }) {
       if (isString(values.output)) {
         setScenario(values.output);

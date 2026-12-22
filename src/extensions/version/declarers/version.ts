@@ -1,9 +1,4 @@
-import {
-  extension,
-  getRunContext,
-  option,
-  type ExtensionDeclaration,
-} from "#core";
+import { extension, option, type ExtensionDeclaration } from "#core";
 
 /**
  * Declares the extension printing `value` on `--version`.
@@ -21,9 +16,12 @@ export function version(value: string): ExtensionDeclaration {
     }),
     takeOver: {
       options: ["version"],
-      /** @effectful */
-      engine() {
-        getRunContext().reporter.log(value);
+      async engine() {
+        const {
+          versionPrinter,
+        } = await import("#extensions/version/operations/versionPrinter.ts");
+
+        return versionPrinter(value);
       },
     },
   });

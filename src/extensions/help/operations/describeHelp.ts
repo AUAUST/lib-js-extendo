@@ -1,7 +1,7 @@
-import { freeze } from "@auaust/toolkit/object";
+import { assign, freeze } from "@auaust/toolkit/object";
 
+import { helpAnnotation } from "#extensions/help/declarers/helpAnnotation.ts";
 import { describeHelpOptions } from "#extensions/help/operations/describeHelpOptions.ts";
-import { helpAnnotation } from "#extensions/help/operations/helpAnnotation.ts";
 import { loadHelpFacts } from "#extensions/help/operations/loadHelpFacts.ts";
 import { splitHelpFacts } from "#extensions/help/utils/splitHelpFacts.ts";
 import type {
@@ -312,7 +312,7 @@ export async function describeHelp(
       const remarks = inspector.remark(first.declaration);
 
       return freeze({
-        ...Object.assign({}, ...remarks.map(({ data }) => data)),
+        ...assign({}, ...remarks.map(({ data }) => data)),
         paths,
         kind: readKind(first),
         usage: loaded.usage,

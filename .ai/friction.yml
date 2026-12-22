@@ -14,3 +14,8 @@ entries:
     tried: resolving a public entry for a spawned script in a source run
     stopped: it always resolves to dist; read the source entry from tsconfig paths
     created: 2026-12-22T03:33:37Z
+  - id: FR-7dfc80
+    subject: backlog relocate refuses an entry with two moved sites
+    tried: Relocating each moved file of one entry in turn
+    stopped: Each write is refused for the other stale site; set both with backlog update --sites
+    created: 2026-12-22T03:40:52Z

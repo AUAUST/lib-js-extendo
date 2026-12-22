@@ -1,3 +1,3 @@
-// @barrel operations
-export { version } from "#extensions/version/operations/version.ts";
+// @barrel declarers
+export { version } from "#extensions/version/declarers/version.ts";
 // @end

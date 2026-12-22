@@ -1,4 +1,4 @@
-import { isArray } from "@auaust/toolkit";
+import { isArray, isPromise } from "@auaust/toolkit";
 
 /**
  * Gives back `input`, a lazy input or a list of them, each promise it holds
@@ -7,7 +7,7 @@ import { isArray } from "@auaust/toolkit";
  * @confined
  */
 export function deferRejections<T>(input: T): T {
-  if (input instanceof Promise) {
+  if (isPromise(input)) {
     input.catch(() => {});
   } else if (isArray(input)) {
     for (const item of input) {

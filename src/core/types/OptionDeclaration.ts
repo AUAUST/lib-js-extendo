@@ -9,6 +9,7 @@ export interface OptionDeclaration<
   Name extends string = string,
   Value = unknown,
 > {
+  readonly kind: "option";
   /**
    * The option's long flag without its leading dashes.
    */
@@ -24,13 +25,18 @@ export interface OptionDeclaration<
   readonly placeholder?: string;
   readonly default?: Value;
   readonly required: boolean;
+  /**
+   * Whether help states it repeatable: each repeat of a string option adds its
+   * items, a boolean one staying `true`.
+   */
   readonly multiple: boolean;
   /**
    * The text splitting each value given into items.
    */
   readonly separator?: string;
   /**
-   * Whether its value lists its items: it is `multiple` or has a separator.
+   * Whether its value lists its items: a string option that is `multiple`
+   * or has a separator.
    */
   readonly list: boolean;
   readonly choices?: PathLazy<readonly string[]>;

@@ -1,6 +1,6 @@
 import { join } from "@auaust/toolkit/array";
 
-import { isChainable } from "#extensions/chain/operations/isChainable.ts";
+import { isChainable } from "#extensions/chain/utils/isChainable.ts";
 import { splitInvocations } from "#extensions/chain/utils/splitInvocations.ts";
 import type { SplitEngine } from "#core";
 

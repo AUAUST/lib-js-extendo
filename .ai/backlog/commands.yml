@@ -3,7 +3,7 @@ entries:
   - id: BL-40a0de
     title: Inline actions naming two parameters or more get each typed as the union of all
     sites:
-      - src/core/operations/command.ts
+      - src/core/declarers/command.ts
     want: each inline parameter typed by its own declaration
     created: 2026-12-22T02:44:39Z
   - id: BL-e1e9c9
@@ -12,14 +12,6 @@ entries:
       - src/core/utils/suggestName.ts
     want: leven loaded once a name is unknown
     created: 2026-12-22T02:44:42Z
-  - id: BL-8b6461
-    title: A boolean option declared `multiple` drops it silently
-    sites:
-      - src/core/operations/option.ts
-      - src/extensions/chain/operations/chain.ts
-    why: "`option` accepts the key by type, then keeps `multiple` false, as chaining's `--next` shows"
-    want: The type refuses it, or the declaration and help keep it
-    created: 2026-12-22T03:21:33Z
   - id: BL-2d438e
     title: "Captured runs differ from printed ones: no completion duration, one reporter for every chained invocation"
     sites:

@@ -39,7 +39,7 @@ export const verbosity = extension({
   set: {
     options: keys(flags),
     debugOption: "debug",
-    /** @effectful */
+    /** @confined */
     engine({ values, setVerbosity }) {
       for (const [name, { verbosity: level }] of entries(flags)) {
         if (values[name] === true) {

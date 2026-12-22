@@ -12,6 +12,10 @@ interface BooleanOptionInput {
   readonly description?: PathLazy<string>;
   readonly short?: string;
   readonly default?: boolean;
+  /**
+   * Whether help states the option repeatable; its value stays `true`.
+   */
+  readonly multiple?: boolean;
   readonly conflicts?: readonly string[];
 }
 
@@ -44,7 +48,9 @@ interface StringOptionInput {
 
 type OptionInput = BooleanOptionInput | StringOptionInput;
 
-type OptionField = keyof BooleanOptionInput | keyof StringOptionInput;
+type OptionField<Input> = Input extends { readonly type: "boolean" }
+  ? keyof BooleanOptionInput
+  : keyof StringOptionInput;
 
 type StringValue<Input> = Input extends
   { readonly multiple: true } | { readonly separator: string }
@@ -73,27 +79,28 @@ type OptionValue<Input> =
  * @confined
  */
 export function option<const Input extends OptionInput>(
-  input: Input & Readonly<Record<Exclude<keyof Input, OptionField>, never>>,
+  input: Input &
+    Readonly<Record<Exclude<keyof Input, OptionField<Input>>, never>>,
 ): OptionDeclaration<Input["name"], OptionValue<Input>>;
 export function option(input: OptionInput): OptionDeclaration {
-  const { name, type, description, short, conflicts } = input;
+  const { name, type, description, short, multiple = false, conflicts } = input;
 
   const {
     placeholder,
     required = false,
-    multiple = false,
     separator,
     choices,
     parse,
   }: Partial<StringOptionInput> = type === "string" ? input : {};
 
   return freeze({
+    kind: "option",
     name,
     key: toOptionKey(name),
     type,
     required,
     multiple,
-    list: multiple || separator !== undefined,
+    list: type === "string" && (multiple || separator !== undefined),
     conflicts: freeze(assemble(conflicts)),
     ...defined({
       description: deferRejections(description),
