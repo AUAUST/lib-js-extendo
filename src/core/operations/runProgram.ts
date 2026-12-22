@@ -46,6 +46,14 @@ function readRunPhases(
   return [startup, ...entries.filter(({ startTime }) => startTime >= started)];
 }
 
+function findDebugOption(
+  extensions: readonly ExtensionDeclaration[],
+): string | undefined {
+  return extensions.find(({ set }) => {
+    return set?.debugOption !== undefined;
+  })?.set?.debugOption;
+}
+
 function listGivenNames({ given }: RunResolution): ReadonlySet<string> {
   return new Set(
     [...given.keys()].map(({ name }) => {
@@ -255,9 +263,7 @@ export async function runProgram(
 
   const debugVariable = toDebugVariable(program.root.name);
 
-  const debugOption = extensions.find(({ set }) => {
-    return set?.debugOption !== undefined;
-  })?.set?.debugOption;
+  const debugOption = findDebugOption(extensions);
 
   const verbosity = createRunVerbosity(isDebugEnvironment(debugVariable));
 
