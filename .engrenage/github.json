@@ -139,94 +139,112 @@
       "nodeId": "R_kgDOV-XB8Q",
       "labels": [
         {
-          "id": 13251514192,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoPUA",
-          "name": "⏳️ — Awaiting others",
-          "description": "Waiting for approval, information or feedback from non-developers"
+          "id": 13575431239,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSikRw",
+          "name": "Commands",
+          "description": "Declaring commands, arguments, options and programs, eagerly or lazily, and mounting them."
         },
         {
-          "id": 13251514222,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoPbg",
-          "name": "⏳️ — Delayed",
-          "description": "Waiting for a better time to work on this."
+          "id": 13575431295,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSikfw",
+          "name": "Delivery",
+          "description": "CI workflows, changesets, versions, changelogs and publishing."
         },
         {
-          "id": 13251514249,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoPiQ",
-          "name": "⏳️ — High priority",
-          "description": "The sooner the better!"
+          "id": 13575431333,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSikpQ",
+          "name": "Dependencies",
+          "description": "Dependencies and their upgrades, `@auaust/engrenage` included."
         },
         {
-          "id": 13251514275,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoPow",
-          "name": "⏳️ — On Hold",
-          "description": "Blocked by something out of our reach, such as a dependency's issue."
+          "id": 13575431384,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSik2A",
+          "name": "Discovery",
+          "description": "Finding programs in directories and mounting them as commands."
         },
         {
-          "id": 13251514300,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoPvA",
-          "name": "🐛 – Bug: Medium",
-          "description": "Something isn't working. The sooner the fix the better."
+          "id": 13575431441,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSilEQ",
+          "name": "Documentation",
+          "description": "Public documentation: README, JSDoc and contract docs."
         },
         {
-          "id": 13251514327,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoP1w",
-          "name": "🐛 — Bug: Critical",
-          "description": "Something isn't working, and it's really bad."
+          "id": 13575431477,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSilNQ",
+          "name": "Extensions",
+          "description": "The extension contract and the extensions shipped: help, version, chaining, verbosity and others."
         },
         {
-          "id": 13251514348,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoP7A",
-          "name": "🐛 — Bug: Soft",
-          "description": "Something isn't working but has little consequences."
+          "id": 13575431506,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSilUg",
+          "name": "Linting",
+          "description": "Lint rules and conventions, other than structure boundaries."
         },
         {
-          "id": 13251514380,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoQDA",
-          "name": "🔁 — Duplicate",
-          "description": "This will not be worked on."
+          "id": 13575431553,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSilgQ",
+          "name": "Metalbrain",
+          "description": "Instruction content and agent records: AGENTS.md sections, rule files, skills, backlog and logs."
         },
         {
-          "id": 13251514406,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoQJg",
-          "name": "🔍 — Discussion",
-          "description": "Let's think about it twice, with twice as much brains"
+          "id": 13575431609,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSiluQ",
+          "name": "Packaging",
+          "description": "Build outputs, entries and exports, the emitted manifest and bundling."
         },
         {
-          "id": 13251514439,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoQRw",
-          "name": "🔍 — Information required",
-          "description": "Further information is requested"
+          "id": 13575431660,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSil7A",
+          "name": "Protocol",
+          "description": "What crosses copies of the package: declaration kinds, shared run context and protocol version."
         },
         {
-          "id": 13251514464,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoQYA",
-          "name": "🗓️ — Low priority",
-          "description": "Consider working on it when you get bored."
+          "id": 13575431680,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSimAA",
+          "name": "Reports",
+          "description": "What a run reports: the reporter, report entries, styled text and the printers rendering them."
         },
         {
-          "id": 13251514489,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoQeQ",
-          "name": "🚀 — Feature",
-          "description": "An entirely new feature that should be implemented."
+          "id": 13575431751,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSimRw",
+          "name": "Runs",
+          "description": "Running a program: routing, parsing, launch, run context, usage errors and failures."
         },
         {
-          "id": 13251514519,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoQlw",
-          "name": "🚀 — Improvement",
-          "description": "Enhancement, feature request or suggestion."
+          "id": 13575431829,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSimlQ",
+          "name": "Scenarios",
+          "description": "Output scenarios: their detection, the choice of one and the printer bound to each."
         },
         {
-          "id": 13251514550,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoQtg",
-          "name": "🧠 — Documentation",
-          "description": "Improvements or additions to the documentation or wiki."
+          "id": 13575431890,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSim0g",
+          "name": "Startup",
+          "description": "What a program loads and when: start time, lazy loading and each entry's load limits."
         },
         {
-          "id": 13251514584,
-          "nodeId": "LA_kwDOV-XB8c8AAAADFdoQ2A",
-          "name": "🧪 — Tests",
-          "description": "Related to test suites, code security and quality."
+          "id": 13575431962,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSinGg",
+          "name": "Structure",
+          "description": "Namespaces, domains, roles, aliases, barrels, project maps and import boundaries."
+        },
+        {
+          "id": 13575432031,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSinXw",
+          "name": "Testing",
+          "description": "The public testing entry: captured runs for the tests of programs built on the package."
+        },
+        {
+          "id": 13575432097,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSinoQ",
+          "name": "Tests",
+          "description": "The package's own test suites, their layout, helpers and fixtures."
+        },
+        {
+          "id": 13575432193,
+          "nodeId": "LA_kwDOV-XB8c8AAAADKSioAQ",
+          "name": "Typing",
+          "description": "Type-level contracts and compiler settings: inference, precision, overloads and tsconfig."
         }
       ]
     }
