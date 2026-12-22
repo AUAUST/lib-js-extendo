@@ -47,11 +47,6 @@ entries:
     want: A describer returning `null` skips a cause at normal verbosity, debug still printing it; for the error itself, `null` falls back to its message.
     done: Before 0.0.1.
     created: 2026-12-22T04:13:58Z
-  - id: BL-d05ee1
-    title: Durations from one minute read in seconds
-    want: "`formatDuration` gives `1m04s` where it gives `64.00s`, shorter durations unchanged."
-    done: Before 0.0.1, since it changes printed text.
-    created: 2026-12-22T04:14:00Z
   - id: BL-f2cc29
     title: "`Source` accepts iterables and async iterables no known consumer passes"
     sites:

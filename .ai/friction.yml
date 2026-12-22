@@ -89,3 +89,8 @@ entries:
     tried: grep --include=*.ts and a path glob matching nothing
     stopped: zsh aborts with no matches found; read the imports with a script instead
     created: 2026-12-22T04:47:26Z
+  - id: FR-640925
+    subject: zsh-only syntax in shell commands
+    tried: unquoted --include globs and a zsh split expansion
+    stopped: no matches found, then the shell hook refused; reran with find and listed paths
+    created: 2026-12-22T04:58:42Z
