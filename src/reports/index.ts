@@ -10,7 +10,6 @@ export type * from "#reports/types";
 export { createConsoleReporter } from "#reports/operations/createConsoleReporter.ts";
 export { createReporter } from "#reports/operations/createReporter.ts";
 export { createTimedReporter } from "#reports/operations/createTimedReporter.ts";
-export { densePrinter } from "#reports/operations/densePrinter.ts";
 export { filterReports } from "#reports/operations/filterReports.ts";
 // @end
 

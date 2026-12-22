@@ -14,3 +14,8 @@ entries:
     happened: a reviewer called gh issue view, refused by a hook
     expected: issues read through metalbrain planning issue
     created: 2026-12-22T04:47:28Z
+  - id: IL-020abe
+    subject: issues read through gh api
+    happened: after the hook refused gh issue view, grepped nine issue bodies through gh api
+    expected: read them with metalbrain planning issue read
+    created: 2026-12-22T04:54:34Z

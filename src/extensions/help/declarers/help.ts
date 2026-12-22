@@ -31,6 +31,7 @@ export const help = extension({
         variadic: true,
       }),
     ],
+    // @debt names the annotation chaining owns, since importing `chainNotes` would load another extension with this one
     annotations: [annotation<ChainNotes>("chain").write({ chainable: false })],
     async action() {
       const {

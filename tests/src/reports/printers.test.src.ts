@@ -6,11 +6,13 @@ import {
   completionEntry,
   dataEntry,
   lineEntry,
+  listEntry,
   styled,
   tableEntry,
   treeEntry,
 } from "#reports";
 import { createRichPrinter } from "#reports/adapters/createRichPrinter.ts";
+import { densePrinter } from "#reports/adapters/densePrinter.ts";
 import { jsonPrinter } from "#reports/adapters/jsonPrinter.ts";
 import { captureStreams } from "#tests/helpers/captureStreams.ts";
 import { stubTerminal } from "#tests/helpers/stubTerminal.ts";
@@ -58,6 +60,30 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.useRealTimers();
+});
+
+test.each([
+  {
+    name: "dense",
+    printer: densePrinter,
+    printed: "- a\n- b\n",
+  },
+  {
+    name: "rich",
+    printer: createRichPrinter(),
+    printed: "\n - a\n - b\n",
+  },
+  {
+    name: "JSON",
+    printer: jsonPrinter,
+    printed: '{"report":"log","kind":"list","items":["a","b"]}\n',
+  },
+])("the $name printer prints a list's items", ({ printer, printed }) => {
+  const { stdout } = captureStreams();
+
+  printer.print(listEntry(["a", [styled("path", "b")]]), "log");
+
+  expect(stripVTControlCharacters(stdout())).toBe(printed);
 });
 
 describe("jsonPrinter", () => {
@@ -204,6 +230,44 @@ describe("createRichPrinter", () => {
         "      want  y",
         "",
       ].join("\n"),
+    );
+  });
+
+  test("spaces a node whose body prints nothing as one without a body", () => {
+    const { stdout } = captureStreams();
+
+    createRichPrinter().print(
+      treeEntry([
+        {
+          label: "plain",
+          children: [],
+        },
+        {
+          label: "machine",
+          fields: [fieldNodes[0].fields[2]],
+          children: [],
+        },
+        {
+          label: "empty",
+          fields: [
+            {
+              name: "sites",
+              value: { items: [] },
+              role: "reference",
+            },
+          ],
+          children: [],
+        },
+        {
+          label: "last",
+          children: [],
+        },
+      ]),
+      "log",
+    );
+
+    expect(stripVTControlCharacters(stdout())).toBe(
+      ["", " plain", " machine", " empty", " last", ""].join("\n"),
     );
   });
 

@@ -1,4 +1,4 @@
-import { densePrinter } from "#reports";
+import { densePrinter } from "#reports/adapters/densePrinter.ts";
 import type { ScenarioPrinters } from "#scenarios/types";
 
 /**

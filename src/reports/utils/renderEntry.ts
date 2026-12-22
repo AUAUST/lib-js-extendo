@@ -49,14 +49,8 @@ function renderLabel(
     : `${badge} ${painter.item(label)}`;
 }
 
-// @debt a node whose fields are all for machines still counts as bodied, spacing it apart in rich trees though its body prints no line
-function hasBody(
-  { fields = [], text }: TreeNode,
-  painter: EntryPainter,
-): boolean {
-  return (
-    painter.body !== undefined && (fields.length > 0 || text !== undefined)
-  );
+function hasBody(node: TreeNode, painter: EntryPainter): boolean {
+  return (painter.body?.(node, 0) ?? []).length > 0;
 }
 
 /**

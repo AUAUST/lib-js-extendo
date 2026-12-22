@@ -3,7 +3,6 @@ export {
   createConsoleReporter,
   createReporter,
   dataEntry,
-  densePrinter,
   filterReports,
   formatDuration,
   lineEntry,
@@ -16,6 +15,7 @@ export {
   titleEntry,
   treeEntry,
 } from "#reports";
+export { densePrinter } from "#reports/adapters/densePrinter.ts";
 export type {
   CompletionEntry,
   DataEntry,

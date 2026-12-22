@@ -110,3 +110,21 @@ entries:
     why: The effects rule of engrenage classes `parseArgs` as observing.
     want: Move it to `utils` once that rule classes `parseArgs` as pure.
     created: 2026-12-22T04:47:42Z
+  - id: BL-c6cb42
+    title: Help leaves out a mount its check reports unavailable unless --verbose is given
+    sites:
+      - src/extensions/help/operations/printHelp.ts:30
+    why: the command vanishes from default help without a trace, while one failing to load prints a warning
+    want: whether default help names unavailable commands is a stated choice
+    facts:
+      - printHelp reports the unavailable table through reporter.info, shown from --verbose on (src/reports/constants.ts)
+    created: 2026-12-22T04:52:17Z
+  - id: BL-2e1741
+    title: Rich trees lay out each node's body up to three times
+    why: 5,000 sibling nodes take 264 ms, against 135 ms with one layout fewer.
+    want: Lay each body out once if it takes no more code.
+    created: 2026-12-22T04:54:47Z
+  - id: BL-1b2a1c
+    title: The doc of `defaultScenarios` says every printer loads only when its scenario resolves, though `densePrinter` loads with the module
+    want: Doc and loading agree.
+    created: 2026-12-22T04:54:49Z

@@ -18,6 +18,7 @@ import {
 import { chainNotes } from "@auaust/extendo/chain";
 import { helpNotes } from "@auaust/extendo/help";
 import { captureProgram } from "@auaust/extendo/testing";
+import { keys } from "@auaust/toolkit/object";
 
 import { captureStreams } from "#tests/helpers/captureStreams.ts";
 import { createFailingProgram } from "#tests/helpers/createFailingProgram.ts";
@@ -76,19 +77,29 @@ async function printHelp(
   return output;
 }
 
+async function printScenarioHelp(
+  declared: ProgramDeclaration,
+  scenario: "human" | "json",
+  ...args: string[]
+): Promise<string> {
+  const { stdout } = captureStreams();
+
+  await runProgram(declared, {
+    argv: ["node", declared.root.name, ...args, "--output", scenario],
+  });
+
+  return stdout();
+}
+
 async function printHumanHelp(
   declared: ProgramDeclaration,
   ...args: string[]
 ): Promise<string> {
   stubTerminal(60);
 
-  const { stdout } = captureStreams();
-
-  await runProgram(declared, {
-    argv: ["node", declared.root.name, ...args, "--output", "human"],
-  });
-
-  return stripVTControlCharacters(stdout());
+  return stripVTControlCharacters(
+    await printScenarioHelp(declared, "human", ...args),
+  );
 }
 
 describe("help", () => {
@@ -163,6 +174,46 @@ describe("help", () => {
     expect(help).toMatch(
       /^ {6}Usage: records \[run options\] <command path>(?:\n {6}| )\[arguments\]/mu,
     );
+  });
+
+  test("prints one JSON value for machines, its keys in a stable order", async () => {
+    const root = command({
+      name: "tools",
+      description: "Tools.",
+      options: [option({ name: "fast", type: "boolean" })],
+      action: vi.fn(),
+    });
+
+    const help = JSON.parse(
+      await printScenarioHelp(program({ root }), "json", "--help"),
+    );
+
+    expect(keys(help)).toEqual(["program", "runOptions", "listings"]);
+
+    expect(keys(help.runOptions[0])).toEqual([
+      "flags",
+      "required",
+      "multiple",
+      "conflicts",
+      "description",
+    ]);
+
+    expect(help.listings.map(keys)).toEqual([
+      [
+        "chainable",
+        "paths",
+        "kind",
+        "usage",
+        "remarks",
+        "plumbing",
+        "description",
+        "aliases",
+        "arguments",
+        "options",
+        "subcommands",
+        "mounts",
+      ],
+    ]);
   });
 
   test("leaves plumbing out unless --plumbing asks for it, and lists it under its own path", async () => {
@@ -332,6 +383,47 @@ describe("help", () => {
       {
         kind: "warn",
         text: "The options of 'program x' failed to load\nCaused by: unreadable",
+      },
+    ]);
+  });
+
+  test("lists the other commands, then a mount its check rules out and one failing to load, each with its reason", async () => {
+    const root = command({
+      name: "cli",
+      subcommands: [
+        commandMount({
+          name: "broken",
+          origin: "broken.ts",
+          load: () => Promise.reject(new Error("unreadable")),
+        }),
+        commandMount({
+          name: "off",
+          origin: "off.ts",
+          check: () => Promise.resolve("switched off"),
+          load: () => Promise.reject(new Error("never loaded")),
+        }),
+        command({ name: "leaf", action: vi.fn() }),
+      ],
+    });
+
+    const {
+      reports,
+    } = await captureProgram(program({ root }), ["--help", "--verbose"]);
+
+    expect(reports).toMatchObject([
+      {
+        kind: "log",
+        text: expect.stringMatching(/^leaf$/mu),
+      },
+      {
+        kind: "info",
+        text: expect.stringMatching(
+          /^Unavailable commands\n {2}off {2}switched off$/u,
+        ),
+      },
+      {
+        kind: "warn",
+        text: "The 'broken' command of 'cli' failed to load from broken.ts\nCaused by: unreadable",
       },
     ]);
   });

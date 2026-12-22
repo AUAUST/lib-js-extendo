@@ -240,7 +240,7 @@ await runProgram(
   { argv: ["node", "cli", "--output", "agent"] },
 );`);
 
-      expect(loaded).toContain("/src/reports/operations/densePrinter.ts");
+      expect(loaded).toContain("/src/reports/adapters/densePrinter.ts");
 
       for (const printer of loadedPrinters) {
         expect(loaded).not.toMatch(printer);

@@ -1,5 +1,5 @@
+import { densePrinter } from "#reports/adapters/densePrinter.ts";
 import { createReporter } from "#reports/operations/createReporter.ts";
-import { densePrinter } from "#reports/operations/densePrinter.ts";
 import { filterReports } from "#reports/operations/filterReports.ts";
 import type { Reporter } from "#reports/ports";
 import type { Verbosity } from "#reports/types";

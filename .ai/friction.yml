@@ -5,6 +5,9 @@ taps:
   - {id: FR-68ed4d, at: 2026-12-22T04:36:00Z, note: pnpm exec in a scratch copy with linked node_modules}
   - {id: FR-6e244e, at: 2026-12-22T04:36:02Z, note: zsh expands unquoted words starting with =}
   - {id: FR-0628da, at: 2026-12-22T04:36:04Z, note: gh issue view refused for issues}
+  - {id: FR-0628da, at: 2026-12-22T04:52:13Z, note: gh issue view blocked by hook}
+  - {id: FR-6e244e, at: 2026-12-22T04:52:15Z, note: zsh expands words starting with =}
+  - {id: FR-0628da, at: 2026-12-22T04:54:31Z, note: gh issue view refused in a review}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
