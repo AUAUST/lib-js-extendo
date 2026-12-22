@@ -11,6 +11,7 @@ taps:
   - {id: FR-629d93, at: 2026-12-22T05:09:49Z, note: zsh unmatched glob}
   - {id: FR-0628da, at: 2026-12-22T12:44:20Z}
   - {id: FR-629d93, at: 2026-12-22T13:02:56Z}
+  - {id: FR-0628da, at: 2026-12-22T19:54:41Z, note: "npm view in a batch refused likewise, dropping the batch"}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index

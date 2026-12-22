@@ -68,6 +68,6 @@ export default defineConfig({
   agents: {
     preferred: ["claude"],
     attribution: false,
-    compass: "Extendo provides what any program needs to declare commands, run them and report their output, from a small engine and parts each program picks, replaces or adds, loading only what a run uses.",
+    compass: "Extendo provides what any program needs to declare commands, run them, run other programs and report their output, from a small engine and parts each program picks, replaces or adds, loading only what a run uses.",
   },
 });
