@@ -17,3 +17,7 @@ commands:
     - BL-a9229e
     - BL-71c13d
     - BL-449598
+delivery:
+  purpose: "Releasing the package: CI workflows, changesets, release pull requests and publishing."
+  entries:
+    - BL-7347ec

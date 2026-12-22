@@ -99,6 +99,7 @@
   "files": [
     "dist",
     "src",
+    "CHANGELOG.md",
     "!src/tsconfig.json"
   ],
   "dependencies": {

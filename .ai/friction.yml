@@ -127,3 +127,8 @@ entries:
     tried: type-checking one file outside the project with pnpm exec tsc
     stopped: TS5112 while a tsconfig.json exists; passed --ignoreConfig
     created: 2026-12-22T13:40:45Z
+  - id: FR-e0556d
+    subject: shell working directory kept after cd
+    tried: reading tsdown.config.ts by a relative path after cd into node_modules
+    stopped: the path resolved through the pnpm symlink target; read from the root instead
+    created: 2026-12-22T14:22:42Z
