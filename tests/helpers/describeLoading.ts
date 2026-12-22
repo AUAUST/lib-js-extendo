@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 
 import { describe, expect, test } from "vitest";
 
+import { includes } from "@auaust/toolkit/array";
 import { keys } from "@auaust/toolkit/object";
 
 import { binaryTimeout } from "#tests/helpers/binaryTimeout.ts";
@@ -174,6 +175,10 @@ const cases: readonly {
     excluded: domains("engine", "scenarios", "reports"),
   },
   {
+    entry: "./executables",
+    excluded: [/\/src\/(?!executables\/)[^/\n]+\//u],
+  },
+  {
     entry: "./testing",
     excluded: [
       ...domains("discovery", "launch"),
@@ -215,6 +220,10 @@ export function describeLoading(resolveEntry: ResolveEntry): void {
         for (const pattern of excluded) {
           expect(loaded).not.toMatch(pattern);
         }
+
+        expect(loaded.includes("/src/executables/")).toBe(
+          includes(["./executables", "./testing"], entry),
+        );
       },
     );
 

@@ -1,46 +1,35 @@
-import { spawn } from "node:child_process";
-
-import { defined } from "@auaust/toolkit/object";
-
-import type { Directory, File } from "#discovery/types";
+import { createExecutable, ExecutableError } from "#executables";
+import type { File } from "#discovery/types";
 
 /**
- * Runs `file` with `args` in a Node process of the running Node, sharing
- * the terminal, in `cwd` when given; a signal ending it is raised again on
- * the running process.
+ * Runs `file` with `args` in a Node process of the running Node, sharing the
+ * terminal; a signal ending it is raised again on the running process.
  *
  * @returns The exit code, 1 when a signal ended it.
- * @throws {unknown} The reason of `signal` when it aborts the run, or
- * the spawn error.
+ * @throws {ExecutableError} When the process does not start.
+ * @throws {unknown} The reason of `signal` when it aborts the run.
  */
-export function runNodeFile(
+export async function runNodeFile(
   file: File,
   args: readonly string[],
-  { cwd, signal }: { cwd?: Directory; signal: AbortSignal },
+  { signal }: { signal: AbortSignal },
 ): Promise<number> {
-  const child = spawn(process.execPath, [file, ...args], {
+  const node = createExecutable(process.execPath, {
     stdio: "inherit",
-    signal,
-    ...defined({ cwd }),
+    passing: "any",
   });
 
-  return new Promise((settle, fail) => {
-    child.once("error", (error) => {
-      if (!child.killed) {
-        fail(error);
-      }
-    });
+  try {
+    const { exitCode } = await node([file, ...args], { signal });
 
-    child.once("exit", (code, exitSignal) => {
-      if (signal.aborted) {
-        return void fail(signal.reason);
-      }
+    return exitCode;
+  } catch (error) {
+    if (!(error instanceof ExecutableError) || error.signal === undefined) {
+      throw error;
+    }
 
-      if (exitSignal !== null) {
-        process.kill(process.pid, exitSignal);
-      }
+    process.kill(process.pid, error.signal);
 
-      settle(code ?? 1);
-    });
-  });
+    return 1;
+  }
 }

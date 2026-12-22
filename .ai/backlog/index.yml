@@ -19,6 +19,7 @@ commands:
     - BL-fe2c6e
     - BL-95f6db
     - BL-c0d670
+    - BL-fcb255
 executables:
   purpose: "Running other programs from a program: child processes, their output, failures and test doubles, and programs written in other languages."
   entries:

@@ -5,3 +5,15 @@ entries:
     why: waits for publication
     owner: AUAUST/lib-js-extendo#14
     created: 2026-12-22T19:56:52Z
+  - id: PD-afde88
+    subject: styled descriptions and ReportingContext when adopting 0.1.0
+    what: "state in the adoption issues: engrenage declares the type for ConfigContext.ts; Interscript returns styled descriptions only once engrenage runs 0.1.0"
+    why: the 0.0.1 engine prints them as [object Object]
+    owner: AUAUST/lib-js-extendo#14
+    created: 2026-12-22T20:04:02Z
+  - id: PD-9fd30d
+    subject: engrenage adopting /executables from a linked checkout
+    what: before 0.1.0 is published; a signal-killed child throws even with passing "any", so the gate and claude dispatch must catch it; Interscript attach returns nothing, its font engine reading stdout
+    why: changing the contract is free only until publication
+    owner: AUAUST/lib-js-extendo#14
+    created: 2026-12-22T20:11:59Z

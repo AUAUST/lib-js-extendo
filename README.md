@@ -152,6 +152,48 @@ test("greets", async () => {
 
 A failing run resolves too: check `failure` or `exitCode`. `captureAction` runs one action within a run context. Neither depends on a test runner.
 
+## Run other programs
+
+```ts
+// tag.ts
+import { createExecutable } from "@auaust/extendo/executables";
+
+const git = createExecutable("git");
+
+export async function findTag(name: string): Promise<string | undefined> {
+  const {
+    exitCode,
+    stdout,
+  } = await git(["rev-parse", "--verify", "--quiet", name], {
+    passing: [0, 1],
+  });
+
+  return exitCode === 0 ? stdout.trim() : undefined;
+}
+```
+
+An exit code outside `passing`, `[0]` by default, throws an `ExecutableError`, whose `reason` tells whether the program was `unstarted`, `killed` or `exited`. In a test, answer for every program instead of starting it:
+
+```ts
+// tag.test.ts
+import { expect, test } from "vitest";
+
+import { fakeExecutables } from "@auaust/extendo/testing";
+
+import { findTag } from "./tag.ts";
+
+test("finds no missing tag", async () => {
+  const tag = await fakeExecutables(
+    ({ command }) => (command === "git" ? { exitCode: 1 } : undefined),
+    () => findTag("v1"),
+  );
+
+  expect(tag).toBeUndefined();
+});
+```
+
+A program left without an answer fails the test. `attach` is not called: an answer may call it, with a child of its own.
+
 ## Entries
 
 | Entry                                                              | Holds                                                                |
@@ -164,4 +206,5 @@ A failing run resolves too: check `failure` or `exitCode`. `captureAction` runs 
 | `/reports`                                                         | Reporters, report entries, styled text and the dense printer         |
 | `/scenarios`                                                       | `scenarioOutput` and the default scenarios: `agent`, `human`, `json` |
 | `/discovery`                                                       | Programs found in directories                                        |
-| `/testing`                                                         | Captured runs                                                        |
+| `/executables`                                                     | `createExecutable`, running other programs                           |
+| `/testing`                                                         | Captured runs, and answers for the programs they run                 |

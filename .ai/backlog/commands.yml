@@ -8,11 +8,14 @@ entries:
     created: 2026-12-22T02:44:39Z
   - id: BL-a038a8
     title: A program cannot ask the user to confirm an action
-    why: Interscript and engrenage each wrote their own confirmation prompt.
-    want: Decide whether asking the user falls within extendo; if so, a separate entry over `node:readline` for confirmation alone.
-    done: It honours the abort signal, fails without a terminal and takes its answers in captured runs.
+    why: Interscript asks yes/no before 13 store commands; engrenage would adopt a shared yes/no in "pnpm upgrade" alone, "init" needing choices and text too.
+    want: 'Delayed until a second program needs a yes/no question, or Interscript wants its answers tested: then a "/prompts" entry over "node:readline", for confirmation alone.'
+    done: It ends the run as interrupted on Ctrl-C, fails without a terminal, asks on stderr and takes its answers in captured runs.
+    facts:
+      - "Asking needs no contract settled before 0.1.0: the run context already carries the signal. Source: src/declarations/types/RunContext.ts."
     leads:
-      - Interscript `scripts/stores/operations/askStoreConfirmation.ts` serves three guards in 40 lines; engrenage `src/workflows/init/operations/createPrompter.ts` wraps `@clack/prompts`.
+      - A 23-line prototype over node:readline handled no terminal, JSON output, Ctrl-C, Ctrl-D and SIGTERM (2026-12-22).
+      - Its answers in captured runs should take the form extendo.13 gives programs run in tests (2026-12-22).
     created: 2026-12-22T04:13:47Z
   - id: BL-81182f
     title: Tests cannot load every action of a program without running it
@@ -130,3 +133,15 @@ entries:
     leads:
       - runChain already runs several invocations in one process; signal, exit code, reporter and --next of the inner call are open (2026-12-22)
     created: 2026-12-22T19:14:14Z
+  - id: BL-fcb255
+    title: Engrenage and Interscript mishandle cancelled prompts and JSON output
+    why: Found while weighing prompts for extendo; the fixes belong to AUAUST/lib-js-engrenage and AUAUST/clients-intscr-shopify.
+    want: An issue in each owning repository, then this entry closed.
+    leads:
+      - "Engrenage: clack asks on stdout, breaking --output json; passing it process.stderr as output fixes it (clack run, 2026-12-22)."
+      - 'Engrenage createPrompter.ts: "nothing was written" can be false, init running "pnpm init --bare" before later questions (read, 2026-12-22).'
+      - "Engrenage, three clack sites: Ctrl-D leaves the run unsettled, Node exiting 13 (run without its launcher, 2026-12-22)."
+      - "Engrenage createPrompter.ts: process.exit on cancel skips the end of the run (read, 2026-12-22)."
+      - Engrenage init without a terminal fails even when nothing is missing, the check running on creation (read, 2026-12-22).
+      - "Interscript askStoreConfirmation.ts: Ctrl-C reports a failure, exit 1; raising SIGINT on the interface event fixes it (copy run, 2026-12-22)."
+    created: 2026-12-22T20:04:00Z

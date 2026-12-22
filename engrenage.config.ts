@@ -46,6 +46,7 @@ export default defineConfig({
     structure: {
       purpose: "The published library, within the Compass.",
       layers: [
+        "executables",
         "entries",
         "reports",
         "scenarios",

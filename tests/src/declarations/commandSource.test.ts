@@ -14,7 +14,7 @@ import {
 } from "@auaust/extendo";
 import { directorySource } from "@auaust/extendo/discovery";
 import { helpNotes } from "@auaust/extendo/help";
-import { captureProgram } from "@auaust/extendo/testing";
+import { captureProgram, fakeExecutables } from "@auaust/extendo/testing";
 
 import { getFixture } from "#tests/helpers/getFixture.ts";
 
@@ -460,6 +460,32 @@ describe("directory sources", () => {
     const { exitCode } = await run([scripts], "spawned", "3");
 
     expect(exitCode).toBe(3);
+  });
+
+  test("raises again the signal ending a subdirectory's executable, exiting with 1", async () => {
+    const kill = vi.spyOn(process, "kill").mockReturnValue(true);
+
+    onTestFinished(() => {
+      kill.mockRestore();
+    });
+
+    const respond = vi.fn(() => {
+      return { signal: "SIGTERM" } as const;
+    });
+
+    const { exitCode } = await fakeExecutables(respond, () => {
+      return run([scripts], "spawned", "3");
+    });
+
+    expect(respond).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        command: process.execPath,
+        args: [getFixture("programs/scripts/spawned/executable.ts"), "3"],
+      }),
+    );
+
+    expect(kill).toHaveBeenCalledExactlyOnceWith(process.pid, "SIGTERM");
+    expect(exitCode).toBe(1);
   });
 
   test("resolves a subdirectory's executable unchainable", async () => {
