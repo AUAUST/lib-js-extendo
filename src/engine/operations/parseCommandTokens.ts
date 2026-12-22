@@ -307,8 +307,8 @@ function isRunOption(
  * wherever it stands; adds a usage error to `errors` for each unknown option and
  * each missing or invalid value.
  *
- * @throws {TypeError} When two options, run ones included, share a name
- * or a short flag.
+ * @throws {TypeError} When two options, run ones included, share a name or a
+ * short flag; when two of the command's own, or two run ones, share a key.
  */
 export function parseCommandTokens(
   declaration: ParsingCommandDeclaration,

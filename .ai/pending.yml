@@ -23,12 +23,6 @@ entries:
     why: waits for AUAUST/lib-js-engrenage#1288 to close
     owner: AUAUST/lib-js-engrenage#1282
     created: 2026-12-22T20:17:06Z
-  - id: PD-fe189a
-    subject: options whose names give one key
-    what: fail a run declaring foo-bar and fooBar, as two options sharing a name do, with a changeset migration
-    why: "indexOptions compares names and shorts, never key; one value is lost silently; dispatch once #16 is committed"
-    owner: "#10"
-    created: 2026-12-22T21:38:33Z
   - id: PD-ed0644
     subject: unused /reports exports
     what: "settle createConsoleReporter and listEntry against the Done when of #10"

@@ -4,15 +4,48 @@ import type {
 } from "#declarations";
 import type { ComposedProgram } from "#engine/types";
 
+type DescribeDeclarer = (option: OptionDeclaration) => string;
+
 function listFlags({ name, short }: OptionDeclaration): readonly string[] {
   return short === undefined ? [`--${name}`] : [`--${name}`, `-${short}`];
 }
 
 /**
+ * @throws {TypeError} When two of `options`, whose values one record
+ * holds, share a key.
+ */
+function checkKeys(
+  options: readonly OptionDeclaration[],
+  describeDeclarer: DescribeDeclarer,
+): void {
+  const declared = new Map<string, OptionDeclaration>();
+
+  for (const option of options) {
+    const earlier = declared.get(option.key);
+
+    if (earlier !== undefined) {
+      const first = describeDeclarer(earlier);
+      const second = describeDeclarer(option);
+
+      const declarers = first === second
+        ? `${first} declares`
+        : `${first} and the ${second} declare`;
+
+      throw new TypeError(
+        `The ${declarers} the --${earlier.name} and --${option.name} options, whose values share the ${option.key} key`,
+      );
+    }
+
+    declared.set(option.key, option);
+  }
+}
+
+/**
  * Indexes `options`, those the command `declaration` accepts, by name.
  *
- * @throws {TypeError} When two share a name or a short flag, naming the extensions
- * among `owners` declaring them.
+ * @throws {TypeError} When two share a name or a short flag, or when two of the
+ * command's own or two of extensions share a key, naming the extensions among
+ * `owners` declaring them.
  * @pure
  */
 export function indexOptions(
@@ -48,6 +81,16 @@ export function indexOptions(
 
     known.set(option.name, option);
   }
+
+  checkKeys(
+    options.filter((option) => !owners.has(option)),
+    describeDeclarer,
+  );
+
+  checkKeys(
+    options.filter((option) => owners.has(option)),
+    describeDeclarer,
+  );
 
   return known;
 }

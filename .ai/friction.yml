@@ -148,3 +148,8 @@ entries:
     tried: rm "$T/$r/file" in a loop over a disposable copy
     stopped: the safety check refused the whole command; dropped the removal
     created: 2026-12-22T20:46:53Z
+  - id: FR-f7f8f6
+    subject: extension set engine shape in tests
+    tried: "set.apply, then engine: { default: fn }"
+    stopped: the type has no apply; a direct module object is refused, only a function or a loader; read the failure output and passed the function
+    created: 2026-12-22T21:42:52Z

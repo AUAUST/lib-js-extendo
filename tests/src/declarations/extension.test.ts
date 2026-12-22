@@ -330,6 +330,55 @@ describe("extension", () => {
     );
   });
 
+  test("fails naming the declarers of two options whose values share a key", async () => {
+    const dashed = option({ name: "foo-bar", type: "string" });
+    const camel = option({ name: "fooBar", type: "string" });
+
+    const repeating = command({
+      name: "cli",
+      options: [dashed, () => [camel]],
+      action: vi.fn(),
+    });
+
+    const first = extension({ name: "first", options: dashed });
+    const second = extension({ name: "second", options: camel });
+
+    expect(await print(repeating, [])).toContain(
+      "The cli command declares the --foo-bar and --fooBar options, whose values share the fooBar key",
+    );
+
+    expect(await print(leaf, [first, second])).toContain(
+      "The first extension and the second extension declare the --foo-bar and --fooBar options, whose values share the fooBar key",
+    );
+  });
+
+  test("keeps the values of a command's option and an extension's sharing a key apart", async () => {
+    const action = vi.fn();
+    const set = vi.fn();
+
+    const root = command({
+      name: "cli",
+      options: [option({ name: "foo-bar", type: "string" })],
+      action,
+    });
+
+    const other = extension({
+      name: "other",
+      options: option({ name: "fooBar", type: "string" }),
+      set: { options: ["fooBar"], engine: set },
+    });
+
+    await print(root, [other], "--foo-bar", "own", "--fooBar", "run");
+
+    expect(action).toHaveBeenCalledWith({ fooBar: "own" });
+
+    expect(set).toHaveBeenCalledWith(
+      expect.objectContaining({
+        values: { fooBar: "run" },
+      }),
+    );
+  });
+
   test("fails naming the extension acting on an option it does not declare", async () => {
     const engine = vi.fn();
 
