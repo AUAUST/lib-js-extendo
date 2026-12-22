@@ -14,19 +14,6 @@ entries:
     leads:
       - Interscript `scripts/stores/operations/askStoreConfirmation.ts` serves three guards in 40 lines; engrenage `src/workflows/init/operations/createPrompter.ts` wraps `@clack/prompts`.
     created: 2026-12-22T04:13:47Z
-  - id: BL-363f05
-    title: Whether extendo or the machinery library owns running other programs from a command
-    why: Engrenage wants it here; Decision 9 of AUAUST/lib-js-engrenage#1282 gives process ports to the machinery library.
-    want: One owner, its failures being data a describer can word, with a test double.
-    leads:
-      - Interscript `scripts/processes/operations/runProcess.ts` holds 126 lines for 6 callers; engrenage `src/foundation/processes` does the same work.
-    created: 2026-12-22T04:13:49Z
-  - id: BL-817bba
-    title: Failure texts from a describer are plain strings only
-    want: Decide whether a describer may return report entries, so that failures can be styled and span several lines.
-    leads:
-      - Interscript `scripts/i18n/adapters/describeFailure.ts` strips its styles with `readReportText` and joins its issues by newlines.
-    created: 2026-12-22T04:13:54Z
   - id: BL-81182f
     title: Tests cannot load every action of a program without running it
     want: A `/testing` helper that finds actions failing to import, once a lazy loader can be told from an action before the call.
@@ -51,11 +38,6 @@ entries:
     why: "Issue #6 replaces the characters no variable accepts, but `7zip` still gives `7ZIP_DEBUG`"
     done: Its hint names an assignable variable
     created: 2026-12-22T04:30:22Z
-  - id: BL-f7f30f
-    title: A slot first read while arguments resolve is created without the program and keeps that value
-    why: A lazy `choices` reads slots before `run.program` exists.
-    want: Decide whether such a slot fails clearly, is created again, or is documented as it is.
-    created: 2026-12-22T04:36:18Z
   - id: BL-d043cc
     title: No check fails when a package entry gains or loses a public name
     sites:
@@ -83,15 +65,6 @@ entries:
     why: 5,000 sibling nodes take 264 ms, against 135 ms with one layout fewer.
     want: Lay each body out once if it takes no more code.
     created: 2026-12-22T04:54:47Z
-  - id: BL-a9229e
-    title: A run whose signal aborted before its action starts still calls it
-    sites:
-      - src/engine/operations/runAction.ts
-    why: Only an action that loads another is checked against the signal, after loading.
-    want: Whether an aborted run starts its action is a stated choice
-    facts:
-      - runAction calls signal.throwIfAborted() only once callLazy returned a loaded action (src/core/operations/runAction.ts).
-    created: 2026-12-22T05:09:09Z
   - id: BL-71c13d
     title: Small toolkit helpers bring kilobytes of unrelated code into every program
     sites:
@@ -110,3 +83,50 @@ entries:
     facts:
       - "tsc 6 on dist, strict: TS2769 and TS7006 with a bare or listed function; it passes annotated or without parameter (2026-12-22)"
     created: 2026-12-22T13:41:14Z
+  - id: BL-bfb485
+    title: Usage errors suggest nothing for a transposed command name or an inline value on a boolean flag
+    sites:
+      - src/engine/utils/suggestName.ts
+      - src/engine/operations/parseCommandTokens.ts
+    why: mpa does not suggest map, and --check=x fails as an unknown option without suggesting --check
+    want: Suggestions catching transpositions and a boolean flag given an inline value
+    created: 2026-12-22T19:14:14Z
+  - id: BL-0dbabb
+    title: "Help has no overview mode: every argument of every command is listed"
+    sites:
+      - src/extensions/help
+    why: Help is the list agents choose a command from, where every argument is noise
+    want: An overview listing only the description and consider line of a chosen set of commands, likely every root command; depth to decide
+    created: 2026-12-22T19:14:14Z
+  - id: BL-a2888c
+    title: No declaration for an argument given positionally or as a flag
+    sites:
+      - src/declarations/declarers
+    want: A declared form, once a second command group needs it
+    facts:
+      - Only the backlog commands of AUAUST/lib-js-engrenage implement it, by hand (2026-12-22)
+    created: 2026-12-22T19:14:14Z
+  - id: BL-fe2c6e
+    title: launch reports no failure of a program that does not load
+    sites:
+      - src/launch/operations/launch.ts
+    why: Engrenage reports it in its own loader; the program name must be known before the program loads
+    want: launch reports a failing load with the debug variable of the program and an explain hook
+    created: 2026-12-22T19:14:14Z
+  - id: BL-95f6db
+    title: Toolkit offers no helper splitting settled results into values and failures
+    sites:
+      - src/engine/utils/splitSettled.ts
+    want: A toolkit helper replacing splitSettled
+    facts:
+      - partition of toolkit 0.9 splits but does not unwrap settled values and reasons (2026-12-06)
+    created: 2026-12-22T19:14:14Z
+  - id: BL-c0d670
+    title: A command has no canonical way to call another command of its program in process
+    sites:
+      - src/engine
+    why: A porcelain command composing plumbing ones spawns processes or bypasses their argument contract
+    want: One explicit call taking the command path and its CLI arguments, without a new process
+    leads:
+      - runChain already runs several invocations in one process; signal, exit code, reporter and --next of the inner call are open (2026-12-22)
+    created: 2026-12-22T19:14:14Z

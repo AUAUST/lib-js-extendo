@@ -4,16 +4,27 @@ commands:
   entries:
     - BL-40a0de
     - BL-a038a8
-    - BL-363f05
-    - BL-817bba
     - BL-81182f
     - BL-348e2c
     - BL-c9312b
-    - BL-f7f30f
     - BL-d043cc
     - BL-333999
     - BL-c6cb42
     - BL-2e1741
-    - BL-a9229e
     - BL-71c13d
     - BL-449598
+    - BL-bfb485
+    - BL-0dbabb
+    - BL-a2888c
+    - BL-fe2c6e
+    - BL-95f6db
+    - BL-c0d670
+executables:
+  purpose: "Running other programs from a program: child processes, their output, failures and test doubles, and programs written in other languages."
+  entries:
+    - BL-9d626a
+reports:
+  purpose: "What a run reports: entries, printers, scenarios and how each output shows them."
+  entries:
+    - BL-3db69c
+    - BL-280052

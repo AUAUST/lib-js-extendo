@@ -1,0 +1,15 @@
+purpose: "What a run reports: entries, printers, scenarios and how each output shows them."
+entries:
+  - id: BL-3db69c
+    title: JSON output of a tree drops its node tags
+    sites:
+      - src/reports/adapters/jsonPrinter.ts
+    why: A consumer listing records as JSON gets their titles without their IDs
+    want: JSON tree nodes carry their tag
+    created: 2026-12-22T19:14:15Z
+  - id: BL-280052
+    title: A tree label cannot say it is prose, so its code spans keep their backticks
+    sites:
+      - src/entries/types/TreeNode.ts
+    want: Labels marked as prose paint code spans as fields and body text do
+    created: 2026-12-22T19:14:15Z
