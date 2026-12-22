@@ -58,7 +58,11 @@ process.stderr.write(loaded.join("\n"));
     stderr,
   } = await run(process.execPath, [project.resolve("loading.mjs")]);
 
-  return stderr.split("\n").flatMap(readSources).join("\n");
+  return stderr
+    .split("\n")
+    .filter((line) => URL.canParse(line))
+    .flatMap(readSources)
+    .join("\n");
 }
 
 function listKnownModules(): string {
@@ -79,6 +83,8 @@ function domains(...names: string[]): RegExp[] {
 }
 
 const environment = /\/node_modules\/std-env\//u;
+
+const suggestions = /\/node_modules\/leven\//u;
 
 const engines = [
   /\/chainEngine\.ts/u,
@@ -108,12 +114,17 @@ const cases: readonly {
     excluded: [
       ...domains("reports", "scenarios", "discovery", "launch", "testing"),
       environment,
+      suggestions,
       ...engines,
     ],
   },
   {
     entry: "./core",
-    excluded: [environment, /\/src\/(?!core\/|entries\/)[^/\n]+\//u],
+    excluded: [
+      environment,
+      suggestions,
+      /\/src\/(?!core\/|entries\/)[^/\n]+\//u,
+    ],
   },
   {
     entry: "./launch",
@@ -186,11 +197,38 @@ export function describeLoading(resolveEntry: ResolveEntry): void {
       },
     );
 
-    // @debt every start loads `leven`, which only a suggestion needs: once it loads on demand, exclude it from `.` and `./core` and drop this case
-    test.fails(
-      "the main entry loads leven only to suggest a name",
-      async () => {
-        expect(await listLoaded(`${importOf(".")};`)).not.toContain("/leven/");
+    test.each([
+      { args: ["leaf", "--bogus"], suggests: true },
+      { args: ["leaf", "--bogus", "--help"], suggests: false },
+      { args: ["broken", "--bogus"], suggests: false },
+      { args: ["leaf", "--bogus", "unreadable"], suggests: false },
+    ])(
+      "$args loads what suggests a name: $suggests",
+      async ({ args, suggests }) => {
+        const loaded = await listLoaded(`const { argument, command, program, runProgram } = ${importOf(".")};
+
+function fail() {
+  throw new Error("unreadable");
+}
+
+const action = () => {};
+
+await runProgram(
+  program({
+    root: command({
+      name: "cli",
+      subcommands: [
+        command({ name: "leaf", arguments: [argument({ name: "value", optional: true, parse: fail })], action }),
+        command({ name: "broken", options: [fail], action }),
+      ],
+    }),
+  }),
+  { argv: ["node", "cli", ...${JSON.stringify(args)}] },
+);
+
+process.exitCode = 0;`);
+
+        expect(loaded.includes("/node_modules/leven/")).toBe(suggests);
       },
     );
 

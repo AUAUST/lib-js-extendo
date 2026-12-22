@@ -6,3 +6,82 @@ entries:
       - src/core/declarers/command.ts
     want: each inline parameter typed by its own declaration
     created: 2026-12-22T02:44:39Z
+  - id: BL-a038a8
+    title: A program cannot ask the user to confirm an action
+    why: Interscript and engrenage each wrote their own confirmation prompt.
+    want: Decide whether asking the user falls within extendo; if so, a separate entry over `node:readline` for confirmation alone.
+    done: It honours the abort signal, fails without a terminal and takes its answers in captured runs.
+    leads:
+      - Interscript `scripts/stores/operations/askStoreConfirmation.ts` serves three guards in 40 lines; engrenage `src/workflows/init/operations/createPrompter.ts` wraps `@clack/prompts`.
+    created: 2026-12-22T04:13:47Z
+  - id: BL-363f05
+    title: Whether extendo or the machinery library owns running other programs from a command
+    why: Engrenage wants it here; Decision 9 of AUAUST/lib-js-engrenage#1282 gives process ports to the machinery library.
+    want: One owner, its failures being data a describer can word, with a test double.
+    leads:
+      - Interscript `scripts/processes/operations/runProcess.ts` holds 126 lines for 6 callers; engrenage `src/foundation/processes` does the same work.
+    created: 2026-12-22T04:13:49Z
+  - id: BL-84550a
+    title: Long commands have no shared way to report progress
+    want: "Decide between a report entry each printer renders and a helper over `Reporter`: steps, counts, elapsed time and totals."
+    leads:
+      - Interscript `scripts/intents/factories/createProgressPrinter.ts` does it in 131 lines; only its printing half could move.
+    created: 2026-12-22T04:13:52Z
+  - id: BL-817bba
+    title: Failure texts from a describer are plain strings only
+    want: Decide whether a describer may return report entries, so that failures can be styled and span several lines.
+    leads:
+      - Interscript `scripts/i18n/adapters/describeFailure.ts` strips its styles with `readReportText` and joins its issues by newlines.
+    created: 2026-12-22T04:13:54Z
+  - id: BL-81182f
+    title: Tests cannot load every action of a program without running it
+    want: A `/testing` helper that finds actions failing to import, once a lazy loader can be told from an action before the call.
+    leads:
+      - Interscript `tests/helpers/loadProgramActions.ts` works around it.
+    created: 2026-12-22T04:13:56Z
+  - id: BL-8b5c19
+    title: A failure describer cannot leave a cause out of a report
+    sites:
+      - src/core/utils/describeError.ts
+    why: Any program attaching data as a cause prints a useless `Caused by:` line.
+    want: A describer returning `null` skips a cause at normal verbosity, debug still printing it; for the error itself, `null` falls back to its message.
+    done: Before 0.0.1.
+    created: 2026-12-22T04:13:58Z
+  - id: BL-d05ee1
+    title: Durations from one minute read in seconds
+    want: "`formatDuration` gives `1m04s` where it gives `64.00s`, shorter durations unchanged."
+    done: Before 0.0.1, since it changes printed text.
+    created: 2026-12-22T04:14:00Z
+  - id: BL-f2cc29
+    title: "`Source` accepts iterables and async iterables no known consumer passes"
+    sites:
+      - src/core/types/Source.ts
+    why: Reading them takes 90 to 120 lines and one more reading model; narrowing after 0.0.1 breaks users, widening later does not.
+    want: Decide whether `Source` keeps only lazy values and lists, which reopens Lazy inputs in AUAUST/lib-js-engrenage#1282.
+    done: Before 0.0.1.
+    leads:
+      - No generator passed in engrenage, Interscript or admin-bureau, searched by pattern at 1986346.
+    created: 2026-12-22T04:15:19Z
+  - id: BL-1d34d9
+    title: Commands can replace a scenario printer, which no known consumer does
+    why: It takes about 60 lines; removing it after 0.0.1 breaks users, adding it back does not.
+    want: Decide whether commands keep `printers`, which reopens Output contract in AUAUST/lib-js-engrenage#1282.
+    done: Before 0.0.1.
+    leads:
+      - No command binding a printer in engrenage, Interscript or admin-bureau, searched by pattern at 1986346.
+    created: 2026-12-22T04:15:21Z
+  - id: BL-348e2c
+    title: The package publishes its sources and source maps, four fifths of its size
+    sites:
+      - package.json
+    why: Without both, the tarball drops from about 330 kB to 66 kB.
+    want: "Decide what is published: maps alone if they embed their sources, or neither; the setting may belong to the library preset of engrenage."
+    done: Before 0.0.1 if the setting is local.
+    created: 2026-12-22T04:15:23Z
+  - id: BL-ff7244
+    title: Whether any program rewords failures through the `describe` of a command
+    why: It takes about 45 lines beside the `explain` of a run.
+    want: Remove it if no consumer uses it, before 0.0.1.
+    leads:
+      - Engrenage shows no use; Interscript holds 22 unread pattern matches.
+    created: 2026-12-22T04:15:24Z

@@ -30,6 +30,7 @@ export type * from "#core/types/Loadable.ts";
 export type * from "#core/types/LoadedChoices.ts";
 export type * from "#core/types/LoadedDeclarations.ts";
 export type * from "#core/types/LoadTracker.ts";
+export type * from "#core/types/Misspellings.ts";
 export type * from "#core/types/OpenedSource.ts";
 export type * from "#core/types/OptionDeclaration.ts";
 export type * from "#core/types/OptionKey.ts";

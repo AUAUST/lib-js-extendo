@@ -416,6 +416,36 @@ describe("extension", () => {
     expect(action).toHaveBeenCalledOnce();
   });
 
+  test("leaves its engine unloaded when the option taking over gets an invalid value", async () => {
+    const engine = vi.fn();
+
+    const {
+      exitCode,
+      output,
+    } = await captureProgram(program({ root: leaf }), ["--show", "c"], {
+      extensions: [
+        extension({
+          name: "show",
+          options: [
+            option({
+              name: "show",
+              type: "string",
+              choices: ["a", "b"],
+            }),
+          ],
+          takeOver: { options: ["show"], engine },
+        }),
+      ],
+    });
+
+    expect(output.trim()).toBe(
+      "option '--show <value>' argument 'c' is invalid. Allowed choices are a, b.",
+    );
+
+    expect(exitCode).toBe(1);
+    expect(engine).not.toHaveBeenCalled();
+  });
+
   test("replaces help through public names, its annotations typed", async () => {
     const notes = annotation<{ readonly example: string }>("examples");
 

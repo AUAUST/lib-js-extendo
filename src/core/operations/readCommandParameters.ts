@@ -32,10 +32,7 @@ function createParameters(
   }
 
   try {
-    return declaration.parse(...values, {
-      path,
-      options: recordValues(options, given),
-    });
+    return declaration.parse(...values, { path });
   } catch (error) {
     if (isCommandUsageError(error)) {
       errors.push(error);

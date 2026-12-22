@@ -14,6 +14,7 @@ import { readCommandMemory } from "#core/operations/readCommandMemory.ts";
 import { readCommandParameters } from "#core/operations/readCommandParameters.ts";
 import { rejectCommand } from "#core/operations/rejectCommand.ts";
 import { recordValues } from "#core/utils/recordValues.ts";
+import { suggestName } from "#core/utils/suggestName.ts";
 import type { CommandLookup, PhaseTimer, SourceReader } from "#core/apis";
 import type {
   CommandDeclaration,
@@ -21,6 +22,7 @@ import type {
   CommandTokens,
   ComposedProgram,
   FailureDescriber,
+  Misspellings,
   OptionDeclaration,
   ParsingCommandDeclaration,
   ProgramDeclaration,
@@ -56,6 +58,7 @@ interface PathProgress {
   readonly runOptions: readonly OptionDeclaration[];
   readonly runValues: Map<OptionDeclaration, unknown>;
   readonly errors: CommandUsageError[];
+  readonly misspelled: Misspellings;
   readonly names: string[];
   readonly commands: [CommandDeclaration, ...CommandDeclaration[]];
   scenario?: string | undefined;
@@ -101,13 +104,34 @@ function readValues({
   };
 }
 
+function suggestNames({
+  errors,
+  misspelled,
+}: PathProgress): Promise<CommandUsageError[]> {
+  return Promise.all(
+    errors.map(async (error) => {
+      const misspelling = misspelled.get(error);
+
+      if (misspelling === undefined) {
+        return error;
+      }
+
+      const { name, candidates } = misspelling;
+
+      return new CommandUsageError(
+        `${error.message}${await suggestName(name, candidates)}`,
+      );
+    }),
+  );
+}
+
 /**
  * Ends the path at `invocation`, or at a failure when it is `undefined` or any
- * usage error was found.
+ * usage error was found, those of unknown names completed by a suggestion.
  *
  * @effectful
  */
-function finish(
+async function finish(
   progress: PathProgress,
   invocation:
     | Pick<
@@ -116,7 +140,7 @@ function finish(
       >
     | undefined,
   unnamed = false,
-): Resolution {
+): Promise<Resolution> {
   const {
     commands,
     describe,
@@ -133,15 +157,17 @@ function finish(
   });
 
   if (invocation === undefined || errors.length > 0) {
+    const reported = freeze(await suggestNames(progress));
+
     return {
       kind: "failure",
       path: freeze([...names]),
-      errors: freeze(errors),
+      errors: reported,
       ...defined({ scenario }),
       request: freeze({
         path: freeze([...names]),
         commands,
-        errors,
+        errors: reported,
         unnamed,
       }),
       ...readValues(progress),
@@ -163,79 +189,53 @@ function finish(
  */
 async function routeLevel(
   { declaration, programPath, layers, args }: Level,
-  { composed, errors, lookup, runOptions, runValues, timer }: PathProgress,
+  {
+    composed,
+    errors,
+    lookup,
+    misspelled,
+    runOptions,
+    runValues,
+    timer,
+  }: PathProgress,
 ): Promise<RoutedLevel> {
-  function parse(
-    routing: boolean,
-    values: Map<OptionDeclaration, unknown>,
-    found: CommandUsageError[],
-    tokens = args,
-  ): CommandTokens {
-    return timer.time(runPhases.routing, () => {
-      return parseCommandTokens(
-        declaration,
-        {
-          options: layers.options,
-          arguments: layers.arguments,
-          choices: layers.choices,
-          runOptions,
-          composed,
-          runValues: values,
-          routing,
-          path: programPath,
-        },
-        tokens,
-        found,
-      );
-    });
+  const tokens = timer.time(runPhases.routing, () => {
+    return parseCommandTokens(
+      declaration,
+      {
+        ...layers,
+        runOptions,
+        composed,
+        runValues,
+        misspelled,
+        path: programPath,
+      },
+      args,
+      errors,
+    );
+  });
+
+  const { candidate, given } = tokens;
+
+  if (candidate === undefined) {
+    return { tokens, unresolved: false };
   }
 
-  // @debt a group whose first positional names no subcommand parses its tokens twice, the first pass into scratch values, since routing awaits loaders while parsing stays synchronous
-  const routingValues = new Map(runValues);
-  const routingErrors: CommandUsageError[] = [];
+  const match = await lookup.find(declaration, programPath, candidate.name);
 
-  const routed = parse(
-    declaration.subcommands.length > 0,
-    routingValues,
-    routingErrors,
-  );
-
-  const { candidate } = routed;
-
-  const match = candidate === undefined
-    ? undefined
-    : await lookup.find(declaration, programPath, candidate.name);
-
-  const command = match?.kind === "found" ? match.command : undefined;
-
-  if (candidate !== undefined && command === undefined) {
-    const unrouted = declaration.action === undefined;
-
+  if (match.kind !== "found") {
     return {
-      tokens: parse(
-        false,
-        runValues,
-        errors,
-        unrouted ? args.slice(0, args.length - candidate.args.length) : args,
-      ),
-      unresolved: match?.kind === "unresolved",
+      tokens: timer.time(runPhases.routing, candidate.readOn),
+      unresolved: match.kind === "unresolved",
     };
   }
 
-  for (const [option, value] of routingValues) {
-    runValues.set(option, value);
-  }
+  const { command } = match;
 
-  errors.push(...routingErrors);
-
-  if (candidate === undefined || command === undefined) {
-    return { tokens: routed, unresolved: false };
-  }
-
-  errors.push(...describeSkipped(routed.given, programPath, command.name));
+  errors.push(...describeSkipped(given, programPath, command.name));
 
   return {
-    tokens: routed,
+    tokens,
     route: { command, args: candidate.args },
     unresolved: false,
   };
@@ -278,7 +278,7 @@ function finishCommand(
   { declaration, path, layers }: Level,
   tokens: CommandTokens,
   progress: PathProgress,
-): Resolution {
+): Promise<Resolution> {
   const { errors, timer } = progress;
 
   const parameters = timer.time(runPhases.validation, () => {
@@ -327,6 +327,7 @@ async function startPath(
     runOptions: [...composed.options.keys()],
     runValues: new Map(),
     errors: [],
+    misspelled: new Map(),
     names: [],
     commands: [composed.root],
   };

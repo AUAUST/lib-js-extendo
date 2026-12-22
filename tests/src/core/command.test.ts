@@ -4,6 +4,7 @@ import {
   argument,
   command,
   CommandUsageError,
+  forwardingCommand,
   option,
   program,
   type CommandDeclaration,
@@ -339,7 +340,6 @@ describe("command", () => {
       },
       {
         path: ["leaf"],
-        options: { dryRun: true, extraFlag: true },
       },
     );
 
@@ -348,6 +348,58 @@ describe("command", () => {
     );
 
     await expect(run(leaf, "leaf", "x")).rejects.toThrow("expected a number");
+  });
+
+  test("prints the usage error its parse throws alone", async () => {
+    const leaf = command({
+      name: "leaf",
+      action: vi.fn(),
+      parse() {
+        throw new CommandUsageError("give one or the other");
+      },
+    });
+
+    const {
+      exitCode,
+      output,
+    } = await captureProgram(program({ root: leaf }), []);
+
+    expect(output.trim()).toBe("give one or the other");
+    expect(exitCode).toBe(1);
+  });
+
+  test("fails with the debug hint when an option's parse throws another error", async () => {
+    const leaf = command({
+      name: "leaf",
+      options: [
+        option({
+          name: "text",
+          type: "string",
+          parse() {
+            throw new Error("unreadable");
+          },
+        }),
+      ],
+      action: vi.fn(),
+    });
+
+    const {
+      exitCode,
+      output,
+    } = await captureProgram(program({ root: leaf }), ["--text", "a"]);
+
+    expect(output).toContain("unreadable\nRun with --debug");
+    expect(exitCode).toBe(1);
+  });
+
+  test("hands a forwarding action arguments it cannot change", () => {
+    forwardingCommand({
+      name: "leaf",
+      action(args) {
+        // @ts-expect-error the arguments are read-only
+        args.push("more");
+      },
+    });
   });
 });
 
@@ -379,7 +431,7 @@ describe("command subcommands", () => {
             load,
           ],
           action: () => Promise.resolve(action),
-          parse(_options, { options }) {
+          parse(options, _invocation) {
             return [options];
           },
         }),

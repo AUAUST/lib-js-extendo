@@ -32,8 +32,8 @@ function createLeaf(
       },
     ],
     action: load,
-    parse(count, { note }, { options }) {
-      return [count, note, options.loaded];
+    parse(count, { note, loaded }, _invocation) {
+      return [count, note, loaded];
     },
   });
 }
@@ -314,5 +314,88 @@ describe("resolveInvocation", () => {
       kind: "invocation",
       parameters: [[], { one: true, two: true }],
     });
+  });
+
+  test("rejects an option left without its value", async () => {
+    const leaf = command({
+      name: "leaf",
+      options: [option({ name: "text", type: "string" })],
+      action: vi.fn(),
+    });
+
+    await expect(resolve(leaf, "--text")).resolves.toMatchObject({
+      kind: "failure",
+      errors: [
+        new CommandUsageError("option '--text <value>' argument missing"),
+      ],
+    });
+  });
+
+  test("names the ways to give a list option the values following its first", async () => {
+    const leaf = command({
+      name: "leaf",
+      options: [
+        option({
+          name: "list",
+          type: "string",
+          separator: ",",
+        }),
+      ],
+      action: vi.fn(),
+    });
+
+    await expect(resolve(leaf, "--list", "a", "b")).resolves.toMatchObject({
+      kind: "failure",
+      errors: [
+        new CommandUsageError(
+          "too many arguments. Expected 0 arguments but got 1: b.",
+        ),
+        new CommandUsageError(
+          "'b' follows the value of option '--list <value>', which takes one value per flag: join the values with ','",
+        ),
+      ],
+    });
+  });
+
+  test("rejects the option separating invocations", async () => {
+    await expect(
+      resolve(createLeaf(), "3", "--note", "hi", "--next"),
+    ).resolves.toMatchObject({
+      kind: "failure",
+      errors: [
+        new CommandUsageError(
+          "option '--next' separates invocations, which resolve apart",
+        ),
+      ],
+    });
+  });
+
+  test("reads each option value of a group once when its first positional names no subcommand", async () => {
+    const parse = vi.fn(Number);
+
+    const group = command({
+      name: "program",
+      arguments: [argument({ name: "file" })],
+      options: [
+        option({
+          name: "depth",
+          type: "string",
+          parse,
+        }),
+      ],
+      subcommands: [createLeaf()],
+      action: vi.fn(),
+    });
+
+    await expect(
+      resolve(group, "--depth", "1", "file", "--quiet"),
+    ).resolves.toMatchObject({
+      kind: "invocation",
+      path: [],
+      parameters: ["file", { depth: 1 }],
+      values: { quiet: true },
+    });
+
+    expect(parse).toHaveBeenCalledOnce();
   });
 });

@@ -30,12 +30,15 @@ export async function rejectCommand(
         failures: [],
       };
 
-  const known = [...commands, ...unavailable].flatMap(listNames);
+  const suggestion = await suggestName(
+    name,
+    [...commands, ...unavailable].flatMap(listNames),
+  );
 
   return new CommandUsageError(
     join(
       [
-        `unknown command '${name}'${group === undefined ? "" : ` in '${join(group, " ")}'`}${suggestName(name, known)}`,
+        `unknown command '${name}'${group === undefined ? "" : ` in '${join(group, " ")}'`}${suggestion}`,
         ...describeFailures(failures),
       ],
       "\n",

@@ -42,7 +42,7 @@ export function forwardingCommand({
    * The action or what loads it, receiving every argument after the
    * command's name.
    */
-  action: CommandAction<[args: string[]]>;
+  action: CommandAction<[args: readonly string[]]>;
 }): ForwardingCommandDeclaration {
   return freeze({
     kind: "forwarding",

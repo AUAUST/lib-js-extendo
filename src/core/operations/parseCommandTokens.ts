@@ -2,7 +2,7 @@ import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 
 import { isArray } from "@auaust/toolkit";
 import { assemble } from "@auaust/toolkit/array";
-import { defined, keys, record } from "@auaust/toolkit/object";
+import { defined, record } from "@auaust/toolkit/object";
 
 import { CommandUsageError } from "#core/errors/CommandUsageError.ts";
 import { describeCommandUsage } from "#core/operations/describeCommandUsage.ts";
@@ -11,13 +11,13 @@ import { parseUsageValue } from "#core/operations/parseUsageValue.ts";
 import { agreesInRun } from "#core/utils/agreesInRun.ts";
 import { disagreeingRunOption } from "#core/utils/disagreeingRunOption.ts";
 import { indexOptions } from "#core/utils/indexOptions.ts";
-import { suggestName } from "#core/utils/suggestName.ts";
 import type {
   ArgumentDeclaration,
   CommandPath,
   CommandTokens,
   ComposedProgram,
   LoadedChoices,
+  Misspellings,
   OptionDeclaration,
   ParsingCommandDeclaration,
 } from "#core/types";
@@ -68,38 +68,40 @@ function createParseConfig(
   );
 }
 
-function suggestOption(
-  flag: string,
-  known: ReadonlyMap<string, OptionDeclaration>,
-): string {
-  return flag.startsWith("--")
-    ? suggestName(
-        flag,
-        keys(createParseConfig(known)).map((name) => {
-          return `--${name}`;
-        }),
-      )
-    : "";
-}
-
-function describeUnknownOption(
-  token: OptionToken,
+/**
+ * Adds the usage error of an unknown option, noting the flags its suggestion
+ * chooses from.
+ *
+ * @confined
+ */
+function rejectOption(
+  { name, rawName, inlineValue }: OptionToken,
   raw: string,
   { declaration, declared, known, path }: TokenContext,
-): string {
-  const named = token.rawName.startsWith("--")
-    ? declared.find((argument) => {
-        return argument.name === token.name;
-      })
-    : undefined;
+  { errors, misspelled }: TokenReading,
+): void {
+  const isLong = rawName.startsWith("--");
 
-  if (named !== undefined) {
-    return `unknown option '${token.rawName}': '${named.name}' is a positional argument; usage: ${[...path, describeCommandUsage(declaration, declared)].join(" ")}`;
+  if (isLong && declared.some((argument) => argument.name === name)) {
+    return void errors.push(
+      new CommandUsageError(
+        `unknown option '${rawName}': '${name}' is a positional argument; usage: ${[...path, describeCommandUsage(declaration, declared)].join(" ")}`,
+      ),
+    );
   }
 
-  return token.inlineValue === true
-    ? `unknown option '${raw}'`
-    : `unknown option '${token.rawName}'${suggestOption(token.rawName, known)}`;
+  const error = new CommandUsageError(
+    `unknown option '${inlineValue === true ? raw : rawName}'`,
+  );
+
+  errors.push(error);
+
+  if (isLong && inlineValue !== true) {
+    misspelled.set(error, {
+      name: rawName,
+      candidates: [...known.keys()].map((flag) => `--${flag}`),
+    });
+  }
 }
 
 /**
@@ -129,6 +131,7 @@ interface TokenReading {
   readonly positionals: string[];
   readonly spilled: { value: string; option: OptionDeclaration }[];
   readonly errors: CommandUsageError[];
+  readonly misspelled: Misspellings;
   blocked: boolean;
   request?: OptionDeclaration;
   /**
@@ -232,13 +235,11 @@ function readOption(
   reading: TokenReading,
 ): void {
   const {
-    declaration,
     composed: { triggers, separators },
     args,
     known,
   } = context;
 
-  const isGroup = declaration.subcommands.length > 0;
   const option = known.get(token.name);
   const raw = args[token.index] ?? token.rawName;
 
@@ -260,7 +261,7 @@ function readOption(
       ),
     );
 
-    reading.blocked = isGroup;
+    reading.blocked = true;
 
     return;
   }
@@ -273,12 +274,9 @@ function readOption(
   }
 
   if (option === undefined || !isDeclaredFlag(option, token)) {
-    reading.errors.push(
-      new CommandUsageError(describeUnknownOption(token, raw, context)),
-    );
+    rejectOption(token, raw, context, reading);
 
-    // @debt `CommandTokens.blocked` states an unknown option before any command name, yet a group's unknown option after its first positional sets it too
-    reading.blocked = isGroup;
+    reading.blocked = true;
 
     return;
   }
@@ -302,13 +300,12 @@ function isRunOption(
 }
 
 /**
- * Parses one command's tokens in `args`, reading only run options once one asks
- * an extension to take over, wherever it stands; an unknown option, or a missing
- * or invalid value, adds a usage error to `errors`, one named after a positional
- * argument printing the command's usage line.
+ * Parses one command's tokens in `args`, a group's up to the first name that
+ * may route, reading only run options once one asks an extension to take over,
+ * wherever it stands; adds a usage error to `errors` for each unknown option and
+ * each missing or invalid value.
  *
  * @throws {TypeError} When two options, run ones included, share a name.
- * @observing
  */
 export function parseCommandTokens(
   declaration: ParsingCommandDeclaration,
@@ -319,7 +316,7 @@ export function parseCommandTokens(
     runOptions,
     composed,
     runValues,
-    routing,
+    misspelled,
     path,
   }: {
     /**
@@ -344,10 +341,9 @@ export function parseCommandTokens(
      */
     runValues: Map<OptionDeclaration, unknown>;
     /**
-     * Whether parsing stops at the first positional argument, a subcommand name,
-     * unless an unknown option comes first.
+     * Collects the usage errors a suggestion may complete.
      */
-    routing: boolean;
+    misspelled: Misspellings;
     /**
      * The command's names from the program's name, its own included, leading
      * its usage line.
@@ -357,6 +353,8 @@ export function parseCommandTokens(
   args: readonly string[],
   errors: CommandUsageError[],
 ): CommandTokens {
+  const isGroup = declaration.subcommands.length > 0;
+
   const known = indexOptions(
     declaration,
     [...options, ...runOptions],
@@ -380,9 +378,7 @@ export function parseCommandTokens(
     args,
     known,
     runs: new Set(runOptions),
-    numbers: declaration.subcommands.length > 0
-      ? new Set()
-      : findNegativeArguments(args, tokens, known),
+    numbers: isGroup ? new Set() : findNegativeArguments(args, tokens, known),
   };
 
   const reading: TokenReading = {
@@ -391,46 +387,49 @@ export function parseCommandTokens(
     positionals: [],
     spilled: [],
     errors,
+    misspelled,
     blocked: false,
   };
 
-  const { given, positionals, spilled } = reading;
+  /** @confined */
+  function read(rest: readonly ParseToken[], routing: boolean): CommandTokens {
+    for (const [position, token] of rest.entries()) {
+      if (
+        token.kind === "option-terminator" ||
+        (reading.request !== undefined && !isRunOption(token, context))
+      ) {
+        continue;
+      }
 
-  for (const token of tokens) {
-    if (
-      token.kind === "option-terminator" ||
-      (reading.request !== undefined && !isRunOption(token, context))
-    ) {
-      continue;
+      if (token.kind === "option") {
+        readOption(token, context, reading);
+
+        continue;
+      }
+
+      if (routing && !reading.blocked) {
+        return {
+          ...reading,
+          candidate: {
+            name: token.value,
+            args: args.slice(token.index + 1),
+            readOn() {
+              return read(
+                declaration.action === undefined
+                  ? [token]
+                  : rest.slice(position),
+                false,
+              );
+            },
+          },
+        };
+      }
+
+      readPositional(token, reading);
     }
 
-    if (token.kind === "option") {
-      readOption(token, context, reading);
-
-      continue;
-    }
-
-    if (routing && !reading.blocked && positionals.length === 0) {
-      return {
-        candidate: {
-          name: token.value,
-          args: args.slice(token.index + 1),
-        },
-        given,
-        positionals,
-        spilled,
-        blocked: false,
-      };
-    }
-
-    readPositional(token, reading);
+    return reading;
   }
 
-  return defined({
-    request: reading.request,
-    given,
-    positionals,
-    spilled,
-    blocked: reading.blocked,
-  });
+  return read(tokens, isGroup);
 }

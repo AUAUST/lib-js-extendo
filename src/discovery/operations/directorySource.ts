@@ -47,7 +47,7 @@ function forwardExecutable(name: string, file: File): CommandDeclaration {
         runNodeFile,
       } = await import("#discovery/operations/runNodeFile.ts");
 
-      return async (args: string[]) => {
+      return async (args: readonly string[]) => {
         process.exitCode = await runNodeFile(file, args, {
           signal: getRunContext().signal,
         });

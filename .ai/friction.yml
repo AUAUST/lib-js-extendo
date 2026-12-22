@@ -1,3 +1,7 @@
+taps:
+  - {id: FR-629d93, at: 2026-12-22T04:13:12Z, note: "met again reading another repository: --include and an unquoted echo word starting with ="}
+  - {id: FR-0628da, at: 2026-12-22T04:19:12Z, note: "met again by the reviewer of #5"}
+  - {id: FR-629d93, at: 2026-12-22T04:19:15Z, note: "met again reviewing #5: unquoted --include"}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -29,3 +33,38 @@ entries:
     tried: selecting an effectful export by name in a declarer, then returning it
     stopped: the rule warns on both the destructuring and the return; left as is
     created: 2026-12-22T03:47:53Z
+  - id: FR-1634bb
+    subject: another repository's issue unreadable by reference
+    tried: planning issue read on a consumer repository outside the registered ones
+    stopped: unknown repository; ran the command from that repository instead
+    created: 2026-12-22T04:13:25Z
+  - id: FR-68ed4d
+    subject: pnpm exec in an archived copy
+    tried: pnpm exec engrenage tsdown in a git archive copy with linked node_modules
+    stopped: dependency status check failed; ran node_modules/.bin/engrenage directly
+    created: 2026-12-22T04:14:51Z
+  - id: FR-ffee8b
+    subject: packed size without npm
+    tried: npm pack --dry-run to measure the tarball
+    stopped: hook refuses npm; measured with tar
+    created: 2026-12-22T04:14:53Z
+  - id: FR-145857
+    subject: git grep pattern dialect
+    tried: git grep -E with \s and \b
+    stopped: matched nothing silently; used -P
+    created: 2026-12-22T04:14:55Z
+  - id: FR-ece201
+    subject: zsh traps in shell commands
+    tried: unquoted option variable, unmatched glob, command held in a variable
+    stopped: each failed or matched nothing; used a bash script or plain commands
+    created: 2026-12-22T04:14:57Z
+  - id: FR-0628da
+    subject: gh issue view refused
+    tried: gh issue view 5
+    stopped: hook names planning issue read; the refused command also dropped the rest of its batch
+    created: 2026-12-22T04:15:12Z
+  - id: FR-6e244e
+    subject: zsh = expansion in echo separators
+    tried: echo with an unquoted run of equals signs
+    stopped: hook refused the whole command; dropped the separator
+    created: 2026-12-22T04:15:14Z

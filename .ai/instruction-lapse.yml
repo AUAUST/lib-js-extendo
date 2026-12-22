@@ -4,3 +4,8 @@ entries:
     happened: a probe test printed the whole environment, an auth key included, into the transcript
     expected: printing only the variable needed
     created: 2026-12-22T03:33:35Z
+  - id: IL-506b1c
+    subject: issue read through gh
+    happened: issues requested with gh issue view, refused by a hook
+    expected: planning issue read used from the start
+    created: 2026-12-22T04:13:21Z
