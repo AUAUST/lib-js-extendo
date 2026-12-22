@@ -104,7 +104,30 @@ entries:
     why: 5,000 sibling nodes take 264 ms, against 135 ms with one layout fewer.
     want: Lay each body out once if it takes no more code.
     created: 2026-12-22T04:54:47Z
-  - id: BL-1b2a1c
-    title: The doc of `defaultScenarios` says every printer loads only when its scenario resolves, though `densePrinter` loads with the module
-    want: Doc and loading agree.
-    created: 2026-12-22T04:54:49Z
+  - id: BL-57b4c1
+    title: A run aborted by its `signal` setting exits 0 and prints nothing
+    sites:
+      - src/core/operations/runProgram.ts
+    why: The first process signal ends the process as failed, though `RunSettings.signal` is documented as aborting the run as those do.
+    want: Decide the exit code and report of such a run, and state it on `RunSettings.signal`.
+    done: Before 0.0.1.
+    facts:
+      - "`captureProgram` with an aborted signal and a throwing action gives exit code 0 and no output (probe on the build of 88d1fe2)."
+    created: 2026-12-22T05:04:06Z
+  - id: BL-ea8558
+    title: A failure handled by `onError` leaves exit code 0 unless the handler sets it or calls `report`
+    sites:
+      - src/core/operations/reportRunFailure.ts
+    why: "`runProgram` documents that a failure sets exit code 1."
+    want: Decide whether the run sets it before calling `onError`, or `onError` states that it must.
+    done: Before 0.0.1.
+    facts:
+      - "`captureProgram` with an empty `onError` gives exit code 0 for an action throwing and for an unknown option (probe on the build of 88d1fe2)."
+    created: 2026-12-22T05:04:08Z
+  - id: BL-26f066
+    title: The main entry does not export `ProgramRunSettings`, the settings of its own `runProgram`
+    sites:
+      - src/entry.ts
+      - src/defaults/types/ProgramRunSettings.ts
+    want: Export it, listed in Package entries of AUAUST/lib-js-engrenage#1282, or decide callers need no name for it.
+    created: 2026-12-22T05:04:10Z

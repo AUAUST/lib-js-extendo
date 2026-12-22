@@ -3,7 +3,7 @@ import type { ScenarioPrinters } from "#scenarios/types";
 
 /**
  * The default scenarios: `agent` printing dense text, `human` rich text and `json`
- * one JSON line per entry, each printer loaded only when its scenario resolves.
+ * one JSON line per entry, the last two loaded only when their scenario resolves.
  */
 export const defaultScenarios: ScenarioPrinters = {
   agent: () => densePrinter,

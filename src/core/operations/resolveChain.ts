@@ -1,8 +1,6 @@
 import { defined, freeze } from "@auaust/toolkit/object";
 
 import { CommandUsageError } from "#core/errors/CommandUsageError.ts";
-import { composeProgram } from "#core/operations/composeProgram.ts";
-import { readCommandMemory } from "#core/operations/readCommandMemory.ts";
 import { resolveInvocation } from "#core/operations/resolveInvocation.ts";
 import { agreesInRun } from "#core/utils/agreesInRun.ts";
 import { conflictingOptions } from "#core/utils/conflictingOptions.ts";
@@ -71,25 +69,26 @@ async function measureInvocation(
   try {
     return await resolveInvocation(program, args, { ...settings, scope });
   } finally {
-    performance.measure(scope, { start, end: performance.now() });
+    performance.measure(scope, { start });
   }
 }
 
 /**
- * Resolves each invocation `split` makes of `args` from the program's root; the
- * options of extensions they give apply to the whole run and must agree. An
- * invocation failing to resolve, or one `split` refuses, fails the chain.
+ * Resolves each invocation `engine` splits `args` into from the program's root;
+ * `options`, those of extensions, apply to the whole run and must agree. An
+ * invocation failing to resolve, or one `engine` refuses, fails the chain.
  */
 export async function resolveChain(
   program: ProgramDeclaration,
   args: readonly string[],
-  { engine }: ExtensionSplit,
+  {
+    engine,
+    options,
+  }: Pick<ExtensionSplit, "engine"> & {
+    readonly options: readonly OptionDeclaration[];
+  },
   settings: ResolutionSettings,
 ): Promise<RunResolution> {
-  const {
-    options,
-  } = await composeProgram(program, settings, readCommandMemory());
-
   const splitter = await loadLazy(engine);
 
   const split = splitter.split(args);
@@ -145,7 +144,7 @@ export async function resolveChain(
       scenario: first.kind === "takeOver" ? undefined : first.scenario,
     }),
     given,
-    values: recordValues([...options.keys()], given),
+    values: recordValues(options, given),
   };
 
   if (errors.length > 0) {

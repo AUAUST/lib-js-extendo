@@ -42,10 +42,10 @@ function describePosition(source: unknown, index: number): Origin {
  * @pure
  */
 export function createStepReader(
-  { reader, found }: Pick<CommandMemory, "reader" | "found">,
+  memory: Pick<CommandMemory, "reader" | "found">,
   track: LoadTracker,
 ): StepReader {
-  const { walk, collect } = createSourceWalker({ reader, found }, track);
+  const { walk, collect } = createSourceWalker(memory, track);
 
   /**
    * Reads the entries of `group` at `path` named `name` and the failures met

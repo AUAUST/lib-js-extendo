@@ -91,6 +91,7 @@ function provideSteps(steps: readonly Step[]): ProvidedSource[] {
     const provided: ProvidedEntry = {
       entry,
       label: entry.kind === "mount" ? entry.origin : origin.label,
+      reserved: origin.reserved,
     };
 
     if (last?.origin === origin) {
@@ -183,13 +184,13 @@ function createEntryInspector(
  * @pure
  */
 export function createCommandLookup(
-  { reader, checked, mounted, found }: CommandMemory,
+  memory: CommandMemory,
   track: LoadTracker = (load) => {
     return load();
   },
 ): CommandLookup {
-  const { locate, listSteps } = createStepReader({ reader, found }, track);
-  const inspect = createEntryInspector({ checked, mounted }, track);
+  const { locate, listSteps } = createStepReader(memory, track);
+  const inspect = createEntryInspector(memory, track);
 
   /**
    * @throws {Error} When `entry` is an unavailable mount, naming its reason;
@@ -246,11 +247,7 @@ export function createCommandLookup(
       path,
     );
 
-    const [last, first] = partition(merged, ({ entry }) => {
-      return reserved.some((step) => {
-        return step.kind === "entry" && step.entry === entry;
-      });
-    });
+    const [last, first] = partition(merged, (provided) => provided.reserved);
 
     const declared = splitSettled(
       await Promise.allSettled(

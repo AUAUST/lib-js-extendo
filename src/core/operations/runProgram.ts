@@ -30,15 +30,7 @@ import type { Output } from "#scenarios";
 function listGivenNames(
   resolution: RunResolution | undefined,
 ): ReadonlySet<string> {
-  return new Set(
-    [...(resolution?.given.keys() ?? [])].map(({ name }) => {
-      return name;
-    }),
-  );
-}
-
-function readDescriber(resolution: Resolution): FailureDescriber | undefined {
-  return resolution.kind === "invocation" ? resolution.describe : undefined;
+  return new Set([...(resolution?.given.keys() ?? [])].map(({ name }) => name));
 }
 
 function readScenario(resolution: RunResolution): string | undefined {
@@ -95,7 +87,9 @@ export async function runProgram(
   let failed = false;
 
   function enter(invocation: Resolution) {
-    describe = readDescriber(invocation);
+    describe = invocation.kind === "invocation"
+      ? invocation.describe
+      : undefined;
   }
 
   async function execute() {

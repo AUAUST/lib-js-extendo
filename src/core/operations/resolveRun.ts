@@ -18,6 +18,7 @@ export async function resolveRun(
   settings: ResolutionSettings,
 ): Promise<RunResolution> {
   const {
+    options,
     separators,
   } = await composeProgram(program, settings, readCommandMemory());
 
@@ -25,7 +26,12 @@ export async function resolveRun(
     if (args.includes(`--${name}`)) {
       const { resolveChain } = await import("#core/operations/resolveChain.ts");
 
-      return resolveChain(program, args, split, settings);
+      return resolveChain(
+        program,
+        args,
+        { engine: split.engine, options: [...options.keys()] },
+        settings,
+      );
     }
   }
 
