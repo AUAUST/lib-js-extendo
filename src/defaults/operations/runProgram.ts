@@ -2,8 +2,8 @@ import {
   runProgram as runCoreProgram,
   type ExtensionDeclaration,
   type ProgramDeclaration,
-  type RunSettings,
 } from "#core";
+import type { ProgramRunSettings } from "#defaults/types";
 import type { Output } from "#scenarios";
 
 async function loadOutput(): Promise<Output> {
@@ -27,16 +27,7 @@ async function loadExtensions(): Promise<readonly ExtensionDeclaration[]> {
  */
 export async function runProgram(
   program: ProgramDeclaration,
-  {
-    output,
-    extensions,
-    ...settings
-  }: RunSettings & {
-    /**
-     * Where the run prints, the default scenarios unless given.
-     */
-    readonly output?: Output | undefined;
-  } = {},
+  { output, extensions, ...settings }: ProgramRunSettings = {},
 ): Promise<void> {
   const [runOutput, runExtensions] = await Promise.all([
     output === undefined ? loadOutput() : output,

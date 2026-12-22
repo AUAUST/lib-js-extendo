@@ -1,30 +1,11 @@
 import { freeze, hasOwn, keys } from "@auaust/toolkit/object";
 
-import {
-  createReporter,
-  filterReports,
-  type Printer,
-  type Reporter,
-} from "#reports";
+import { createTimedReporter } from "#reports";
 import { defaultDetectors } from "#scenarios/operations/defaultDetectors.ts";
 import { defaultScenarios } from "#scenarios/operations/defaultScenarios.ts";
 import { detectScenario } from "#scenarios/operations/detectScenario.ts";
 import { loadScenarioPrinter } from "#scenarios/operations/loadScenarioPrinter.ts";
 import type { Output, ScenarioSelection } from "#scenarios/types";
-
-// @debt a run's total time reads the clock since process start until the run's own timings measure it
-function timeCompletions(printer: Printer, readStart: () => number): Printer {
-  function print(...[entry, kind]: Parameters<Printer["print"]>) {
-    printer.print(
-      entry.kind === "completion" && entry.duration === undefined
-        ? { ...entry, duration: performance.now() - readStart() }
-        : entry,
-      kind,
-    );
-  }
-
-  return { print };
-}
 
 /**
  * An output printing for one of `scenarios`: the one a run names, else the one
@@ -49,33 +30,25 @@ export function scenarioOutput({
 
       const opened = new Set([printer]);
 
-      function report(target: Printer, start: () => number): Reporter {
-        return createReporter(
-          timeCompletions(filterReports(target, verbosity), start),
-        );
-      }
-
       return {
-        reporter: report(printer, readStart),
+        reporter: createTimedReporter(printer, { verbosity, readStart }),
         print(entry, kind) {
           printer.print(entry, kind);
         },
-        async fork(request) {
-          if (
-            request.printers === undefined ||
-            !hasOwn(request.printers, scenario)
-          ) {
-            return report(printer, request.readStart);
-          }
+        async fork({ printers = {}, readStart: readForkStart }) {
+          const target = hasOwn(printers, scenario)
+            ? await loadScenarioPrinter(scenario, {
+                scenarios,
+                bindings: printers,
+              })
+            : printer;
 
-          const bound = await loadScenarioPrinter(scenario, {
-            scenarios,
-            bindings: request.printers,
+          opened.add(target);
+
+          return createTimedReporter(target, {
+            verbosity,
+            readStart: readForkStart,
           });
-
-          opened.add(bound);
-
-          return report(bound, request.readStart);
         },
         finish() {
           for (const each of opened) {

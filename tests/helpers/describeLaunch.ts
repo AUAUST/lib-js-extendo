@@ -11,10 +11,11 @@ const run = promisify(execFile);
 function createExecutable(
   resolveEntry: (specifier: string) => string,
   options: string,
+  action = "() => {}",
 ) {
   return `import { getCompileCacheDir } from "node:module";
 
-import { command, program } from ${JSON.stringify(resolveEntry("@auaust/extendo"))};
+import { command, getRunContext, program } from ${JSON.stringify(resolveEntry("@auaust/extendo"))};
 import { version } from ${JSON.stringify(resolveEntry("@auaust/extendo/version"))};
 import { launch } from ${JSON.stringify(resolveEntry("@auaust/extendo/launch"))};
 
@@ -23,7 +24,7 @@ process.on("exit", () => {
 });
 
 await launch(async () => {
-  return { program: program({ root: command({ name: "cli", action: () => Promise.resolve(() => {}) }) }), extensions: [version("1.2.3")] };
+  return { program: program({ root: command({ name: "cli", action: ${action} }) }), extensions: [version("1.2.3")] };
 }, ${options});
 `;
 }
@@ -56,6 +57,34 @@ export function describeLaunch(
 
       expect(stdout.trim()).toBe("1.2.3");
       expect(stderr).not.toBe("undefined");
+    });
+
+    test("aborts the action on SIGINT, ending by that signal without a failure", async () => {
+      const project = createTemporaryProject({
+        "cli.mjs": createExecutable(
+          resolveEntry,
+          "{}",
+          `async () => {
+  const { signal } = getRunContext();
+
+  signal.addEventListener("abort", () => {
+    process.stdout.write("aborted");
+  });
+
+  process.kill(process.pid, "SIGINT");
+
+  await new Promise((resolve) => setTimeout(resolve, 60_000));
+}`,
+        ),
+      });
+
+      const running = run(process.execPath, [project.resolve("cli.mjs")]);
+
+      await expect(running).rejects.toMatchObject({
+        signal: "SIGINT",
+        stdout: "aborted",
+        stderr: "",
+      });
     });
 
     test("leaves the compile cache off when opted out", async () => {

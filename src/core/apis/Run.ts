@@ -12,7 +12,7 @@ export interface Run {
    */
   readonly reporter: Reporter;
   /**
-   * The program's commands, once the arguments resolved.
+   * The program's commands, once the arguments resolved, for every invocation.
    */
   readonly program?: ProgramInspector;
   /**

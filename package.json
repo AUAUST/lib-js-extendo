@@ -37,6 +37,7 @@
     "#core/types": "./src/core/types/index.ts",
     "#defaults": "./src/defaults/index.ts",
     "#defaults/*": "./src/defaults/*",
+    "#defaults/types": "./src/defaults/types/index.ts",
     "#discovery": "./src/discovery/index.ts",
     "#discovery/*": "./src/discovery/*",
     "#discovery/types": "./src/discovery/types/index.ts",

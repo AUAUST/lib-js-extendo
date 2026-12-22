@@ -1,10 +1,9 @@
-import { executeProgram } from "#core/operations/executeProgram.ts";
+import { executeResolution } from "#core/operations/executeResolution.ts";
 import { withRunContext } from "#core/operations/withRunContext.ts";
 import { isFailingExitCode } from "#core/utils/isFailingExitCode.ts";
 import { readPrinters } from "#core/utils/readPrinters.ts";
 import type {
-  ProgramDeclaration,
-  ResolutionSettings,
+  ExtensionDeclaration,
   RunContext,
   RunResolution,
 } from "#core/types";
@@ -32,17 +31,16 @@ function describeStop(position: number, total: number): string {
  * @throws {unknown} What the failing invocation throws.
  */
 export async function runChain(
-  program: ProgramDeclaration,
   invocations: readonly ChainedInvocation[],
   {
     session,
     context,
-    settings,
+    extensions,
     enter,
   }: {
     session: OpenOutput;
     context: RunContext;
-    settings: ResolutionSettings;
+    extensions: readonly ExtensionDeclaration[];
     /**
      * Called before each invocation runs.
      */
@@ -79,8 +77,8 @@ export async function runChain(
 
     try {
       await withRunContext({ ...context, reporter }, () => {
-        return executeProgram(program, invocation, {
-          ...settings,
+        return executeResolution(invocation, {
+          extensions,
           scope: `invocation ${position}`,
         });
       });

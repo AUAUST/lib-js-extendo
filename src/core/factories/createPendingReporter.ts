@@ -10,12 +10,15 @@ import type { Reporter, ReportKind } from "#reports";
 /**
  * Creates a reporter holding its reports until `settle` gives the one they replay
  * on, in order, and every later report goes to.
+ *
+ * @pure
  */
 export function createPendingReporter(): PendingReporter {
   const pending: ((reporter: Reporter) => void)[] = [];
 
   let target: Reporter | undefined;
 
+  /** @effectful */
   function send(report: (reporter: Reporter) => void) {
     if (target === undefined) {
       pending.push(report);
@@ -34,12 +37,14 @@ export function createPendingReporter(): PendingReporter {
     };
   }
 
+  /** @effectful */
   function complete(text: ReportText) {
     send((reporter) => {
       reporter.complete(text);
     });
   }
 
+  /** @effectful */
   function settle(reporter: Reporter) {
     target = reporter;
 

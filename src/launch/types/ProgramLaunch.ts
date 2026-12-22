@@ -1,13 +1,9 @@
-import type { ProgramDeclaration, RunSettings } from "#core";
-import type { Output } from "#scenarios";
+import type { ProgramDeclaration } from "#core";
+import type { ProgramRunSettings } from "#defaults";
 
 /**
  * A program a launch runs, with the settings it runs with.
  */
-export interface ProgramLaunch extends RunSettings {
+export interface ProgramLaunch extends ProgramRunSettings {
   readonly program: ProgramDeclaration;
-  /**
-   * Where the run prints, the default scenarios unless given.
-   */
-  readonly output?: Output;
 }

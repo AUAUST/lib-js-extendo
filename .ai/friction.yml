@@ -2,6 +2,9 @@ taps:
   - {id: FR-629d93, at: 2026-12-22T04:13:12Z, note: "met again reading another repository: --include and an unquoted echo word starting with ="}
   - {id: FR-0628da, at: 2026-12-22T04:19:12Z, note: "met again by the reviewer of #5"}
   - {id: FR-629d93, at: 2026-12-22T04:19:15Z, note: "met again reviewing #5: unquoted --include"}
+  - {id: FR-68ed4d, at: 2026-12-22T04:36:00Z, note: pnpm exec in a scratch copy with linked node_modules}
+  - {id: FR-6e244e, at: 2026-12-22T04:36:02Z, note: zsh expands unquoted words starting with =}
+  - {id: FR-0628da, at: 2026-12-22T04:36:04Z, note: gh issue view refused for issues}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -68,3 +71,8 @@ entries:
     tried: echo with an unquoted run of equals signs
     stopped: hook refused the whole command; dropped the separator
     created: 2026-12-22T04:15:14Z
+  - id: FR-bfa753
+    subject: action parameters without options start at its arguments
+    tried: typing a test action as (options, argument)
+    stopped: typecheck refused it; the options parameter exists only when options are declared
+    created: 2026-12-22T04:30:30Z

@@ -85,3 +85,15 @@ entries:
     leads:
       - Engrenage shows no use; Interscript holds 22 unread pattern matches.
     created: 2026-12-22T04:15:24Z
+  - id: BL-c9312b
+    title: A program named with a leading digit names a debug variable no shell can set
+    sites:
+      - src/core/utils/toDebugVariable.ts
+    why: "Issue #6 replaces the characters no variable accepts, but `7zip` still gives `7ZIP_DEBUG`"
+    done: Its hint names an assignable variable
+    created: 2026-12-22T04:30:22Z
+  - id: BL-f7f30f
+    title: A slot first read while arguments resolve is created without the program and keeps that value
+    why: A lazy `choices` reads slots before `run.program` exists.
+    want: Decide whether such a slot fails clearly, is created again, or is documented as it is.
+    created: 2026-12-22T04:36:18Z

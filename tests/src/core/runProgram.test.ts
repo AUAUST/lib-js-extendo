@@ -7,7 +7,7 @@ import {
   program,
   type RunSlot,
 } from "@auaust/extendo";
-import { captureProgram } from "@auaust/extendo/testing";
+import { captureAction, captureProgram } from "@auaust/extendo/testing";
 import { isError } from "@auaust/toolkit";
 
 import { createFailingProgram } from "#tests/helpers/createFailingProgram.ts";
@@ -47,6 +47,61 @@ describe("runProgram", () => {
 
     expect(output).not.toContain("    at ");
     expect(output).toContain("set PROGRAM_DEBUG=1");
+  });
+
+  test("names a debug variable any shell can set for a dashed name", async () => {
+    const { root } = createFailingProgram();
+
+    const dashed = program({
+      root: { ...root, name: "my-tool" },
+    });
+
+    const hinted = await captureProgram(dashed, ["failing"]);
+
+    expect(hinted.output).toContain("set MY_TOOL_DEBUG=1");
+
+    vi.stubEnv("MY_TOOL_DEBUG", "1");
+
+    const debugged = await captureProgram(dashed, ["failing"]);
+
+    expect(debugged.output).toContain("    at ");
+  });
+
+  test("prints the stack of an action failing after enabling debug", async () => {
+    const { output } = await captureAction(() => {
+      getRunContext().run.enableDebug();
+
+      throw new Error("broken");
+    });
+
+    expect(output).toContain("    at ");
+  });
+
+  test("prints the stack once resolveDebug enables debug", async () => {
+    const {
+      output,
+    } = await captureProgram(createFailingProgram(), ["failing"], {
+      resolveDebug({ run }) {
+        run.enableDebug();
+
+        return Promise.resolve();
+      },
+    });
+
+    expect(output).toContain("    at ");
+  });
+
+  test("still reports the failure when resolveDebug throws", async () => {
+    const {
+      output,
+      exitCode,
+    } = await captureProgram(createFailingProgram(), ["failing"], {
+      resolveDebug: () => Promise.reject(new Error("unresolved")),
+    });
+
+    expect(output).toContain("outer\nCaused by: inner");
+    expect(output).not.toContain("unresolved");
+    expect(exitCode).toBe(1);
   });
 
   test("leads its error with the explanation it is given", async () => {
@@ -209,6 +264,38 @@ describe("runProgram", () => {
     expect(second).toBe(first);
     expect(third).not.toBe(first);
     expect(slot.create).toHaveBeenCalledTimes(2);
+  });
+
+  test("creates a slot's value with the program every invocation reads", async () => {
+    const slot: RunSlot<unknown> = { create: ({ program }) => program };
+    const programs: unknown[] = [];
+
+    const declared = program({
+      root: command({
+        name: "program",
+        subcommands: [
+          command({
+            name: "read",
+            action() {
+              const { run } = getRunContext();
+
+              programs.push(run.program, run.read(slot));
+            },
+          }),
+        ],
+      }),
+    });
+
+    await captureProgram(declared, ["read", "--next", "read", "--verbose"]);
+
+    const [first] = programs;
+
+    expect(first).toMatchObject({
+      values: { verbose: true },
+    });
+
+    expect(programs).toHaveLength(4);
+    expect(programs.every((each) => each === first)).toBe(true);
   });
 
   test("creates a slot's value once per run when it is undefined", async () => {

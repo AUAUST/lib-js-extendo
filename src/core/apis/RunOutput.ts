@@ -1,0 +1,31 @@
+import type { ReportEntry, Reporter, ReportKind } from "#reports";
+import type { OpenOutput, Output } from "#scenarios";
+
+/**
+ * Where a run prints, usable before its scenario resolves.
+ */
+export interface RunOutput {
+  /**
+   * Holds its reports until the output opens.
+   */
+  readonly reporter: Reporter;
+  /**
+   * Opens the output for the scenario named, else the detected one, replaying
+   * the reports held.
+   */
+  open(
+    request?: Pick<Parameters<Output["open"]>[0], "scenario" | "printers">,
+  ): Promise<OpenOutput>;
+  /**
+   * Opens the output for the detected scenario unless it opened already.
+   */
+  ensureOpen(): Promise<void>;
+  /**
+   * Prints `entry` as a report of `kind` at any verbosity but `silent`, once open.
+   */
+  print(entry: ReportEntry, kind: ReportKind): void;
+  /**
+   * Ends the output, when it opened.
+   */
+  finish(): void;
+}

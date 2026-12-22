@@ -1,20 +1,10 @@
 import { runPhases } from "#core/constants";
 import { CommandUsageError } from "#core/errors/CommandUsageError.ts";
 import { createPhaseTimer } from "#core/factories/createPhaseTimer.ts";
-import { createProgramInspector } from "#core/factories/createProgramInspector.ts";
-import { composeProgram } from "#core/operations/composeProgram.ts";
-import { getRunContext } from "#core/operations/getRunContext.ts";
-import { readCommandMemory } from "#core/operations/readCommandMemory.ts";
 import { runAction } from "#core/operations/runAction.ts";
 import { runEngine } from "#core/operations/runEngine.ts";
-import { withRunContext } from "#core/operations/withRunContext.ts";
 import type { PhaseTimer } from "#core/apis";
-import type {
-  ExtensionDeclaration,
-  ProgramDeclaration,
-  Resolution,
-  ResolutionSettings,
-} from "#core/types";
+import type { ExtensionDeclaration, Resolution } from "#core/types";
 
 function joinErrors(errors: readonly CommandUsageError[]): CommandUsageError {
   const [first, ...others] = errors;
@@ -25,13 +15,7 @@ function joinErrors(errors: readonly CommandUsageError[]): CommandUsageError {
 
   return others.length === 0
     ? first
-    : new CommandUsageError(
-        errors
-          .map(({ message }) => {
-            return message;
-          })
-          .join("\n"),
-      );
+    : new CommandUsageError(errors.map(({ message }) => message).join("\n"));
 }
 
 async function execute(
@@ -81,14 +65,13 @@ async function execute(
  * one when several, after each extension answering the failure.
  * @throws {unknown} What the action throws.
  */
-export async function executeProgram(
-  program: ProgramDeclaration,
+export async function executeResolution(
   resolution: Resolution,
   {
-    output,
-    extensions = [],
+    extensions,
     scope,
-  }: ResolutionSettings & {
+  }: {
+    readonly extensions: readonly ExtensionDeclaration[];
     /**
      * Prefixes the names of the action loading and execution measures.
      */
@@ -98,27 +81,7 @@ export async function executeProgram(
   const timer = createPhaseTimer(scope);
 
   try {
-    const context = getRunContext();
-    const memory = readCommandMemory();
-
-    const inspector = createProgramInspector(
-      await composeProgram(program, { output, extensions }, memory),
-      {
-        memory,
-        extensions,
-        values: resolution.values,
-      },
-    );
-
-    await withRunContext(
-      {
-        ...context,
-        run: { ...context.run, program: inspector },
-      },
-      () => {
-        return execute(resolution, extensions, timer);
-      },
-    );
+    await execute(resolution, extensions, timer);
   } finally {
     timer.measure();
   }

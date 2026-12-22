@@ -7,6 +7,7 @@
     "#core/types",
     "#defaults",
     "#defaults/*",
+    "#defaults/types",
     "#discovery",
     "#discovery/*",
     "#discovery/types",

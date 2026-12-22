@@ -1,235 +1,48 @@
-import type { PerformanceEntry, PerformanceMeasure } from "node:perf_hooks";
-
-import { runPhases } from "#core/constants";
-import { createPendingReporter } from "#core/factories/createPendingReporter.ts";
+import { createProgramInspector } from "#core/factories/createProgramInspector.ts";
+import { createRun } from "#core/factories/createRun.ts";
+import { createRunOutput } from "#core/factories/createRunOutput.ts";
 import { createRunVerbosity } from "#core/factories/createRunVerbosity.ts";
 import { applySets } from "#core/operations/applySets.ts";
 import { applyWraps } from "#core/operations/applyWraps.ts";
+import { composeProgram } from "#core/operations/composeProgram.ts";
 import { dropClosedOutput } from "#core/operations/dropClosedOutput.ts";
-import { executeProgram } from "#core/operations/executeProgram.ts";
+import { executeResolution } from "#core/operations/executeResolution.ts";
 import { isDebugEnvironment } from "#core/operations/isDebugEnvironment.ts";
-import { reportCommandError } from "#core/operations/reportCommandError.ts";
+import { listenForAborts } from "#core/operations/listenForAborts.ts";
+import { measureStartup } from "#core/operations/measureStartup.ts";
+import { readCommandMemory } from "#core/operations/readCommandMemory.ts";
+import { reportRunFailure } from "#core/operations/reportRunFailure.ts";
 import { resolveRun } from "#core/operations/resolveRun.ts";
 import { withRunContext } from "#core/operations/withRunContext.ts";
-import { createRun } from "#core/utils/createRun.ts";
-import { isCommandUsageError } from "#core/utils/isCommandUsageError.ts";
 import { isFailingExitCode } from "#core/utils/isFailingExitCode.ts";
 import { readPrinters } from "#core/utils/readPrinters.ts";
 import { toDebugVariable } from "#core/utils/toDebugVariable.ts";
-import type { RunVerbosity } from "#core/apis";
 import type {
-  CommandPath,
-  ExtensionDeclaration,
   FailureDescriber,
   ProgramDeclaration,
+  Resolution,
   RunContext,
   RunResolution,
   RunSettings,
 } from "#core/types";
-import type { OpenOutput, Output, ScenarioPrinters } from "#scenarios";
+import type { Output } from "#scenarios";
 
-const abortingSignals = ["SIGHUP", "SIGINT", "SIGTERM"] as const;
-
-function readProcessStart(): number {
-  return 0;
-}
-
-function readRunPhases(
-  startup: PerformanceMeasure,
-  started: number,
-): PerformanceEntry[] {
-  const entries = [
-    ...performance.getEntriesByType("mark"),
-    ...performance.getEntriesByType("measure"),
-  ];
-
-  return [startup, ...entries.filter(({ startTime }) => startTime >= started)];
-}
-
-function findDebugOption(
-  extensions: readonly ExtensionDeclaration[],
-): string | undefined {
-  return extensions.find(({ set }) => {
-    return set?.debugOption !== undefined;
-  })?.set?.debugOption;
-}
-
-function listGivenNames({ given }: RunResolution): ReadonlySet<string> {
+function listGivenNames(
+  resolution: RunResolution | undefined,
+): ReadonlySet<string> {
   return new Set(
-    [...given.keys()].map(({ name }) => {
+    [...(resolution?.given.keys() ?? [])].map(({ name }) => {
       return name;
     }),
   );
 }
 
+function readDescriber(resolution: Resolution): FailureDescriber | undefined {
+  return resolution.kind === "invocation" ? resolution.describe : undefined;
+}
+
 function readScenario(resolution: RunResolution): string | undefined {
   return resolution.kind === "takeOver" ? undefined : resolution.scenario;
-}
-
-async function settleFailureDebug(
-  resolveDebug: RunSettings["resolveDebug"],
-  context: RunContext,
-): Promise<void> {
-  try {
-    await resolveDebug?.(context);
-  } catch {
-    return;
-  }
-}
-
-function listenForAborts(signal: AbortSignal | undefined): {
-  signal: AbortSignal;
-  stopListening(): void;
-} {
-  const controller = new AbortController();
-
-  function stopListening() {
-    for (const aborting of abortingSignals) {
-      process.off(aborting, abort);
-    }
-  }
-
-  function abort(received: NodeJS.Signals) {
-    controller.abort();
-    stopListening();
-
-    process.kill(process.pid, received);
-  }
-
-  for (const aborting of abortingSignals) {
-    process.once(aborting, abort);
-  }
-
-  return {
-    signal: signal === undefined
-      ? controller.signal
-      : AbortSignal.any([controller.signal, signal]),
-    stopListening,
-  };
-}
-
-/**
- * What a run reached so far, which its failures and wraps read.
- */
-interface RunProgress {
-  path?: CommandPath;
-  opened?: OpenOutput;
-  /**
-   * The names of the extensions' options given.
-   */
-  given: ReadonlySet<string>;
-  failed: boolean;
-  describe?: FailureDescriber | undefined;
-}
-
-/**
- * Hands `error` to the run's failure handler, or reports it without one, once
- * the debug level settles.
- *
- * @effectful
- */
-async function handleFailure(
-  error: unknown,
-  {
-    args,
-    context,
-    progress,
-    verbosity,
-    debugVariable,
-    debugOption,
-  }: {
-    args: readonly string[];
-    context: RunContext;
-    progress: RunProgress;
-    verbosity: RunVerbosity;
-    debugVariable: string;
-    debugOption: string | undefined;
-  },
-  {
-    onError,
-    resolveDebug,
-    explain,
-  }: {
-    onError: RunSettings["onError"];
-    resolveDebug: RunSettings["resolveDebug"];
-    explain: RunSettings["explain"];
-  },
-): Promise<void> {
-  const { reporter } = context;
-
-  async function report(): Promise<void> {
-    if (!verbosity.isSettled() && !isCommandUsageError(error)) {
-      await settleFailureDebug(resolveDebug, context);
-    }
-
-    process.exitCode = 1;
-
-    if (isCommandUsageError(error)) {
-      return void reporter.error(error.message);
-    }
-
-    reportCommandError(error, {
-      reporter,
-      debug: verbosity.read() === "debug",
-      debugVariable,
-      debugOption,
-      describe: progress.describe,
-      explanation: explain?.(error),
-    });
-  }
-
-  await (onError === undefined
-    ? report()
-    : onError(error, {
-        args,
-        path: progress.path,
-        reporter,
-        report,
-      }));
-}
-
-/**
- * Runs what the run's arguments resolved to, tracking in `progress` what describes
- * the failures of the invocation running.
- */
-async function runResolution(
-  program: ProgramDeclaration,
-  resolution: RunResolution,
-  {
-    session,
-    context,
-    settings,
-    progress,
-  }: {
-    session: OpenOutput;
-    context: RunContext;
-    settings: {
-      readonly output: Output;
-      readonly extensions: readonly ExtensionDeclaration[];
-    };
-    progress: RunProgress;
-  },
-): Promise<void> {
-  if (resolution.kind === "invocation") {
-    progress.describe = resolution.describe;
-  }
-
-  if (resolution.kind !== "chain") {
-    return executeProgram(program, resolution, settings);
-  }
-
-  const { runChain } = await import("#core/operations/runChain.ts");
-
-  await runChain(program, resolution.invocations, {
-    session,
-    context,
-    settings,
-    enter(invocation) {
-      progress.describe = invocation.kind === "invocation"
-        ? invocation.describe
-        : undefined;
-    },
-  });
 }
 
 /**
@@ -244,10 +57,8 @@ export async function runProgram(
     output,
     extensions = [],
     argv = process.argv,
-    signal,
-    onError,
-    resolveDebug,
-    explain,
+    signal: given,
+    ...handlers
   }: RunSettings & {
     /**
      * Where the run prints, opened once its scenario resolves.
@@ -255,140 +66,132 @@ export async function runProgram(
     readonly output: Output;
   },
 ): Promise<void> {
-  const startup = performance.measure(runPhases.startup);
-  const started = performance.now();
+  const readPhases = measureStartup();
 
   dropClosedOutput(process.stdout);
   dropClosedOutput(process.stderr);
 
-  const debugVariable = toDebugVariable(program.root.name);
-
-  const debugOption = findDebugOption(extensions);
-
-  const verbosity = createRunVerbosity(isDebugEnvironment(debugVariable));
-
   const args = argv.slice(2);
+  const debugVariable = toDebugVariable(program.root.name);
+  const verbosity = createRunVerbosity(isDebugEnvironment(debugVariable));
+  const runOutput = createRunOutput(output, verbosity.read);
+  const { reporter } = runOutput;
 
-  const { reporter: runReporter, settle } = createPendingReporter();
+  const { run, setProgram } = createRun({
+    reporter,
+    enableDebug: verbosity.enableDebug,
+  });
 
-  const progress: RunProgress = { given: new Set(), failed: false };
+  const { signal, stopListening } = listenForAborts(given);
 
-  async function open(
-    request: {
-      scenario?: string | undefined;
-      printers?: ScenarioPrinters | undefined;
-    } = {},
-  ): Promise<OpenOutput> {
-    const opened = await output.open({
-      ...request,
-      verbosity: verbosity.read,
-      readStart: readProcessStart,
-    });
-
-    progress.opened = opened;
-
-    settle(opened.reporter);
-
-    return opened;
-  }
-
-  const { signal: runSignal, stopListening } = listenForAborts(signal);
-
-  const runScope: RunContext = {
-    signal: runSignal,
-    reporter: runReporter,
-    run: createRun({
-      reporter: runReporter,
-      enableDebug: verbosity.enableDebug,
-    }),
+  const context: RunContext = {
+    signal,
+    reporter,
+    run,
   };
 
-  async function fail(error: unknown): Promise<void> {
-    progress.failed = true;
+  let resolution: RunResolution | undefined;
+  let describe: FailureDescriber | undefined;
+  let failed = false;
 
-    if (runSignal.aborted) {
-      return;
+  function enter(invocation: Resolution) {
+    describe = readDescriber(invocation);
+  }
+
+  async function execute() {
+    const settings = { output, extensions };
+
+    resolution = await resolveRun(program, args, settings);
+
+    const { values } = resolution;
+    const memory = readCommandMemory();
+
+    setProgram(
+      createProgramInspector(await composeProgram(program, settings, memory), {
+        memory,
+        extensions,
+        values,
+      }),
+    );
+
+    const scenario = await applySets(extensions, listGivenNames(resolution), {
+      values,
+      setVerbosity: verbosity.set,
+    });
+
+    const session = await runOutput.open({
+      scenario: scenario ?? readScenario(resolution),
+      printers: readPrinters(resolution),
+    });
+
+    if (resolution.kind !== "chain") {
+      enter(resolution);
+
+      return executeResolution(resolution, { extensions });
     }
 
-    if (progress.opened === undefined) {
-      await open();
-    }
+    const { runChain } = await import("#core/operations/runChain.ts");
 
-    await handleFailure(
-      error,
-      {
-        args,
-        context: runScope,
-        progress,
-        verbosity,
-        debugVariable,
-        debugOption,
-      },
-      {
-        onError,
-        resolveDebug,
-        explain,
+    await runChain(resolution.invocations, {
+      session,
+      context,
+      extensions,
+      enter,
+    });
+  }
+
+  async function wrap() {
+    describe = undefined;
+
+    await applyWraps(
+      extensions,
+      { given: listGivenNames(resolution), verbosity: verbosity.read() },
+      () => {
+        return {
+          phases: readPhases(),
+          failed: failed || isFailingExitCode(process.exitCode),
+          print: runOutput.print,
+        };
       },
     );
   }
 
-  try {
-    await withRunContext(runScope, async () => {
-      const resolution = await resolveRun(program, args, {
-        output,
-        extensions,
-      });
+  async function fail(error: unknown) {
+    failed = true;
 
-      progress.path = resolution.path;
+    if (signal.aborted) {
+      return;
+    }
 
-      progress.given = listGivenNames(resolution);
+    await runOutput.ensureOpen();
 
-      const scenario = await applySets(extensions, progress.given, {
-        values: resolution.values,
-        setVerbosity: verbosity.set,
-      });
-
-      const session = await open({
-        scenario: scenario ?? readScenario(resolution),
-        printers: readPrinters(resolution),
-      });
-
-      await runResolution(program, resolution, {
-        session,
-        context: runScope,
-        settings: { output, extensions },
-        progress,
-      });
+    await reportRunFailure(error, {
+      context,
+      args,
+      path: resolution?.path,
+      describe,
+      verbosity,
+      debugVariable,
+      extensions,
+      handlers,
     });
+  }
+
+  try {
+    await withRunContext(context, execute);
   } catch (error) {
     await fail(error);
   } finally {
     stopListening();
   }
 
-  if (!runSignal.aborted) {
-    progress.describe = undefined;
-
+  if (!signal.aborted) {
     try {
-      await applyWraps(
-        extensions,
-        { given: progress.given, verbosity: verbosity.read() },
-        () => {
-          return {
-            phases: readRunPhases(startup, started),
-            failed: progress.failed || isFailingExitCode(process.exitCode),
-            print(entry, kind) {
-              if (verbosity.read() !== "silent") {
-                progress.opened?.print(entry, kind);
-              }
-            },
-          };
-        },
-      );
+      await wrap();
     } catch (error) {
       await fail(error);
     }
   }
 
-  progress.opened?.finish();
+  runOutput.finish();
 }

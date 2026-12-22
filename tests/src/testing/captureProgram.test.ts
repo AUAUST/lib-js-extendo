@@ -1,8 +1,14 @@
 import { stdout } from "node:process";
 
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
-import { command, getRunContext, option, program } from "@auaust/extendo";
+import {
+  argument,
+  command,
+  getRunContext,
+  option,
+  program,
+} from "@auaust/extendo";
 import { captureAction, captureProgram } from "@auaust/extendo/testing";
 import { version } from "@auaust/extendo/version";
 
@@ -107,6 +113,45 @@ describe("captureProgram", () => {
     expect(withDefaults.reports).toStrictEqual([]);
     expect(versioned.output).toContain("1.2.0");
     expect(refused.exitCode).toBe(1);
+  });
+});
+
+describe("a captured chain", () => {
+  it("states the duration of each invocation, then the run's", async () => {
+    let now = 1000;
+
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+
+    onTestFinished(() => {
+      clock.mockRestore();
+    });
+
+    const waits = program({
+      root: command({
+        name: "waits",
+        subcommands: [
+          command({
+            name: "wait",
+            arguments: [argument({ name: "time" })],
+            action(time) {
+              now += Number(time);
+
+              getRunContext().reporter.complete("waited");
+            },
+          }),
+        ],
+      }),
+    });
+
+    const {
+      reports,
+    } = await captureProgram(waits, ["wait", "20", "--next", "wait", "30"]);
+
+    expect(reports.map(({ entry }) => entry)).toMatchObject([
+      { kind: "completion", duration: 20 },
+      { kind: "completion", duration: 30 },
+      { kind: "completion", duration: 1050 },
+    ]);
   });
 });
 
