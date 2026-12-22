@@ -4,13 +4,13 @@ import {
   argument,
   command,
   CommandUsageError,
+  defaultExtensions,
   forwardingCommand,
   option,
   program,
   resolveInvocation,
   type CommandDeclaration,
-} from "#core";
-import { defaultExtensions } from "#extensions";
+} from "@auaust/extendo";
 
 function createLeaf(
   load = vi.fn<
@@ -164,12 +164,37 @@ describe("resolveInvocation", () => {
     });
   });
 
-  test("fails on an unknown command", async () => {
-    const group = command({ name: "program", subcommands: [createLeaf()] });
+  test("suggests the closest name of an unknown command, and none too far from it", async () => {
+    const group = command({
+      name: "program",
+      subcommands: [command({ name: "friction", subcommands: [createLeaf()] })],
+    });
 
-    await expect(resolve(group, "nope")).resolves.toMatchObject({
+    await expect(resolve(group, "frction")).resolves.toMatchObject({
       kind: "failure",
-      errors: [new CommandUsageError("unknown command 'nope'")],
+      errors: [
+        new CommandUsageError(
+          "unknown command 'frction'\n(Did you mean friction?)",
+        ),
+      ],
+    });
+
+    await expect(resolve(group, "friction", "ta")).resolves.toMatchObject({
+      kind: "failure",
+      errors: [new CommandUsageError("unknown command 'ta'")],
+    });
+  });
+
+  test("suggests the closest flag of an unknown option, a loaded one included", async () => {
+    await expect(
+      resolve(createLeaf(), "3", "--note", "hi", "--loade"),
+    ).resolves.toMatchObject({
+      kind: "failure",
+      errors: [
+        new CommandUsageError(
+          "unknown option '--loade'\n(Did you mean --loaded?)",
+        ),
+      ],
     });
   });
 

@@ -1,51 +1,27 @@
 import { stripVTControlCharacters } from "node:util";
 
-import { describe, expect, onTestFinished, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import {
   argument,
   command,
-  CommandUsageError,
+  commandMount,
+  defaultExtensions,
   forwardingCommand,
   option,
   program,
-  resolveInvocation,
-  type CommandDeclaration,
+  runProgram,
   type CommandPath,
   type ExtensionDeclaration,
   type ProgramDeclaration,
-} from "#core";
-import { createProgramInspector } from "#core/factories/createProgramInspector.ts";
-import { composeProgram } from "#core/operations/composeProgram.ts";
-import { readCommandMemory } from "#core/operations/readCommandMemory.ts";
-import { chainNotes, defaultExtensions, helpNotes } from "#extensions";
-import { describeHelp } from "#extensions/help/operations/describeHelp.ts";
-import { findHelpTarget } from "#extensions/help/operations/findHelpTarget.ts";
-import { helpEntry } from "#extensions/help/utils/helpEntry.ts";
-import { renderDenseEntry } from "#reports";
-import { createRichPrinter } from "#reports/adapters/createRichPrinter.ts";
-import { captureAction } from "#testing";
+} from "@auaust/extendo";
+import { chainNotes } from "@auaust/extendo/chain";
+import { helpNotes } from "@auaust/extendo/help";
+import { captureProgram } from "@auaust/extendo/testing";
 
-const output = { scenarios: ["agent", "json"] };
-
-const settings = { output, extensions: defaultExtensions };
-
-async function inspect(
-  declared: ProgramDeclaration,
-  values: Readonly<Record<string, unknown>> = {},
-  extensions: readonly ExtensionDeclaration[] = defaultExtensions,
-) {
-  const memory = readCommandMemory();
-
-  return createProgramInspector(
-    await composeProgram(declared, { output, extensions }, memory),
-    {
-      memory,
-      extensions,
-      values,
-    },
-  );
-}
+import { captureStreams } from "#tests/helpers/captureStreams.ts";
+import { createFailingProgram } from "#tests/helpers/createFailingProgram.ts";
+import { stubTerminal } from "#tests/helpers/stubTerminal.ts";
 
 function createLogs(load: () => Promise<() => void>) {
   const add = command({
@@ -86,93 +62,40 @@ function createLogs(load: () => Promise<() => void>) {
   });
 }
 
-async function describeRequest(
-  declared: ProgramDeclaration,
-  args: readonly string[],
-) {
-  const resolution = await resolveInvocation(declared, args, settings);
-
-  const inspector = await inspect(declared, resolution.values);
-
-  switch (resolution.kind) {
-    case "takeOver": {
-      return describeHelp(inspector, resolution.request);
-    }
-
-    case "invocation": {
-      return describeHelp(
-        inspector,
-        await findHelpTarget(
-          inspector,
-          resolution.parameters.flat().map(String),
-        ),
-      );
-    }
-
-    case "failure": {
-      throw new Error(`${args.join(" ")} requests no help`);
-    }
-  }
-}
-
-async function readContract(declared: ProgramDeclaration, ...args: string[]) {
-  let described: Awaited<ReturnType<typeof describeRequest>> | undefined;
-
-  const { output } = await captureAction(async () => {
-    described = await describeRequest(declared, args);
-  });
-
-  if (described === undefined) {
-    throw new Error(`The help request failed: ${output}`);
-  }
-
-  return described.contract;
-}
-
 async function printHelp(
   declared: ProgramDeclaration,
-  ...args: string[]
+  args: readonly string[],
+  extensions: readonly ExtensionDeclaration[] = defaultExtensions,
 ): Promise<string> {
-  const contract = await readContract(declared, ...args);
+  const { output, exitCode } = await captureProgram(declared, args, {
+    extensions,
+  });
 
-  return renderDenseEntry(helpEntry(contract)).join("\n");
+  expect(exitCode).toBe(0);
+
+  return output;
 }
 
 async function printHumanHelp(
   declared: ProgramDeclaration,
   ...args: string[]
 ): Promise<string> {
-  const contract = await readContract(declared, ...args);
+  stubTerminal(60);
 
-  const { isTTY, columns } = process.stdout;
+  const { stdout } = captureStreams();
 
-  Object.assign(process.stdout, { isTTY: true, columns: 60 });
-
-  const write = vi.spyOn(process.stdout, "write").mockImplementation(() => {
-    return true;
+  await runProgram(declared, {
+    argv: ["node", declared.root.name, ...args, "--output", "human"],
   });
 
-  onTestFinished(() => {
-    Object.assign(process.stdout, { isTTY, columns });
-    write.mockRestore();
-  });
-
-  createRichPrinter().print(helpEntry(contract), "log");
-
-  return stripVTControlCharacters(
-    write.mock.calls.map(([chunk]) => String(chunk)).join(""),
-  );
+  return stripVTControlCharacters(stdout());
 }
 
-function resolve(root: CommandDeclaration, ...args: string[]) {
-  return resolveInvocation(program({ root }), args, settings);
-}
-
-describe("describeHelp", () => {
+describe("help", () => {
   test("lists each declaration once with every path mounting it, sibling groups folded and loaded options under their paths, loading no action", async () => {
     const load = vi.fn<() => Promise<() => void>>();
 
-    const help = await printHelp(program({ root: createLogs(load) }), "help");
+    const help = await printHelp(program({ root: createLogs(load) }), ["help"]);
 
     expect(help).toContain("{friction,missing,pending} <command>");
     expect(help).toContain("{friction,missing} tap (aliases: t)");
@@ -182,7 +105,7 @@ describe("describeHelp", () => {
     );
 
     expect(help).toContain(
-      "--output <scenario>  print for the output scenario <scenario> instead of the detected one (choices: agent, json)",
+      "--output <scenario>  print for the output scenario <scenario> instead of the detected one (choices: agent, human, json)",
     );
 
     expect(help).toMatch(/^help \[path\.\.\.\]/mu);
@@ -192,9 +115,9 @@ describe("describeHelp", () => {
   test("renders the help of a path as its --help does, through aliases", async () => {
     const declared = program({ root: createLogs(vi.fn()) });
 
-    const help = await printHelp(declared, "help", "friction", "t");
+    const help = await printHelp(declared, ["help", "friction", "t"]);
 
-    expect(help).toBe(await printHelp(declared, "friction", "tap", "--help"));
+    expect(help).toBe(await printHelp(declared, ["friction", "tap", "--help"]));
     expect(help).toMatch(/^friction tap \(aliases: t\)$/mu);
     expect(help).not.toContain("add");
   });
@@ -221,6 +144,7 @@ describe("describeHelp", () => {
         "  └ run options ",
         "      --silent --quiet --verbose --debug --output --timings",
         "      --plumbing --help --next full contract: records --help",
+        "",
         "",
       ].join("\n"),
     );
@@ -260,19 +184,15 @@ describe("describeHelp", () => {
       }),
     });
 
-    const listed = await readContract(declared, "--help");
+    expect(await printHelp(declared, ["--help"])).not.toContain("hook");
 
-    expect(
-      listed.listings.flatMap(({ paths }) => paths).map(([name]) => name),
-    ).not.toContain("hook");
-
-    const all = await printHelp(declared, "--help", "--plumbing");
+    const all = await printHelp(declared, ["--help", "--plumbing"]);
 
     expect(all).toMatch(
       /^hook <command> {2}Run the hooks\. {2}\(never chains, nor does any command below it\)$/mu,
     );
 
-    expect(await printHelp(declared, "hook", "stop", "--help")).toMatch(
+    expect(await printHelp(declared, ["hook", "stop", "--help"])).toMatch(
       /^hook stop$/mu,
     );
   });
@@ -291,18 +211,13 @@ describe("describeHelp", () => {
       return name !== "chain";
     });
 
-    await expect(printHelp(forwarding, "--help")).resolves.toMatch(
+    await expect(printHelp(forwarding, ["--help"])).resolves.toMatch(
       /^lint .*takes no run options\) {2}\(never chains\)$/mu,
     );
 
-    const { contract } = await describeHelp(
-      await inspect(forwarding, {}, withoutChain),
-      { path: [], commands: [forwarding.root] },
-    );
-
-    expect(renderDenseEntry(helpEntry(contract)).join("\n")).not.toContain(
-      "chain",
-    );
+    await expect(
+      printHelp(forwarding, ["--help"], withoutChain),
+    ).resolves.not.toContain("chain");
   });
 
   test("states when to consider a command", async () => {
@@ -319,7 +234,7 @@ describe("describeHelp", () => {
       }),
     });
 
-    expect(await printHelp(declared, "build", "--help")).toMatch(
+    expect(await printHelp(declared, ["build", "--help"])).toMatch(
       /^build\n {2}consider +Before releasing\.$/mu,
     );
   });
@@ -347,46 +262,13 @@ describe("describeHelp", () => {
       }),
     });
 
-    const help = await printHelp(declared, "--help");
+    const help = await printHelp(declared, ["--help"]);
 
     expect(help).toMatch(/^ {2}<ids\.\.\.> +\(separated by ","\)$/mu);
 
     expect(help).toMatch(
       /^ {2}--keywords <value> +\(repeatable; separated by ","\)$/mu,
     );
-  });
-});
-
-describe("resolveInvocation", () => {
-  test("fails on an unknown command, suggesting the closest name", async () => {
-    const logs = createLogs(vi.fn());
-
-    await expect(resolve(logs, "frction")).resolves.toMatchObject({
-      kind: "failure",
-      errors: [
-        new CommandUsageError(
-          "unknown command 'frction'\n(Did you mean friction?)",
-        ),
-      ],
-    });
-
-    await expect(resolve(logs, "missing", "ta")).resolves.toMatchObject({
-      kind: "failure",
-      errors: [new CommandUsageError("unknown command 'ta'")],
-    });
-  });
-
-  test("fails on an unknown option, suggesting the closest flag", async () => {
-    await expect(
-      resolve(createLogs(vi.fn()), "friction", "add", "--tried", "x", "--trie"),
-    ).resolves.toMatchObject({
-      kind: "failure",
-      errors: [
-        new CommandUsageError(
-          "unknown option '--trie'\n(Did you mean --tried?)",
-        ),
-      ],
-    });
   });
 
   test("lists a command whose options layer fails, apart from its error", async () => {
@@ -406,20 +288,58 @@ describe("resolveInvocation", () => {
       ],
     });
 
-    const { contract, failures } = await describeHelp(
-      await inspect(program({ root })),
-      { path: [], commands: [root] },
-    );
+    const { reports } = await captureProgram(program({ root }), ["--help"]);
 
-    expect(renderDenseEntry(helpEntry(contract)).join("\n")).toMatch(
-      /^x \[options\]\n {2}--kept$/mu,
-    );
-
-    expect(failures).toMatchObject([
+    expect(reports).toMatchObject([
       {
-        message: "The options of 'program x' failed to load",
-        cause: { message: "unreadable" },
+        kind: "log",
+        text: expect.stringMatching(/^x \[options\]\n {2}--kept$/mu),
+      },
+      {
+        kind: "warn",
+        text: "The options of 'program x' failed to load\nCaused by: unreadable",
       },
     ]);
+  });
+
+  test("answers for a mounted program's command, on its option and command", async () => {
+    const mounted = program({
+      root: command({
+        name: "tool",
+        subcommands: [command({ name: "leaf", action: vi.fn() })],
+      }),
+    });
+
+    const root = command({
+      name: "cli",
+      subcommands: [
+        commandMount({
+          name: "tool",
+          origin: "tool.ts",
+          load: () => Promise.resolve(mounted.root),
+        }),
+      ],
+    });
+
+    const declared = program({ root });
+
+    const help = await printHelp(declared, ["tool", "leaf", "--help"]);
+
+    expect(help).toContain("Usage: cli ");
+    expect(help).toContain("tool leaf");
+    expect(await printHelp(declared, ["help", "tool", "leaf"])).toBe(help);
+  });
+
+  test("prints a group's help as an error when no command is named", async () => {
+    const {
+      reports,
+      output,
+      exitCode,
+    } = await captureProgram(createFailingProgram());
+
+    expect(reports[0]).toMatchObject({ kind: "error" });
+    expect(output).toContain("failing");
+    expect(output).toContain("no command given");
+    expect(exitCode).toBe(1);
   });
 });

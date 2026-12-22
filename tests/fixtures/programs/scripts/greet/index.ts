@@ -1,4 +1,4 @@
-import { command, getRunContext, program } from "#core";
+import { command, getRunContext, program } from "@auaust/extendo";
 
 export default program({
   root: command({

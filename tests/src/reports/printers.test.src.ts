@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 
-import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import {
   completionEntry,
@@ -12,31 +12,8 @@ import {
 } from "#reports";
 import { createRichPrinter } from "#reports/adapters/createRichPrinter.ts";
 import { jsonPrinter } from "#reports/adapters/jsonPrinter.ts";
-
-function captureWrites() {
-  const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => {
-    return true;
-  });
-
-  const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => {
-    return true;
-  });
-
-  return {
-    stdout: () => stdout.mock.calls.map(([chunk]) => String(chunk)).join(""),
-    stderr: () => stderr.mock.calls.map(([chunk]) => String(chunk)).join(""),
-  };
-}
-
-function stubTerminal(columns: number) {
-  const { isTTY, columns: before } = process.stdout;
-
-  Object.assign(process.stdout, { isTTY: true, columns });
-
-  onTestFinished(() => {
-    Object.assign(process.stdout, { isTTY, columns: before });
-  });
-}
+import { captureStreams } from "#tests/helpers/captureStreams.ts";
+import { stubTerminal } from "#tests/helpers/stubTerminal.ts";
 
 const fieldNodes = [
   {
@@ -85,7 +62,7 @@ afterEach(() => {
 
 describe("jsonPrinter", () => {
   test("prints a data entry as its value and other entries as their fields", () => {
-    const { stdout, stderr } = captureWrites();
+    const { stdout, stderr } = captureStreams();
 
     jsonPrinter.print(
       dataEntry([{ file: "a.ts" }], [lineEntry("a.ts")]),
@@ -171,7 +148,7 @@ describe("jsonPrinter", () => {
 
 describe("jsonPrinter fields", () => {
   test("prints each field but those for people as a child node", () => {
-    const { stdout } = captureWrites();
+    const { stdout } = captureStreams();
 
     jsonPrinter.print(treeEntry([fieldNodes[1]]), "log");
 
@@ -193,7 +170,7 @@ describe("createRichPrinter", () => {
   test("lays out fields as an aligned body, content wrapped before reference, entries spaced apart", () => {
     stubTerminal(40);
 
-    const { stdout } = captureWrites();
+    const { stdout } = captureStreams();
 
     createRichPrinter().print(
       treeEntry(
@@ -233,7 +210,7 @@ describe("createRichPrinter", () => {
   test("prints a data entry's entries for people, a heading's tag as its badge and a body's text after its fields, trunked toward children", () => {
     stubTerminal(40);
 
-    const { stdout } = captureWrites();
+    const { stdout } = captureStreams();
 
     createRichPrinter().print(
       dataEntry(null, [lineEntry("for agents")], {
@@ -296,7 +273,7 @@ describe("createRichPrinter", () => {
     vi.stubEnv("FORCE_COLOR", "1");
     vi.stubEnv("NO_COLOR", undefined);
 
-    const { stdout } = captureWrites();
+    const { stdout } = captureStreams();
 
     createRichPrinter().print(
       treeEntry([
@@ -331,7 +308,7 @@ describe("createRichPrinter", () => {
       now: Date.parse("2026-12-03T10:30:00Z"),
     });
 
-    const { stdout } = captureWrites();
+    const { stdout } = captureStreams();
 
     const printer = createRichPrinter();
 
@@ -348,7 +325,7 @@ describe("createRichPrinter", () => {
     vi.stubEnv("FORCE_COLOR", "1");
     vi.stubEnv("NO_COLOR", undefined);
 
-    const { stdout } = captureWrites();
+    const { stdout } = captureStreams();
 
     const printer = createRichPrinter();
 
@@ -369,7 +346,7 @@ describe("createRichPrinter", () => {
     vi.stubEnv("NO_COLOR", "1");
     vi.stubEnv("FORCE_COLOR", undefined);
 
-    const { stderr } = captureWrites();
+    const { stderr } = captureStreams();
 
     createRichPrinter().print(lineEntry([styled("path", "a.ts")]), "warn");
 
@@ -380,7 +357,7 @@ describe("createRichPrinter", () => {
     vi.stubEnv("NO_COLOR", "1");
     vi.stubEnv("FORCE_COLOR", undefined);
 
-    const { stdout } = captureWrites();
+    const { stdout } = captureStreams();
 
     createRichPrinter().print(
       treeEntry(
@@ -448,7 +425,7 @@ describe("createRichPrinter", () => {
     vi.stubEnv("NO_COLOR", "1");
     vi.stubEnv("FORCE_COLOR", undefined);
 
-    const { stdout } = captureWrites();
+    const { stdout } = captureStreams();
 
     createRichPrinter().print(
       treeEntry([
@@ -478,7 +455,7 @@ describe("createRichPrinter", () => {
     vi.stubEnv("FORCE_COLOR", "1");
     vi.stubEnv("NO_COLOR", undefined);
 
-    const { stdout } = captureWrites();
+    const { stdout } = captureStreams();
 
     const printer = createRichPrinter();
 

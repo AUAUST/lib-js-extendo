@@ -1,46 +1,42 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import {
   annotation,
   argument,
   command,
-  commandMount,
   commandSource,
   CommandUsageError,
+  defaultExtensions,
   extension,
   getRunContext,
   option,
   program,
+  runProgram,
+  type CommandDeclaration,
   type ExtensionDeclaration,
   type SubcommandListing,
-} from "#core";
-import { runProgram } from "#defaults";
-import { defaultExtensions, helpNotes, version } from "#extensions";
-import { createTestReporter } from "#tests/doubles/createTestReporter.ts";
+} from "@auaust/extendo";
+import { helpNotes } from "@auaust/extendo/help";
+import { createReporter, type Printer } from "@auaust/extendo/reports";
+import { captureProgram } from "@auaust/extendo/testing";
 
 const leaf = command({ name: "leaf", action: vi.fn() });
 
 async function print(
-  root: ReturnType<typeof command>,
+  root: CommandDeclaration,
   extensions: readonly ExtensionDeclaration[] | undefined,
   ...args: string[]
 ): Promise<string> {
-  const reporter = createTestReporter();
+  const { output } = await captureProgram(
+    program({ root }),
+    args,
+    extensions === undefined ? {} : { extensions },
+  );
 
-  await runProgram(program({ root }), {
-    argv: ["node", root.name, ...args],
-    output: reporter.output,
-    ...(extensions !== undefined && { extensions }),
-  });
-
-  return reporter.messages.map(({ text }) => text).join("\n");
+  return output;
 }
 
-afterEach(() => {
-  process.exitCode = undefined;
-});
-
-describe("program extensions", () => {
+describe("extension", () => {
   test("without them, every run option is unknown and help is a command", async () => {
     const action = vi.fn();
 
@@ -67,40 +63,6 @@ describe("program extensions", () => {
     await print(root, [], "help");
 
     expect(action).toHaveBeenCalledOnce();
-  });
-
-  test("answers for a mounted program's command, on its option and command", async () => {
-    const mounted = program({
-      root: command({ name: "tool", subcommands: [leaf] }),
-    });
-
-    const root = command({
-      name: "cli",
-      subcommands: [
-        commandMount({
-          name: "tool",
-          origin: "tool.ts",
-          load: () => Promise.resolve(mounted.root),
-        }),
-      ],
-    });
-
-    const help = await print(root, undefined, "tool", "leaf", "--help");
-
-    expect(help).toContain("Usage: cli ");
-    expect(help).toContain("tool leaf");
-    expect(await print(root, undefined, "help", "tool", "leaf")).toBe(help);
-  });
-
-  test("prints the version it is given, listed after the separator", async () => {
-    const extensions = [...defaultExtensions, version("1.2.3")];
-    const root = command({ name: "cli", subcommands: [leaf] });
-
-    expect(await print(root, extensions, "-V")).toBe("1.2.3");
-
-    expect(await print(root, extensions, "--help")).toMatch(
-      /--help[\s\S]*--next[\s\S]*--version/u,
-    );
   });
 
   test("splits, sets and wraps a run through engines loaded only once triggered", async () => {
@@ -254,7 +216,7 @@ describe("program extensions", () => {
   ])(
     "fails the run, its output finished, when a wrap engine $failure",
     async ({ engine }) => {
-      const reporter = createTestReporter();
+      const print = vi.fn<Printer["print"]>();
       const finish = vi.fn();
 
       await runProgram(
@@ -268,9 +230,16 @@ describe("program extensions", () => {
         {
           argv: ["node", "cli", "--report"],
           output: {
-            ...reporter.output,
-            async open(request) {
-              return { ...(await reporter.output.open(request)), finish };
+            scenarios: [],
+            open() {
+              const reporter = createReporter({ print });
+
+              return Promise.resolve({
+                reporter,
+                print,
+                fork: () => Promise.resolve(reporter),
+                finish,
+              });
             },
           },
           extensions: [
@@ -283,10 +252,12 @@ describe("program extensions", () => {
         },
       );
 
-      expect(reporter.messages[0]).toMatchObject({
-        level: "error",
-        text: expect.stringContaining("no summary"),
-      });
+      expect(print).toHaveBeenCalledWith(
+        expect.objectContaining({
+          text: expect.stringContaining("no summary"),
+        }),
+        "error",
+      );
 
       expect(process.exitCode).toBe(1);
       expect(finish).toHaveBeenCalledOnce();
@@ -511,11 +482,11 @@ describe("program extensions", () => {
     });
 
     expect(await print(root, [examples], "--help", "short")).toBe(
-      "short; leaf: cli leaf; help: none",
+      "short; leaf: cli leaf; help: none\n",
     );
 
     expect(await print(root, [examples])).toBe(
-      "undefined; leaf: cli leaf; help: none\nno command given",
+      "undefined; leaf: cli leaf; help: none\nno command given\n",
     );
 
     expect(await print(root, [examples], "help", "laef")).toContain(

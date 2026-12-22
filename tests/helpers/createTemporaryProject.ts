@@ -1,7 +1,6 @@
 import {
   mkdirSync,
   mkdtempSync,
-  readFileSync,
   realpathSync,
   rmSync,
   writeFileSync,
@@ -35,18 +34,9 @@ export function createTemporaryProject(files: Record<string, string> = {}) {
     writeFileSync(resolve(path), content);
   }
 
-  function read(path: string): string {
-    return readFileSync(resolve(path), "utf-8");
-  }
-
   for (const [path, content] of entries(files)) {
     write(path, content);
   }
 
-  return {
-    root,
-    resolve,
-    write,
-    read,
-  };
+  return { resolve };
 }

@@ -1,4 +1,4 @@
-import { describe, expect, onTestFinished, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import {
   command,
@@ -6,36 +6,18 @@ import {
   getRunContext,
   option,
   program,
-  runProgram,
 } from "@auaust/extendo";
+import { captureProgram } from "@auaust/extendo/testing";
 
 vi.resetModules();
 
 const second = await import("@auaust/extendo");
-
-function captureStderr(): () => string {
-  const write = vi
-    .spyOn(process.stderr, "write")
-    .mockImplementation(() => true);
-
-  const { exitCode } = process;
-
-  onTestFinished(() => {
-    process.exitCode = exitCode;
-  });
-
-  return () => {
-    return write.mock.calls.map(([chunk]) => String(chunk)).join("");
-  };
-}
 
 describe("declarations from another module instance", () => {
   test("a group declared through a second import runs its commands", async () => {
     expect(second.command).not.toBe(command);
 
     const action = vi.fn();
-
-    captureStderr();
 
     const declared = program({
       root: command({
@@ -54,16 +36,12 @@ describe("declarations from another module instance", () => {
       }),
     });
 
-    await runProgram(declared, {
-      argv: ["node", "program", "group", "leaf", "--debug"],
-    });
+    await captureProgram(declared, ["group", "leaf", "--debug"]);
 
     expect(action).toHaveBeenCalledOnce();
   });
 
   test("an action reads the run's context and its usage error prints alone", async () => {
-    const readStderr = captureStderr();
-
     const contexts: unknown[] = [];
 
     const declared = program({
@@ -81,7 +59,7 @@ describe("declarations from another module instance", () => {
       }),
     });
 
-    await runProgram(declared, { argv: ["node", "program"] });
+    const { output, exitCode } = await captureProgram(declared, []);
 
     expect(contexts[0]).toMatchObject({
       signal: expect.any(AbortSignal),
@@ -89,13 +67,11 @@ describe("declarations from another module instance", () => {
     });
 
     expect(contexts[1]).toBe(contexts[0]);
-    expect(readStderr()).toMatch(/^\S* ?pass a name\n$/u);
-    expect(process.exitCode).toBe(1);
+    expect(output).toMatch(/^pass a name\n$/u);
+    expect(exitCode).toBe(1);
   });
 
   test("an option rejects its value with a usage error", async () => {
-    const readStderr = captureStderr();
-
     const declared = program({
       root: second.command({
         name: "program",
@@ -112,10 +88,10 @@ describe("declarations from another module instance", () => {
       }),
     });
 
-    await runProgram(declared, { argv: ["node", "program", "--count", "x"] });
+    const { output } = await captureProgram(declared, ["--count", "x"]);
 
-    expect(readStderr()).toContain("expected a number");
-    expect(readStderr()).not.toContain("--debug");
+    expect(output).toContain("expected a number");
+    expect(output).not.toContain("--debug");
   });
 
   test("no copy provides a context outside any run", () => {

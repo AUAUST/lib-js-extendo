@@ -5,20 +5,18 @@ import {
   command,
   commandMount,
   commandSource,
-  program as declareProgram,
   option,
+  program,
   type CommandDeclaration,
   type CommandEntry,
   type CommandSource,
   type Source,
-} from "#core";
-import { runProgram } from "#core/operations/runProgram.ts";
-import { directorySource } from "#discovery";
-import { defaultExtensions, helpNotes } from "#extensions";
-import { getFixture } from "#tests/helpers/getFixture.ts";
-import { useFailingProgram } from "#tests/helpers/useFailingProgram.ts";
+} from "@auaust/extendo";
+import { directorySource } from "@auaust/extendo/discovery";
+import { helpNotes } from "@auaust/extendo/help";
+import { captureProgram } from "@auaust/extendo/testing";
 
-const { getReporter, printed } = useFailingProgram();
+import { getFixture } from "#tests/helpers/getFixture.ts";
 
 function createCommand(name: string, action = vi.fn()) {
   return command({
@@ -38,11 +36,7 @@ function createLoader(...commands: CommandDeclaration[]) {
 }
 
 function runRoot(root: CommandDeclaration, ...args: string[]) {
-  return runProgram(declareProgram({ root }), {
-    extensions: defaultExtensions,
-    output: getReporter().output,
-    argv: ["node", "program", ...args],
-  });
+  return captureProgram(program({ root }), args);
 }
 
 function run(
@@ -86,9 +80,9 @@ describe("command loaders", () => {
     expect(loader).not.toHaveBeenCalled();
     expect(generated).not.toHaveBeenCalled();
 
-    await run(subcommands, "--help");
+    const help = await run(subcommands, "--help");
 
-    expect(printed()).toContain("commands  y, z, w, x, help");
+    expect(help.output).toContain("commands  y, z, w, x, help");
   });
 
   test("reads a generator once to route through it, then to suggest from it", async () => {
@@ -102,17 +96,17 @@ describe("command loaders", () => {
       yield createLoader(createCommand("wave"));
     }
 
-    await run([generate()], "gret");
+    const { output } = await run([generate()], "gret");
 
     expect(generated).toHaveBeenCalledOnce();
-    expect(printed()).toContain("unknown command 'gret'");
-    expect(printed()).toContain("greet");
+    expect(output).toContain("unknown command 'gret'");
+    expect(output).toContain("greet");
   });
 
   test("loads one declaration of a hundred mounts", async () => {
     const load = vi.fn((name: string) => Promise.resolve(createCommand(name)));
 
-    await run(
+    const { exitCode } = await run(
       Array.from({ length: 100 }, (_, index) => {
         const name = `command-${index}`;
 
@@ -126,18 +120,20 @@ describe("command loaders", () => {
     );
 
     expect(load.mock.calls).toEqual([["command-99"]]);
-    expect(process.exitCode).toBeUndefined();
+    expect(exitCode).toBe(0);
   });
 
   test("calls no later loader once an earlier one provides the name", async () => {
     const action = vi.fn();
     const later = createLoader(createCommand("y"));
 
-    await run([createLoader(createCommand("x", action)), later], "x");
+    const {
+      exitCode,
+    } = await run([createLoader(createCommand("x", action)), later], "x");
 
     expect(action).toHaveBeenCalledOnce();
     expect(later).not.toHaveBeenCalled();
-    expect(process.exitCode).toBeUndefined();
+    expect(exitCode).toBe(0);
   });
 
   test.each([
@@ -148,10 +144,12 @@ describe("command loaders", () => {
     async (...args) => {
       const later = createLoader(createCommand("y"));
 
-      await run([createLoader(createCommand("x")), later], ...args);
+      const {
+        exitCode,
+      } = await run([createLoader(createCommand("x")), later], ...args);
 
       expect(later).not.toHaveBeenCalled();
-      expect(process.exitCode).toBeUndefined();
+      expect(exitCode).toBe(0);
     },
   );
 
@@ -163,20 +161,18 @@ describe("command loaders", () => {
       createLoader(createCommand("x")),
     ];
 
-    await run(loaders, "--help");
+    const { output, exitCode } = await run(loaders, "--help");
 
-    expect(printed()).toContain(
+    expect(output).toContain(
       "The 'x' command in 'program' comes from both the loader at position 1 and the loader at position 2",
     );
 
-    expect(process.exitCode).toBe(1);
+    expect(exitCode).toBe(1);
 
-    process.exitCode = undefined;
-
-    await run(loaders, "x");
+    const rerun = await run(loaders, "x");
 
     expect(action).toHaveBeenCalledOnce();
-    expect(process.exitCode).toBeUndefined();
+    expect(rerun.exitCode).toBe(0);
   });
 
   test("lists a name a shadowable source provides once, from the earlier subcommand", async () => {
@@ -191,10 +187,13 @@ describe("command loaders", () => {
       );
     });
 
-    await run([createCommand("x"), shadowable], "--help");
+    const {
+      output,
+      exitCode,
+    } = await run([createCommand("x"), shadowable], "--help");
 
-    expect(process.exitCode).toBeUndefined();
-    expect(printed()).toContain("commands  x, z, help");
+    expect(exitCode).toBe(0);
+    expect(output).toContain("commands  x, z, help");
   });
 
   test("yields a shadowed command's aliases with its name", async () => {
@@ -219,25 +218,25 @@ describe("command loaders", () => {
       );
     });
 
-    await run(
+    const { exitCode } = await run(
       [createCommand("x"), shadowable, createLoader(createCommand("w"))],
       "w",
     );
 
     expect(shadowed).not.toHaveBeenCalled();
-    expect(process.exitCode).toBeUndefined();
+    expect(exitCode).toBe(0);
 
-    await run(
+    const rerun = await run(
       [createCommand("x"), shadowable, createLoader(createCommand("w"))],
       "--help",
     );
 
-    expect(printed()).not.toContain("comes from both");
-    expect(process.exitCode).toBeUndefined();
+    expect(rerun.output).not.toContain("comes from both");
+    expect(rerun.exitCode).toBe(0);
   });
 
   test("reports a failing loader after the usage error of a name no other source provides", async () => {
-    await run(
+    const { output, exitCode } = await run(
       [
         () => {
           return Promise.reject(new Error("unreadable"));
@@ -246,11 +245,11 @@ describe("command loaders", () => {
       "x",
     );
 
-    expect(printed()).toContain(
+    expect(output).toContain(
       "unknown command 'x'\nThe loader at position 1 of 'program' failed to load\nCaused by: unreadable",
     );
 
-    expect(process.exitCode).toBe(1);
+    expect(exitCode).toBe(1);
   });
 
   describe("reports the failures sharing a cause once", () => {
@@ -272,33 +271,33 @@ describe("command loaders", () => {
     ];
 
     test("naming each failing loader and layer", async () => {
-      await run(subcommands, "--help");
+      const { output, exitCode } = await run(subcommands, "--help");
 
-      expect(printed()).toContain(
+      expect(output).toContain(
         "The extensions loader of 'program' failed to load\nThe options of 'program leaf' failed to load\nCaused by: invalid config",
       );
 
-      expect(printed().match(/Caused by: invalid config/gu)).toHaveLength(1);
-      expect(process.exitCode).toBeUndefined();
+      expect(output.match(/Caused by: invalid config/gu)).toHaveLength(1);
+      expect(exitCode).toBe(0);
     });
 
     test("printing a command's help past its failing layer", async () => {
-      await run(subcommands, "leaf", "--help");
+      const { output, exitCode } = await run(subcommands, "leaf", "--help");
 
-      expect(printed()).toContain("--kept");
+      expect(output).toContain("--kept");
 
-      expect(printed()).toContain(
+      expect(output).toContain(
         "The options of 'program leaf' failed to load\nCaused by: invalid config",
       );
 
-      expect(process.exitCode).toBeUndefined();
+      expect(exitCode).toBe(0);
     });
 
     test("failing a run of that command with the layer's error", async () => {
-      await run(subcommands, "leaf");
+      const { output, exitCode } = await run(subcommands, "leaf");
 
-      expect(printed()).toContain("invalid config");
-      expect(process.exitCode).toBe(1);
+      expect(output).toContain("invalid config");
+      expect(exitCode).toBe(1);
     });
   });
 
@@ -377,12 +376,12 @@ describe("command loaders", () => {
 
       await settle();
 
-      await runRoot(root, "x");
+      const { exitCode } = await runRoot(root, "x");
 
       await settle();
 
       expect(action).toHaveBeenCalledOnce();
-      expect(process.exitCode).toBeUndefined();
+      expect(exitCode).toBe(0);
       expect(unhandled).not.toHaveBeenCalled();
     });
 
@@ -391,16 +390,16 @@ describe("command loaders", () => {
 
       await settle();
 
-      await runRoot(root, "nope");
+      const { output, exitCode } = await runRoot(root, "nope");
 
       await settle();
 
-      expect(printed()).toContain(
+      expect(output).toContain(
         "The extensions loader of 'program' failed to load",
       );
 
-      expect(printed()).toContain("Caused by: unreadable");
-      expect(process.exitCode).toBe(1);
+      expect(output).toContain("Caused by: unreadable");
+      expect(exitCode).toBe(1);
       expect(unhandled).not.toHaveBeenCalled();
     });
   });
@@ -417,45 +416,43 @@ describe("command loaders", () => {
     ];
 
     test("lists every other source's commands, warning once", async () => {
-      await run(subcommands, "--help");
+      const { output, exitCode } = await run(subcommands, "--help");
 
-      expect(printed()).toContain("commands  w, x, help");
+      expect(output).toContain("commands  w, x, help");
 
       expect(
-        printed().match(
-          /The loader at position 2 of 'program' failed to load/gu,
-        ),
+        output.match(/The loader at position 2 of 'program' failed to load/gu),
       ).toHaveLength(1);
 
-      expect(process.exitCode).toBeUndefined();
+      expect(exitCode).toBe(0);
     });
 
     test("reports the usage error, then the failure", async () => {
-      await run(subcommands, "y");
+      const { output, exitCode } = await run(subcommands, "y");
 
-      expect(printed()).toMatch(
+      expect(output).toMatch(
         /unknown command 'y'(?:.*)\nThe loader at position 2 of 'program' failed to load\nCaused by: unreadable/u,
       );
 
-      expect(process.exitCode).toBe(1);
+      expect(exitCode).toBe(1);
     });
 
     test("fails a name a later source provides with the loader's error", async () => {
-      await run(subcommands, "x");
+      const { output, exitCode } = await run(subcommands, "x");
 
-      expect(printed()).toContain(
+      expect(output).toContain(
         "The loader at position 2 of 'program' failed to load\nCaused by: unreadable",
       );
 
-      expect(printed()).not.toContain("unknown command");
+      expect(output).not.toContain("unknown command");
       expect(action).not.toHaveBeenCalled();
-      expect(process.exitCode).toBe(1);
+      expect(exitCode).toBe(1);
     });
 
     test("runs a name an earlier source provides", async () => {
-      await run(subcommands, "w");
+      const { exitCode } = await run(subcommands, "w");
 
-      expect(process.exitCode).toBeUndefined();
+      expect(exitCode).toBe(0);
     });
   });
 });
@@ -468,27 +465,30 @@ const scripts = directorySource({
 
 describe("directory sources", () => {
   test("runs the program a subdirectory's entry default-exports, named after it", async () => {
-    await run([scripts], "greet");
+    const { output, exitCode } = await run([scripts], "greet");
 
-    expect(printed()).toBe("greeted");
-    expect(process.exitCode).toBeUndefined();
+    expect(output).toBe("greeted\n");
+    expect(exitCode).toBe(0);
   });
 
   test("runs a subdirectory's executable as its own process with the rest of argv", async () => {
-    await run([scripts], "spawned", "3");
+    const { exitCode } = await run([scripts], "spawned", "3");
 
-    expect(process.exitCode).toBe(3);
+    expect(exitCode).toBe(3);
   });
 
   test("resolves a subdirectory's executable unchainable", async () => {
-    await run([scripts], "spawned", "0", "--next", "greet");
+    const {
+      output,
+      exitCode,
+    } = await run([scripts], "spawned", "0", "--next", "greet");
 
-    expect(printed()).not.toContain("greeted");
-    expect(process.exitCode).toBe(1);
+    expect(output).not.toContain("greeted");
+    expect(exitCode).toBe(1);
   });
 
   test("reports an entry default-exporting no program as a command error", async () => {
-    await run(
+    const { output, exitCode } = await run(
       [
         directorySource({
           directories: [getFixture("programs/invalid")],
@@ -499,12 +499,12 @@ describe("directory sources", () => {
       "broken",
     );
 
-    expect(printed()).toContain(
+    expect(output).toContain(
       "The 'broken' command of 'program' failed to load from",
     );
 
-    expect(printed()).toContain("default-exports no program");
-    expect(process.exitCode).toBe(1);
+    expect(output).toContain("default-exports no program");
+    expect(exitCode).toBe(1);
   });
 
   test("isolates an entry failing to load from every other command", async () => {
@@ -517,70 +517,23 @@ describe("directory sources", () => {
       executable: "executable.ts",
     });
 
-    await run([mixed], "--help");
+    const { output, exitCode } = await run([mixed], "--help");
 
-    expect(printed()).toContain("commands  greet, spawned, help");
-    expect(printed()).toContain("default-exports no program");
-    expect(process.exitCode).toBeUndefined();
+    expect(output).toContain("commands  greet, spawned, help");
+    expect(output).toContain("default-exports no program");
+    expect(exitCode).toBe(0);
 
-    await run([mixed], "nope");
+    const rerun = await run([mixed], "nope");
 
-    expect(printed()).toMatch(
+    expect(rerun.output).toMatch(
       /unknown command 'nope'\nThe 'broken' command of 'program' failed to load from .+\nCaused by: .+ default-exports no program/u,
     );
 
-    expect(process.exitCode).toBe(1);
-  });
-
-  test("lists only subdirectories holding an entry or an executable", async () => {
-    await run([scripts], "--help");
-
-    expect(printed()).toContain("commands  greet, spawned, help");
-  });
-
-  test("loads a mount only once routing matches it", async () => {
-    let loads = 0;
-
-    const mounted = commandMount({
-      name: "y",
-      origin: "the y module",
-      load() {
-        loads += 1;
-
-        return Promise.resolve(
-          command({
-            name: "y",
-            action: () => {
-              return Promise.resolve(() => {});
-            },
-          }),
-        );
-      },
-    });
-
-    await runProgram(
-      declareProgram({
-        root: command({
-          name: "program",
-          subcommands: [
-            command({
-              name: "x",
-              action: () => {
-                return Promise.resolve(() => {});
-              },
-            }),
-            mounted,
-          ],
-        }),
-      }),
-      { output: getReporter().output, argv: ["node", "program", "x"] },
-    );
-
-    expect(loads).toBe(0);
+    expect(rerun.exitCode).toBe(1);
   });
 
   test("names a mount by its origin in a conflict", async () => {
-    await run(
+    const { output } = await run(
       [
         () => {
           return Promise.resolve(
@@ -597,7 +550,7 @@ describe("directory sources", () => {
       "--help",
     );
 
-    expect(printed()).toContain(
+    expect(output).toContain(
       `The 'greet' command in 'program' comes from both the loader at position 1 and ${getFixture("programs/scripts/greet/index.ts")}`,
     );
   });

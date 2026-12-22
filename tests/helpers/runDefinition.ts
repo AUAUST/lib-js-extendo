@@ -1,44 +1,18 @@
-import { onTestFinished } from "vitest";
-
+import { program, type CommandDeclaration } from "@auaust/extendo";
+import { captureProgram, type CapturedRun } from "@auaust/extendo/testing";
 import { isError } from "@auaust/toolkit/error";
 
-import { program, type CommandDeclaration } from "#core";
-import { captureProgram } from "#testing";
-import { createTestReporter } from "#tests/doubles/createTestReporter.ts";
-
 export async function runDefinition(
-  declaration: CommandDeclaration,
+  root: CommandDeclaration,
   ...args: string[]
-): Promise<ReturnType<typeof createTestReporter>> {
-  const controller = new AbortController();
-  const reporter = createTestReporter();
+): Promise<CapturedRun> {
+  const run = await captureProgram(program({ root }), args);
 
-  onTestFinished(() => {
-    controller.abort();
-  });
-
-  const {
-    reports,
-    exitCode,
-    failure,
-  } = await captureProgram(program({ root: declaration }), args, {
-    signal: controller.signal,
-    verbosity: "debug",
-  });
-
-  if (failure !== undefined) {
-    throw isError(failure)
-      ? failure
-      : new Error("The run threw no error object", { cause: failure });
+  if (run.failure !== undefined) {
+    throw isError(run.failure)
+      ? run.failure
+      : new Error("The run threw no error object", { cause: run.failure });
   }
 
-  for (const { entry, kind } of reports) {
-    reporter.printer.print(entry, kind);
-  }
-
-  if (exitCode !== 0) {
-    process.exitCode = exitCode;
-  }
-
-  return reporter;
+  return run;
 }

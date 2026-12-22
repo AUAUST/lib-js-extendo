@@ -8,7 +8,7 @@ import {
   styled,
   tableEntry,
   treeEntry,
-} from "#reports";
+} from "@auaust/extendo/reports";
 
 const nodes = [
   {

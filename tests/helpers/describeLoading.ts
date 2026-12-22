@@ -1,0 +1,227 @@
+import { execFile } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+
+import { describe, expect, test } from "vitest";
+
+import { keys } from "@auaust/toolkit/object";
+
+import { binaryTimeout } from "#tests/helpers/binaryTimeout.ts";
+import { createTemporaryProject } from "#tests/helpers/createTemporaryProject.ts";
+
+import manifest from "../../package.json" with { type: "json" };
+
+type ResolveEntry = (specifier: string) => string;
+
+const run = promisify(execFile);
+
+function readSources(url: string): readonly string[] {
+  const map = new URL(`${url}.map`);
+
+  if (
+    url.includes("/node_modules/") ||
+    map.protocol !== "file:" ||
+    !existsSync(map)
+  ) {
+    return [url];
+  }
+
+  const {
+    sources,
+  }: { sources: readonly string[] } = JSON.parse(readFileSync(map, "utf-8"));
+
+  return [url, ...sources.map((source) => new URL(source, map).href)];
+}
+
+async function listLoaded(script: string): Promise<string> {
+  const project = createTemporaryProject({
+    "loading.mjs": String.raw`import { registerHooks } from "node:module";
+
+const loaded = [];
+
+registerHooks({
+  load(url, context, nextLoad) {
+    loaded.push(url);
+
+    return nextLoad(url, context);
+  },
+});
+
+${script}
+
+process.stderr.write(loaded.join("\n"));
+`,
+  });
+
+  const {
+    stderr,
+  } = await run(process.execPath, [project.resolve("loading.mjs")]);
+
+  return stderr.split("\n").flatMap(readSources).join("\n");
+}
+
+function listKnownModules(): string {
+  const source = new URL("../../src/", import.meta.url);
+
+  return [
+    ...readdirSync(fileURLToPath(source), { recursive: true }).map((path) => {
+      return new URL(String(path), source).href;
+    }),
+    ...keys(manifest.dependencies).map((name) => `/node_modules/${name}/`),
+  ].join("\n");
+}
+
+function domains(...names: string[]): RegExp[] {
+  return names.map((name) => {
+    return new RegExp(`/src/${name}/`, "u");
+  });
+}
+
+const environment = /\/node_modules\/std-env\//u;
+
+const engines = [
+  /\/chainEngine\.ts/u,
+  /\/timingsEntry\.ts/u,
+  /\/extensions\/help\/operations\/(?!help(?:Annotation|Notes)?\.ts)/u,
+  /\/extensions\/help\/utils\//u,
+];
+
+const loadedPrinters = [/\/createRichPrinter\.ts/u, /\/jsonPrinter\.ts/u];
+
+const extensions = [
+  "chain",
+  "help",
+  "output",
+  "timings",
+  "verbosity",
+  "version",
+];
+
+const cases: readonly {
+  readonly entry: string;
+  readonly excluded: readonly RegExp[];
+}[] = [
+  {
+    entry: ".",
+    excluded: [
+      ...domains("reports", "scenarios", "discovery", "launch", "testing"),
+      environment,
+      ...engines,
+    ],
+  },
+  {
+    entry: "./core",
+    excluded: [environment, /\/src\/(?!core\/|entries\/)[^/\n]+\//u],
+  },
+  {
+    entry: "./launch",
+    excluded: [/\/node_modules\//u, /\/src\/(?!launch\/)[^/\n]+\//u],
+  },
+  ...extensions.map((name) => {
+    return {
+      entry: `./${name}`,
+      excluded: [
+        ...engines,
+        ...domains("scenarios", "discovery", "defaults", "launch", "testing"),
+        new RegExp(String.raw`/src/extensions/(?!${name}/)[^/\n]+/`, "u"),
+      ],
+    };
+  }),
+  {
+    entry: "./reports",
+    excluded: domains("scenarios", "discovery"),
+  },
+  {
+    entry: "./scenarios",
+    excluded: [...domains("discovery"), ...loadedPrinters],
+  },
+  {
+    entry: "./discovery",
+    excluded: domains("scenarios", "reports"),
+  },
+  {
+    entry: "./testing",
+    excluded: [
+      ...domains("discovery", "launch"),
+      ...engines,
+      ...loadedPrinters,
+    ],
+  },
+];
+
+export function describeLoading(resolveEntry: ResolveEntry): void {
+  function resolvePath(entry: string): string {
+    return resolveEntry(`${manifest.name}${entry.slice(1)}`);
+  }
+
+  function importOf(entry: string): string {
+    return `await import(${JSON.stringify(resolvePath(entry))})`;
+  }
+
+  describe("module loading", { timeout: binaryTimeout }, () => {
+    test("covers every entry, each pattern matching a module that exists", () => {
+      const known = listKnownModules();
+
+      expect(cases.map(({ entry }) => entry).toSorted()).toEqual(
+        keys(manifest.exports).toSorted(),
+      );
+
+      for (const pattern of cases.flatMap(({ excluded }) => excluded)) {
+        expect(known).toMatch(pattern);
+      }
+    });
+
+    test.each(cases)(
+      "$entry loads no module kept out of it",
+      async ({ entry, excluded }) => {
+        const loaded = await listLoaded(`${importOf(entry)};`);
+
+        expect(loaded).toContain(resolvePath(entry));
+
+        for (const pattern of excluded) {
+          expect(loaded).not.toMatch(pattern);
+        }
+      },
+    );
+
+    // @debt every start loads `leven`, which only a suggestion needs: once it loads on demand, exclude it from `.` and `./core` and drop this case
+    test.fails(
+      "the main entry loads leven only to suggest a name",
+      async () => {
+        expect(await listLoaded(`${importOf(".")};`)).not.toContain("/leven/");
+      },
+    );
+
+    test("a run for the agent scenario loads neither the rich nor the JSON printer", async () => {
+      const loaded = await listLoaded(`const { command, program, runProgram } = ${importOf(".")};
+
+await runProgram(
+  program({ root: command({ name: "cli", action: () => Promise.resolve(() => {}) }) }),
+  { argv: ["node", "cli", "--output", "agent"] },
+);`);
+
+      expect(loaded).toContain("/src/reports/operations/densePrinter.ts");
+
+      for (const printer of loadedPrinters) {
+        expect(loaded).not.toMatch(printer);
+      }
+    });
+
+    test("running a command loads no extension's engine", async () => {
+      const loaded = await listLoaded(`const { command, defaultExtensions, program, runProgram } = ${importOf(".")};
+const { version } = ${importOf("./version")};
+
+await runProgram(
+  program({ root: command({ name: "cli", subcommands: [command({ name: "leaf", action: () => Promise.resolve(() => {}) })] }) }),
+  { argv: ["node", "cli", "leaf"], extensions: [...defaultExtensions, version("1.2.3")] },
+);`);
+
+      expect(loaded).toContain("/src/extensions/help/operations/help.ts");
+
+      for (const engine of engines) {
+        expect(loaded).not.toMatch(engine);
+      }
+    });
+  });
+}

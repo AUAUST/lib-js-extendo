@@ -1,0 +1,324 @@
+import { describe, expect, test, vi } from "vitest";
+
+import {
+  argument,
+  command,
+  getRunContext,
+  option,
+  program,
+  type CommandDeclaration,
+  type CommandPath,
+  type ProgramDeclaration,
+} from "@auaust/extendo";
+import { chainNotes } from "@auaust/extendo/chain";
+import { captureProgram } from "@auaust/extendo/testing";
+
+function run(program: ProgramDeclaration, ...args: string[]) {
+  return captureProgram(program, args);
+}
+
+describe("chaining", () => {
+  function createChainProgram(action: (note: string) => unknown) {
+    const load = vi.fn(() => Promise.resolve(action));
+    const event = vi.fn(() => Promise.resolve(() => {}));
+
+    const declared = program({
+      root: command({
+        name: "program",
+        subcommands: [
+          command({
+            name: "add",
+            options: [
+              option({
+                name: "text",
+                type: "string",
+                required: true,
+              }),
+            ],
+            action: load,
+            parse({ text = "" }, _invocation) {
+              return [text];
+            },
+          }),
+          command({
+            name: "hook",
+            annotations: [chainNotes({ chainable: false })],
+            subcommands: [command({ name: "event", action: event })],
+          }),
+          command({
+            name: "fail",
+            action() {
+              return Promise.resolve(() => {
+                process.exitCode = 2;
+              });
+            },
+          }),
+        ],
+      }),
+    });
+
+    return {
+      declared,
+      load,
+      event,
+    };
+  }
+
+  test("runs each invocation in its own run context, stopping at the first throwing", async () => {
+    const contexts = new Set<unknown>();
+
+    const action = vi.fn((note: string) => {
+      contexts.add(getRunContext());
+
+      if (note === "b") {
+        throw new Error("second failed");
+      }
+    });
+
+    const { declared } = createChainProgram(action);
+
+    const { output, exitCode } = await run(
+      declared,
+      "add",
+      "--text",
+      "a",
+      "--next",
+      "add",
+      "--text",
+      "b",
+      "--next",
+      "add",
+      "--text",
+      "c",
+    );
+
+    expect(action.mock.calls).toEqual([["a"], ["b"]]);
+    expect(contexts.size).toBe(2);
+
+    expect(output).toMatch(
+      /^invocation 2 failed; invocation 3 did not run\nsecond failed\n/u,
+    );
+
+    expect(exitCode).toBe(1);
+  });
+
+  test("closes with a completion line counting the invocations", async () => {
+    const { declared } = createChainProgram((note: string) => {
+      getRunContext().reporter.complete(note);
+    });
+
+    const { reports } = await run(
+      declared,
+      "add",
+      "--text",
+      "a",
+      "--next",
+      "add",
+      "--text",
+      "b",
+    );
+
+    expect(reports).toMatchObject([
+      {
+        entry: { kind: "completion", text: "a" },
+      },
+      {
+        entry: { kind: "completion", text: "b" },
+      },
+      {
+        entry: { kind: "completion", text: "2 invocations completed" },
+      },
+    ]);
+  });
+
+  test("stops at an invocation leaving a failing exit code", async () => {
+    const action = vi.fn();
+
+    const { declared } = createChainProgram(action);
+
+    const { output, exitCode } = await run(
+      declared,
+      "fail",
+      "--next",
+      "add",
+      "--text",
+      "a",
+      "--next",
+      "add",
+      "--text",
+      "b",
+    );
+
+    expect(action).not.toHaveBeenCalled();
+
+    expect(output).toBe(
+      "invocation 1 failed; invocations 2 to 3 did not run\n",
+    );
+
+    expect(exitCode).toBe(2);
+  });
+
+  test("runs nothing when a later invocation fails, naming it", async () => {
+    const { declared, load } = createChainProgram(vi.fn());
+
+    const {
+      output,
+      exitCode,
+    } = await run(declared, "add", "--text", "a", "--next", "add", "--nope");
+
+    expect(output).toBe(
+      "invocation 2: unknown option '--nope'\ninvocation 2: required option '--text <value>' not specified\n",
+    );
+
+    expect(load).not.toHaveBeenCalled();
+    expect(exitCode).toBe(1);
+  });
+
+  test("takes --next as an option's value only when written inline", async () => {
+    const action = vi.fn<(note: string) => void>();
+
+    const { declared } = createChainProgram(action);
+
+    await run(declared, "add", "--text=--next", "--next", "add", "--text", "b");
+
+    expect(action.mock.calls).toEqual([["--next"], ["b"]]);
+  });
+
+  test("rejects an invocation naming no command path or an unchainable one", async () => {
+    const { declared, load, event } = createChainProgram(vi.fn());
+
+    const { output } = await run(
+      declared,
+      "add",
+      "--text",
+      "a",
+      "--next",
+      "--text",
+      "b",
+      "--next",
+      "hook",
+      "event",
+      "--next",
+      "--help",
+    );
+
+    expect(output).toContain("invocation 4: help cannot be chained");
+
+    expect(output).toContain("invocation 2: unknown option '--text'");
+
+    expect(output).toContain(
+      "invocation 3: command 'program hook event' cannot be chained",
+    );
+
+    expect(load).not.toHaveBeenCalled();
+    expect(event).not.toHaveBeenCalled();
+  });
+
+  test("rejects a command declaring --next", async () => {
+    const declared = program({
+      root: command({
+        name: "program",
+        options: [option({ name: "next", type: "boolean" })],
+        action: () => Promise.resolve(() => {}),
+      }),
+    });
+
+    const onError = vi.fn();
+
+    await captureProgram(declared, [], { onError });
+
+    expect(onError).toHaveBeenCalledWith(
+      new TypeError(
+        "The program command and the chain extension both declare the --next option",
+      ),
+      {
+        args: [],
+        path: undefined,
+        reporter: expect.any(Object),
+        report: expect.any(Function),
+      },
+    );
+  });
+
+  function createLeafProgram(leaf: CommandDeclaration) {
+    return program({
+      root: command({ name: "program", subcommands: [leaf] }),
+    });
+  }
+
+  function declareChain(action: (words: string, note: string) => void) {
+    return command({
+      name: "leaf",
+      arguments: [argument({ name: "words", variadic: true })],
+      options: [
+        option({
+          name: "note",
+          type: "string",
+          required: true,
+        }),
+      ],
+      action: () => Promise.resolve(action),
+      parse(words, { note }, _invocation) {
+        return [words.join(" "), note];
+      },
+    });
+  }
+
+  test("keeps --next after -- in the last invocation", async () => {
+    const action = vi.fn();
+
+    await run(
+      createLeafProgram(declareChain(action)),
+      "leaf",
+      "a",
+      "--note",
+      "x",
+      "--next",
+      "leaf",
+      "b",
+      "--note",
+      "y",
+      "--",
+      "--next",
+    );
+
+    expect(action.mock.calls).toEqual([
+      ["a", "x"],
+      ["b --next", "y"],
+    ]);
+  });
+
+  test("runs every invocation, each argument split", async () => {
+    const action = vi.fn<(ids: string[], path: CommandPath) => void>();
+
+    await run(
+      createLeafProgram(
+        command({
+          name: "leaf",
+          arguments: [
+            argument({
+              name: "ids",
+              variadic: true,
+              separator: ",",
+            }),
+          ],
+          action: () => Promise.resolve(action),
+          parse(ids, { path }) {
+            return [ids, path];
+          },
+        }),
+      ),
+      "leaf",
+      "a,b",
+      "c",
+      "--next",
+      "leaf",
+      "d",
+    );
+
+    expect(action.mock.calls).toEqual([
+      [["a", "b", "c"], ["leaf"]],
+      [["d"], ["leaf"]],
+    ]);
+  });
+});

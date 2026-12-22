@@ -1,13 +1,13 @@
 import { expect, test, vi } from "vitest";
 
-import { argument, command, CommandUsageError, option } from "#core";
-import { runCommand } from "#tests/helpers/runCommand.ts";
+import { argument, command, CommandUsageError, option } from "@auaust/extendo";
+
+import { runDefinition } from "#tests/helpers/runDefinition.ts";
 
 async function parse(...args: string[]): Promise<unknown> {
   const action = vi.fn();
 
-  await runCommand(
-    "command",
+  await runDefinition(
     command({
       name: "command",
       arguments: [
@@ -43,8 +43,7 @@ test("checks and maps each item of a repeated separated option", async () => {
   const action = vi.fn();
 
   const run = (...args: string[]) => {
-    return runCommand(
-      "command",
+    return runDefinition(
       command({
         name: "command",
         options: [

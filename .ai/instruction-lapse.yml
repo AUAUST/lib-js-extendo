@@ -1,0 +1,6 @@
+entries:
+  - id: IL-637101
+    subject: secrets printed to output
+    happened: a probe test printed the whole environment, an auth key included, into the transcript
+    expected: printing only the variable needed
+    created: 2026-12-22T03:33:35Z

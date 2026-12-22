@@ -20,3 +20,11 @@ entries:
     why: "`option` accepts the key by type, then keeps `multiple` false, as chaining's `--next` shows"
     want: The type refuses it, or the declaration and help keep it
     created: 2026-12-22T03:21:33Z
+  - id: BL-2d438e
+    title: "Captured runs differ from printed ones: no completion duration, one reporter for every chained invocation"
+    sites:
+      - src/testing/operations/captureProgram.ts
+    want: A captured run reports the entries its output would print, each invocation through its own reporter
+    facts:
+      - captureProgram opens its own output, whose fork returns the same reporter, bypassing the timing scenarioOutput adds (captureProgram.ts, scenarioOutput.ts)
+    created: 2026-12-22T03:33:33Z

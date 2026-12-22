@@ -8,11 +8,10 @@ import {
   program,
   type CommandDeclaration,
   type CommandPath,
-} from "#core";
-import { runProgram } from "#core/operations/runProgram.ts";
-import { helpNotes } from "#extensions";
-import { createTestReporter } from "#tests/doubles/createTestReporter.ts";
-import { runCommand } from "#tests/helpers/runCommand.ts";
+} from "@auaust/extendo";
+import { helpNotes } from "@auaust/extendo/help";
+import { captureProgram } from "@auaust/extendo/testing";
+
 import { runDefinition } from "#tests/helpers/runDefinition.ts";
 
 function run(declaration: CommandDeclaration, ...args: string[]) {
@@ -20,10 +19,6 @@ function run(declaration: CommandDeclaration, ...args: string[]) {
     command({ name: "program", subcommands: [declaration] }),
     ...args,
   );
-}
-
-function printed(reporter: ReturnType<typeof createTestReporter>): string {
-  return reporter.messages.map(({ text }) => text).join("\n");
 }
 
 describe("command", () => {
@@ -56,17 +51,6 @@ describe("command", () => {
 
     expect(load).toHaveBeenCalledOnce();
     expect(action).toHaveBeenCalledWith(3, true);
-  });
-
-  test("runs the action of a command declaring nothing without parameters", async () => {
-    const action = vi.fn();
-
-    await run(
-      command({ name: "leaf", action: () => Promise.resolve(action) }),
-      "leaf",
-    );
-
-    expect(action.mock.calls).toEqual([[]]);
   });
 
   test("calls an action written inline once with the command's values, loaded arguments and options included", async () => {
@@ -159,7 +143,7 @@ describe("command", () => {
       "Allowed choices are small, large.",
     );
 
-    const help = printed(await runDefinition(root, "leaf", "--help"));
+    const { output: help } = await runDefinition(root, "leaf", "--help");
 
     expect(help).toContain("a module's description");
     expect(help).toContain("a promised consideration");
@@ -187,9 +171,9 @@ describe("command", () => {
 
     expect(describeLeaf).not.toHaveBeenCalled();
 
-    expect(printed(await run(leaf, "leaf", "--help"))).toContain(
-      "a loaded description",
-    );
+    const { output } = await run(leaf, "leaf", "--help");
+
+    expect(output).toContain("a loaded description");
   });
 
   test("requires parse when the declared values do not fit the action", () => {
@@ -225,19 +209,16 @@ describe("command", () => {
       },
     });
 
-    await runProgram(
+    const { exitCode } = await captureProgram(
       program({
         root: command({ name: "program", subcommands: [leaf] }),
       }),
-      {
-        output: createTestReporter().output,
-        argv: ["node", "program", "leaf"],
-        signal: controller.signal,
-      },
+      ["leaf"],
+      { signal: controller.signal },
     );
 
     expect(action).not.toHaveBeenCalled();
-    expect(process.exitCode).toBeUndefined();
+    expect(exitCode).toBe(0);
   });
 
   test("rejects an action loader resolving to a plain object", async () => {
@@ -432,7 +413,9 @@ describe("command subcommands", () => {
     async (args) => {
       const { run } = createLoadingProgram();
 
-      expect(printed(await run(...args))).toContain("--extra");
+      const { output } = await run(...args);
+
+      expect(output).toContain("--extra");
     },
   );
 
@@ -442,41 +425,6 @@ describe("command subcommands", () => {
     await expect(run("help", "nope")).rejects.toThrow(
       new CommandUsageError("unknown command 'nope'"),
     );
-  });
-
-  test("shows a nested command's help as its own --help does", async () => {
-    async function print(...args: string[]) {
-      const reporter = await run(
-        command({
-          name: "group",
-          subcommands: [
-            command({
-              name: "leaf",
-              options: [
-                () => {
-                  return Promise.resolve([
-                    option({
-                      name: "extra",
-                      type: "boolean",
-                      description: "an extra option",
-                    }),
-                  ]);
-                },
-              ],
-              action: () => Promise.resolve(() => {}),
-            }),
-          ],
-        }),
-        ...args,
-      );
-
-      return printed(reporter);
-    }
-
-    const help = await print("help", "group", "leaf");
-
-    expect(help).toContain("--extra");
-    expect(help).toBe(await print("group", "leaf", "--help"));
   });
 
   test("rejects an options loader resolving to a plain object", async () => {
@@ -491,81 +439,5 @@ describe("command subcommands", () => {
         "The options of the leaf command load a value that is no option",
       ),
     );
-  });
-});
-
-describe("command chain", () => {
-  function declareChain(action: (words: string, note: string) => void) {
-    return command({
-      name: "leaf",
-      arguments: [argument({ name: "words", variadic: true })],
-      options: [
-        option({
-          name: "note",
-          type: "string",
-          required: true,
-        }),
-      ],
-      action: () => Promise.resolve(action),
-      parse(words, { note }, _invocation) {
-        return [words.join(" "), note];
-      },
-    });
-  }
-
-  test("keeps --next after -- in the last invocation", async () => {
-    const action = vi.fn();
-
-    await runCommand(
-      "leaf",
-      declareChain(action),
-      "a",
-      "--note",
-      "x",
-      "--next",
-      "leaf",
-      "b",
-      "--note",
-      "y",
-      "--",
-      "--next",
-    );
-
-    expect(action.mock.calls).toEqual([
-      ["a", "x"],
-      ["b --next", "y"],
-    ]);
-  });
-
-  test("runs every invocation, each argument split", async () => {
-    const action = vi.fn<(ids: string[], path: CommandPath) => void>();
-
-    await runCommand(
-      "leaf",
-      command({
-        name: "leaf",
-        arguments: [
-          argument({
-            name: "ids",
-            variadic: true,
-            separator: ",",
-          }),
-        ],
-        action: () => Promise.resolve(action),
-        parse(ids, { path }) {
-          return [ids, path];
-        },
-      }),
-      "a,b",
-      "c",
-      "--next",
-      "leaf",
-      "d",
-    );
-
-    expect(action.mock.calls).toEqual([
-      [["a", "b", "c"], ["leaf"]],
-      [["d"], ["leaf"]],
-    ]);
   });
 });

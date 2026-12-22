@@ -1,17 +1,22 @@
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 
+import {
+  command,
+  getRunContext,
+  option,
+  program,
+  runProgram,
+} from "@auaust/extendo";
+import { renderDenseEntry, type Printer } from "@auaust/extendo/reports";
+import {
+  scenarioOutput,
+  type ScenarioPrinters,
+} from "@auaust/extendo/scenarios";
 import { defined } from "@auaust/toolkit/object";
-
-import { command, getRunContext, option, program, runProgram } from "#core";
-import { defaultExtensions } from "#extensions";
-import { renderDenseEntry, type Printer } from "#reports";
-import { scenarioOutput, type ScenarioPrinters } from "#scenarios";
 
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
-
-  process.exitCode = undefined;
 });
 
 function createRecorder() {
@@ -78,7 +83,6 @@ describe("runProgram scenarios", () => {
 
       await runProgram(createReportingProgram(), {
         output: scenarioOutput({ scenarios: createScenarios(recordAs) }),
-        extensions: defaultExtensions,
         argv: ["node", "program", "report", ...flags],
       });
 
@@ -93,7 +97,6 @@ describe("runProgram scenarios", () => {
 
     await runProgram(createReportingProgram({ human: unused }), {
       output: scenarioOutput({ scenarios: createScenarios(recordAs) }),
-      extensions: defaultExtensions,
       argv: ["node", "program", "report", "--output", "json"],
     });
 
@@ -106,7 +109,6 @@ describe("runProgram scenarios", () => {
 
     await runProgram(createReportingProgram({ json: recordAs("bound json") }), {
       output: scenarioOutput({ scenarios: createScenarios(recordAs) }),
-      extensions: defaultExtensions,
       argv: ["node", "program", "report", "--output", "json"],
     });
 
@@ -151,7 +153,6 @@ describe("runProgram scenarios", () => {
           scenarios: createScenarios(recordAs),
           detectors: [detect],
         }),
-        extensions: defaultExtensions,
         argv: ["node", "program", "group", ...args],
       });
 
@@ -168,7 +169,6 @@ describe("runProgram scenarios", () => {
         scenarios: createScenarios(recordAs),
         detectors: [() => "agent"],
       }),
-      extensions: defaultExtensions,
       argv: ["node", "program", "report", "--output", "x"],
     });
 
@@ -213,7 +213,6 @@ describe("runProgram scenarios", () => {
       program({ root: command({ name: "program", subcommands: [early] }) }),
       {
         output: scenarioOutput({ scenarios: createScenarios(recordAs) }),
-        extensions: defaultExtensions,
         argv: ["node", "program", "early"],
       },
     );
@@ -221,7 +220,7 @@ describe("runProgram scenarios", () => {
     expect(printed).toStrictEqual(["json first", "json second", "json third"]);
   });
 
-  test("prints a chained command alone through the printer it binds, each completion stating its own duration", async () => {
+  test("prints a chained command alone through the printer it binds, each completion stating its own duration and a run's last its total time", async () => {
     vi.spyOn(performance, "now").mockImplementation(() => now);
 
     let now = 1000;
@@ -257,39 +256,34 @@ describe("runProgram scenarios", () => {
       });
     }
 
-    await runProgram(
-      program({
-        root: command({
-          name: "program",
-          subcommands: [
-            createTimed("first", 10),
-            createTimed("second", 20, { json: recordAs("bound json") }),
-            createTimed("third", 30),
-          ],
-        }),
-      }),
-      {
-        output: scenarioOutput({ scenarios: createScenarios(recordAs) }),
-        extensions: defaultExtensions,
-        argv: [
-          "node",
-          "program",
-          "--output",
-          "json",
-          "first",
-          "--next",
-          "second",
-          "--next",
-          "third",
+    const declared = program({
+      root: command({
+        name: "program",
+        subcommands: [
+          createTimed("first", 10),
+          createTimed("second", 20, { json: recordAs("bound json") }),
+          createTimed("third", 30),
         ],
-      },
-    );
+      }),
+    });
+
+    const output = scenarioOutput({ scenarios: createScenarios(recordAs) });
+
+    const base = ["node", "program", "--output", "json"];
+
+    await runProgram(declared, {
+      output,
+      argv: [...base, "first", "--next", "second", "--next", "third"],
+    });
+
+    await runProgram(declared, { output, argv: [...base, "first"] });
 
     expect(printed).toStrictEqual([
       ["json", 10],
       ["bound json", 20],
       ["json", 30],
       ["json", 1060],
+      ["json", 1070],
     ]);
   });
 });

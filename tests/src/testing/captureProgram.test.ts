@@ -2,51 +2,68 @@ import { stdout } from "node:process";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { command, getRunContext, option, program } from "#core";
-import { version } from "#extensions";
-import { captureAction, captureProgram } from "#testing";
+import { command, getRunContext, option, program } from "@auaust/extendo";
+import { captureAction, captureProgram } from "@auaust/extendo/testing";
+import { version } from "@auaust/extendo/version";
 
-const greet = program({
-  root: command({
-    name: "greet",
-    options: [
-      option({
-        name: "fail",
-        description: "Fail.",
-        type: "boolean",
-      }),
-    ],
-    async action({ fail }) {
-      const { reporter } = getRunContext();
-      const name = fail === true ? "failing" : "passing";
+function createGreeting(meet: () => Promise<void> = () => Promise.resolve()) {
+  return program({
+    root: command({
+      name: "greet",
+      options: [
+        option({
+          name: "fail",
+          description: "Fail.",
+          type: "boolean",
+        }),
+      ],
+      async action({ fail }) {
+        const { reporter } = getRunContext();
+        const name = fail === true ? "failing" : "passing";
 
-      reporter.log(`${name} started`);
+        reporter.log(`${name} started`);
 
-      await new Promise((resolve) => {
-        setTimeout(resolve, 5);
-      });
+        await meet();
 
-      stdout.write(`${name} wrote\n`);
+        stdout.write(`${name} wrote\n`);
 
-      if (fail === true) {
-        process.exitCode = 3;
-      }
+        if (fail === true) {
+          process.exitCode = 3;
+        }
 
-      reporter.info(`${name} detail`);
-      reporter.log(`${name} ended`);
-    },
-  }),
-});
+        reporter.info(`${name} detail`);
+        reporter.log(`${name} ended`);
+      },
+    }),
+  });
+}
 
 describe("captureProgram", () => {
   it("hands each overlapping run its own reports, output and exit code", async () => {
     const write = vi.spyOn(process.stdout, "write");
     const original = process;
+    const met = Promise.withResolvers<undefined>();
+
+    let waiting = 0;
+
+    function meet(): Promise<void> {
+      waiting += 1;
+
+      if (waiting === 3) {
+        met.resolve(undefined);
+      }
+
+      return met.promise;
+    }
+
+    const greet = createGreeting(meet);
 
     const [failing, passing, throwing] = await Promise.all([
       captureProgram(greet, ["--fail"]),
       captureProgram(greet),
-      captureAction(() => {
+      captureAction(async () => {
+        await meet();
+
         throw new Error("broken");
       }),
     ]);
@@ -75,6 +92,8 @@ describe("captureProgram", () => {
   });
 
   it("runs with the default extensions unless the test names its own", async () => {
+    const greet = createGreeting();
+
     const withDefaults = await captureProgram(greet, ["--quiet"]);
 
     const extensions = [version("1.2.0")];
