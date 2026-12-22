@@ -1,0 +1,33 @@
+# @auaust/extendo
+
+## 0.0.1
+
+### Patch Changes
+
+- Add `command`, `argument`, `option` and `program({ root })` from `@auaust/extendo`, an action's parameters typed by what its command declares: each argument's value, then the options' values keyed in camelCase (d182cdc87)
+- Add actions as functions called with those parameters, which do the work or return the function doing it, as `action: () => import("./greet.ts")` does with a default export (d182cdc87)
+- Add lazy declarations: `description`, `choices`, `arguments`, `options` and `subcommands` take values, promises or functions loading them, called with the command's path except for `subcommands`, as in `options: async (path: CommandPath) => [option({ … })]` (d182cdc87)
+- Add one rule for every lazily loaded module: its default export is the value, and a loader selects any other export by name, as in `const { greet } = await import("./greet.ts"); return greet;` (d182cdc87)
+- Add `parse` on commands, mapping the declared values, then an invocation holding the command's `path`, to the action's parameters (d182cdc87)
+- Add `commandMount({ name, origin, load })`, loading a command only once it is named or listed, with `check` giving the reason it is unavailable (d182cdc87)
+- Add `commandSource({ commands, shadowable, label, find })`, listed directly in `subcommands`, its `commands` lazy too and `find` answering for one name without listing the others (d182cdc87)
+- Add `forwardingCommand`, whose action receives every argument after its name, `--help` included, as one `readonly string[]` (d182cdc87)
+- Add `getRunContext()` and `findRunContext()` from `@auaust/extendo`, giving an action the run's `signal`, `reporter` and `run`, whose `run.read(slot)` holds one value per run; copies of the package in one process share them (d182cdc87)
+- Add `launch` from `/launch` for executables: `await launch(async () => ({ program, ...settings }))` turns on Node's compile cache and runs the program on the process's arguments (d182cdc87)
+- Add `runProgram(program, { argv, signal, output, extensions, onError, resolveDebug, explain })` from `@auaust/extendo`, every setting optional and `argv` shaped as `process.argv`; output and extensions belong to the run, never to the program (d182cdc87)
+- Add exit codes: 1 for a failed run, set before `onError` runs, which may override it, and 130 for a run its `signal` setting aborts (d182cdc87)
+- Add `CommandUsageError`, thrown for a misuse of a command and printed as its message alone; any other failure prints its causes, and its stack at debug verbosity or with `<PROGRAM>_DEBUG=1`, each character of the upper-cased name outside `A-Z`, `0-9` and `_` turned into `_` (d182cdc87)
+- Add `describe` on commands, wording the failures of the command and those below it: a string replaces a failure's message, `undefined` keeps it and `null` leaves a cause out (d182cdc87)
+- Add `extension`, giving a run options, commands and engines that split it, set its verbosity or scenario, answer in the command's place or report once it ends, and `annotation`, declaring what commands state for an extension in `annotations` (d182cdc87)
+- Add `defaultExtensions` from `/extensions`, which a run given no `extensions` uses: `verbosity`, `output`, `timings`, `help` and `chain`, each also exported by the entry of its name (d182cdc87)
+- Add `help` from `/help`: `--help`, a `help` command on root groups and `--plumbing`, with `annotations: [helpNotes({ consider, plumbing, after })]` on a command or mount stating when to consider it, that it serves other programs and the text closing its help (d182cdc87)
+- Add `version` from `/version`, answering `--version` and `-V` in a run listing it: `extensions: [...defaultExtensions, version("1.2.0")]` (d182cdc87)
+- Add `chain` from `/chain`, running invocations separated by `--next` in one process, with `annotations: [chainNotes({ chainable: false })]` keeping a command and those below it out of chains (d182cdc87)
+- Add `--silent`, `--quiet`, `--verbose` and `--debug` from `/verbosity`, `--output <scenario>` from `/output` and `--timings` from `/timings` (d182cdc87)
+- Add output scenarios from `/scenarios`: `agent` prints dense text, `human` rich text and `json` one JSON line per entry, picked by `--output`, a command's `scenario` or detection (d182cdc87)
+- Add `scenarioOutput({ scenarios, detectors })` from `/scenarios`, given as a run's `output` to print for other scenarios, extending `defaultScenarios` and `defaultDetectors`, and `detectPrinter` for reports outside a run (d182cdc87)
+- Add report entries from `/reports`: `lineEntry`, `titleEntry`, `listEntry`, `tableEntry`, `treeEntry`, `dataEntry`, `stackEntry`, `completionEntry` and `styled` text, printed by the `log`, `info`, `warn`, `error`, `debug` and `complete` methods of a `Reporter` (d182cdc87)
+- Add `createReporter`, `createConsoleReporter`, `filterReports`, `densePrinter`, `renderDenseEntry`, `readReportText` and `formatDuration` from `/reports` for output outside a run, durations reading `420ms`, `3.20s` or `1m04s` (d182cdc87)
+- Add `directorySource({ directories, entry, executable, shadowable, annotations, label })` from `/discovery`, a source mounting each subdirectory's program, and `listPrograms`, listing them without loading any (d182cdc87)
+- Add `captureProgram(program, args, settings)` and `captureAction(action, args, settings)` from `/testing`, resolving to the run's `reports`, `output`, `exitCode` and `failure`, the value thrown, under any test runner; `verbosity` sets which reports are captured (d182cdc87)
+- Add `/engine`, the run engine alone: a `runProgram` requiring its `output` and adding no extension, `resolveInvocation`, and the usage and failure helpers a replacement extension needs (d182cdc87)
