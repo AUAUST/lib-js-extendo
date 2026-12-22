@@ -117,3 +117,13 @@ entries:
     tried: Relocated moved files from a shell loop over variables
     stopped: The hook refused the whole command, its unrelated steps included; one literal call per file passed
     created: 2026-12-22T13:34:46Z
+  - id: FR-0b7a47
+    subject: zsh hook refuses an unquoted ===== separator
+    tried: printing ===== between two file listings in one command
+    stopped: the hook refused the whole command; repeated it with a quoted dash separator
+    created: 2026-12-22T13:40:44Z
+  - id: FR-162ee5
+    subject: tsc on a scratch file needs --ignoreConfig
+    tried: type-checking one file outside the project with pnpm exec tsc
+    stopped: TS5112 while a tsconfig.json exists; passed --ignoreConfig
+    created: 2026-12-22T13:40:45Z

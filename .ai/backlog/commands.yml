@@ -100,5 +100,13 @@ entries:
     facts:
       - "`capitalize` brings 2.5 kB, `defined` 1.8, `trim` 1.2 and `partition` 1.1, each bundled alone and minified (at f17d114)."
     leads:
-      - Bundled core holds the read-only proxy code of toolkit, which it never calls; modules too coarse to split are the likely cause (2026-12-22).
+      - Untested native stand-ins for the four took up to 4.7 kB off the engine at import (analysis at f17d114, 2026-12-22).
     created: 2026-12-22T13:04:27Z
+  - id: BL-449598
+    title: A function loading a command's options does not type-check unless its path parameter is annotated
+    sites:
+      - src/declarations/declarers/command.ts
+    want: "options: async (path) => [option(...)] infers path as CommandPath, as description does"
+    facts:
+      - "tsc 6 on dist, strict: TS2769 and TS7006 with a bare or listed function; it passes annotated or without parameter (2026-12-22)"
+    created: 2026-12-22T13:41:14Z
