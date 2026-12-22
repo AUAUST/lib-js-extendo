@@ -18,3 +18,8 @@ entries:
     facts:
       - 1.8.1 minifies to 22 kB for five functions and loads in 11 ms, against 0.5 ms for node:readline/promises (run, 2026-12-22)
     created: 2026-12-22T20:00:19Z
+  - id: DS-b7ac78
+    subject: one loop checking option flags and keys in indexOptions
+    need: shorten the two duplicate-option checks
+    reason: "exceeds the lint cognitive complexity limit: 17 against 15"
+    created: 2026-12-22T21:48:22Z

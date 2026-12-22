@@ -4,19 +4,19 @@ import { isString } from "@auaust/toolkit";
 import { join } from "@auaust/toolkit/array";
 import { getOwn } from "@auaust/toolkit/object";
 
+import {
+  listSpans,
+  type ReportEntry,
+  type ReportSpan,
+  type ReportText,
+  type SpanStyle,
+  type TreeNode,
+} from "#entries";
 import { formatReportTime } from "#reports/utils/formatReportTime.ts";
 import { layoutNodeBody } from "#reports/utils/layoutNodeBody.ts";
-import { listSpans } from "#reports/utils/listSpans.ts";
 import { readReportText } from "#reports/utils/readReportText.ts";
 import { renderEntry } from "#reports/utils/renderEntry.ts";
 import { selectStream } from "#reports/utils/selectStream.ts";
-import type {
-  ReportEntry,
-  ReportSpan,
-  ReportText,
-  SpanStyle,
-  TreeNode,
-} from "#entries";
 import type { Printer } from "#reports/ports";
 import type { EntryPainter, ReportKind } from "#reports/types";
 

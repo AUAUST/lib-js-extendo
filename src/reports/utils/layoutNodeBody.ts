@@ -3,13 +3,13 @@ import { assemble } from "@auaust/toolkit/array";
 import { max } from "@auaust/toolkit/math";
 
 import {
+  listSpans,
   styled,
   type ReportField,
   type ReportSpan,
   type ReportText,
   type TreeNode,
 } from "#entries";
-import { listSpans } from "#reports/utils/listSpans.ts";
 import { splitCodeSpans } from "#reports/utils/splitCodeSpans.ts";
 import { wrapReportText } from "#reports/utils/wrapReportText.ts";
 import type { EntryPainter } from "#reports/types";

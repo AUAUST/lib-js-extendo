@@ -1,6 +1,6 @@
 import { isString } from "@auaust/toolkit";
 
-import type { ReportSpan, ReportText } from "#entries";
+import type { ReportSpan, ReportText } from "#entries/types";
 
 /**
  * The spans `text` joins, plain text being one.

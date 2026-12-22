@@ -8,6 +8,7 @@ export { formatDuration } from "#entries/utils/formatDuration.ts";
 export { joinReportText } from "#entries/utils/joinReportText.ts";
 export { lineEntry } from "#entries/utils/lineEntry.ts";
 export { listEntry } from "#entries/utils/listEntry.ts";
+export { listSpans } from "#entries/utils/listSpans.ts";
 export { stackEntry } from "#entries/utils/stackEntry.ts";
 export { styled } from "#entries/utils/styled.ts";
 export { tableEntry } from "#entries/utils/tableEntry.ts";

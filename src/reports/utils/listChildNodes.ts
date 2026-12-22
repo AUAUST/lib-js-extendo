@@ -1,8 +1,7 @@
 import { isString } from "@auaust/toolkit";
 import { assemble } from "@auaust/toolkit/array";
 
-import { listSpans } from "#reports/utils/listSpans.ts";
-import type { ReportField, TreeNode } from "#entries";
+import { listSpans, type ReportField, type TreeNode } from "#entries";
 
 function toFieldNode({ name, value, trailer }: ReportField): TreeNode {
   const closing = trailer === undefined

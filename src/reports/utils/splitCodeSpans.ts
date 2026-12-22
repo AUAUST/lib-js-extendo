@@ -1,7 +1,6 @@
 import { isString } from "@auaust/toolkit";
 
-import { styled, type ReportSpan, type ReportText } from "#entries";
-import { listSpans } from "#reports/utils/listSpans.ts";
+import { listSpans, styled, type ReportSpan, type ReportText } from "#entries";
 
 /**
  * The spans of `text`, each backtick span of its plain spans turned into a

@@ -1,6 +1,7 @@
 import { isString } from "@auaust/toolkit";
 import { join } from "@auaust/toolkit/array";
 
+import { listSpans } from "#entries/utils/listSpans.ts";
 import type { ReportSpan, ReportText } from "#entries/types";
 
 /**
@@ -17,7 +18,7 @@ export function joinReportText(
   }
 
   return texts.flatMap((text, index): readonly ReportSpan[] => {
-    const spans = isString(text) ? [text] : text;
+    const spans = listSpans(text);
 
     return index === 0 ? spans : [separator, ...spans];
   });
