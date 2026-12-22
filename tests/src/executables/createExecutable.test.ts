@@ -167,6 +167,26 @@ describe("createExecutable", () => {
     );
   });
 
+  test("rejects with the reason of an abort while attach outlasts the program", async () => {
+    const controller = new AbortController();
+    const reason = new Error("stopped");
+
+    await expect(
+      node([""], {
+        signal: controller.signal,
+        attach(child) {
+          child.once("close", () => {
+            setImmediate(() => {
+              controller.abort(reason);
+            });
+          });
+
+          return new Promise(() => {});
+        },
+      }),
+    ).rejects.toBe(reason);
+  });
+
   test("waits for what attach does with the program, capturing its output too", async () => {
     let read = "";
 

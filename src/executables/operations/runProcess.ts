@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
+import { once } from "node:events";
 
 import { noop } from "@auaust/toolkit";
 import { toError } from "@auaust/toolkit/error";
@@ -46,15 +47,17 @@ function awaitClose(child: ChildProcess): Promise<ExecutableAnswer> {
 }
 
 /**
- * Settles once `attach` does, its failure aborting `attachment`.
+ * Settles once `attach` does or `ending` aborts, a failure of `attach`
+ * aborting `attachment`.
  */
 async function attachTo(
   child: ChildProcess,
-  attach: ExecutableOptions["attach"],
+  attach: NonNullable<ExecutableOptions["attach"]>,
   attachment: AbortController,
+  ending: AbortSignal,
 ): Promise<void> {
   try {
-    await attach?.(child);
+    await Promise.race([attach(child), once(ending, "abort")]);
   } catch (error) {
     attachment.abort(error);
   }
@@ -104,9 +107,9 @@ export async function runProcess(
     child.stdin?.end(input);
   }
 
-  const attached = child.pid === undefined
+  const attached = child.pid === undefined || attach === undefined
     ? undefined
-    : attachTo(child, attach, attachment);
+    : attachTo(child, attach, attachment, ending);
 
   const answer = await closed;
 

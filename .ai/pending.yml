@@ -17,3 +17,9 @@ entries:
     why: changing the contract is free only until publication
     owner: AUAUST/lib-js-extendo#14
     created: 2026-12-22T20:11:59Z
+  - id: PD-6d1e31
+    subject: extendo contracts still in the plan of engrenage 1282
+    what: move lazy inputs, output, extensions, copy protocol and entries here, by .ai/reports/extendo-road.md, What moves
+    why: waits for AUAUST/lib-js-engrenage#1288 to close
+    owner: AUAUST/lib-js-engrenage#1282
+    created: 2026-12-22T20:17:06Z
