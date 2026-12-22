@@ -1,6 +1,7 @@
 import { styleText } from "node:util";
 
 import { isString } from "@auaust/toolkit";
+import { join } from "@auaust/toolkit/array";
 
 import { formatReportTime } from "#reports/utils/formatReportTime.ts";
 import { layoutNodeBody } from "#reports/utils/layoutNodeBody.ts";
@@ -92,20 +93,21 @@ function createPainter(
     const spans = listSpans(reported);
 
     if (dimmed) {
-      return style("dim", spans.map(show).join(""));
+      return style("dim", join(spans.map(show), ""));
     }
 
-    return spans
-      .map((span) => {
+    return join(
+      spans.map((span) => {
         return isString(span)
           ? span
           : style(spanFormats[span.style], show(span));
-      })
-      .join("");
+      }),
+      "",
+    );
   }
 
   function measure(reported: ReportText): number {
-    return listSpans(reported).map(show).join("").length;
+    return join(listSpans(reported).map(show), "").length;
   }
 
   function badge(format: TextFormat, plain: string): string {
@@ -213,14 +215,13 @@ export function createRichPrinter(): Required<Printer> {
 
     const spaced = printed !== "line" || block;
 
-    const inset = lines
-      .join("\n")
+    const inset = join(lines, "\n")
       .split("\n")
       .map((line) => {
         return line === "" ? line : `${margin}${line}`;
       });
 
-    stream.write(`${spaced ? "\n" : ""}${inset.join("\n")}\n`);
+    stream.write(`${spaced ? "\n" : ""}${join(inset, "\n")}\n`);
 
     printed = block ? "block" : "line";
 

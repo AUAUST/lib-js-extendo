@@ -5,9 +5,8 @@ import { isCommandUsageError } from "#core/utils/isCommandUsageError.ts";
 import { recordValues } from "#core/utils/recordValues.ts";
 import type { CommandUsageError } from "#core/errors/CommandUsageError.ts";
 import type {
-  ArgumentDeclaration,
+  CommandLayers,
   CommandPath,
-  LoadedChoices,
   OptionDeclaration,
   ParsingCommandDeclaration,
 } from "#core/types";
@@ -65,11 +64,7 @@ export function readCommandParameters(
     positionals,
   }: {
     readonly path: CommandPath;
-    readonly layers: {
-      readonly options: readonly OptionDeclaration[];
-      readonly arguments: readonly ArgumentDeclaration[];
-      readonly choices: LoadedChoices;
-    };
+    readonly layers: CommandLayers;
     readonly given: GivenValues;
     readonly positionals: readonly string[];
   },

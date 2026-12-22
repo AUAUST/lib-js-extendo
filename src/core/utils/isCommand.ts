@@ -1,4 +1,4 @@
-import { isObject } from "@auaust/toolkit";
+import { get } from "@auaust/toolkit/object";
 
 import type { CommandDeclaration } from "#core/types";
 
@@ -8,9 +8,7 @@ import type { CommandDeclaration } from "#core/types";
  * @pure
  */
 export function isCommand(value: unknown): value is CommandDeclaration {
-  return (
-    isObject(value) &&
-    "kind" in value &&
-    (value.kind === "parsing" || value.kind === "forwarding")
-  );
+  const kind = get(value, "kind");
+
+  return kind === "parsing" || kind === "forwarding";
 }

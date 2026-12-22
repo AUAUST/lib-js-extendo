@@ -1,3 +1,5 @@
+import { abs, trunc } from "@auaust/toolkit/math";
+
 const second = 1000;
 const minute = 60 * second;
 const hour = 60 * minute;
@@ -15,12 +17,12 @@ const units = [
 function formatRelative(elapsed: number): string {
   const [unit, length] = (
     units.find(([, size]) => {
-      return Math.abs(elapsed) >= size;
+      return abs(elapsed) >= size;
     }) ?? ["second", second]
   );
 
   return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(
-    -Math.trunc(elapsed / length),
+    -trunc(elapsed / length),
     unit,
   );
 }
@@ -44,7 +46,7 @@ export function formatReportTime(time: string, now: number): string {
     day: "numeric",
     month: "short",
     year: "numeric",
-    ...(Math.abs(elapsed) < day && {
+    ...(abs(elapsed) < day && {
       hour: "2-digit",
       minute: "2-digit",
     }),

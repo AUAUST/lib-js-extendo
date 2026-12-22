@@ -38,6 +38,12 @@ function mute(reported: ReportText): ReportSpan[] {
   });
 }
 
+function paintMuted(reported: ReportText, painter: TextPainter): PaintedLine {
+  const muted = mute(reported);
+
+  return { painted: painter.text(muted), width: painter.measure(muted) };
+}
+
 function paintLines(
   spans: readonly ReportSpan[],
   width: number | undefined,
@@ -61,9 +67,7 @@ function valueLines(
 
   if (field.role === "reference") {
     return items.map((value) => {
-      const muted = mute(value);
-
-      return { painted: painter.text(muted), width: painter.measure(muted) };
+      return paintMuted(value, painter);
     });
   }
 
@@ -89,12 +93,7 @@ function closeLines(
     return lines;
   }
 
-  const muted = mute(trailer);
-
-  const closing = {
-    painted: painter.text(muted),
-    width: painter.measure(muted),
-  };
+  const closing = paintMuted(trailer, painter);
 
   const last = lines.at(-1);
 

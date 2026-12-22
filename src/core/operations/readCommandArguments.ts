@@ -4,8 +4,8 @@ import { CommandUsageError } from "#core/errors/CommandUsageError.ts";
 import { parseUsageValue } from "#core/operations/parseUsageValue.ts";
 import type {
   ArgumentDeclaration,
+  CommandLayers,
   CommandPath,
-  LoadedChoices,
   ParsingCommandDeclaration,
 } from "#core/types";
 
@@ -62,10 +62,7 @@ export function readCommandArguments(
   {
     arguments: declared,
     choices,
-  }: {
-    readonly arguments: readonly ArgumentDeclaration[];
-    readonly choices: LoadedChoices;
-  },
+  }: Pick<CommandLayers, "arguments" | "choices">,
   positionals: readonly string[],
   errors: CommandUsageError[],
 ): unknown[] {

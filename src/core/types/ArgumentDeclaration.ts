@@ -1,5 +1,4 @@
-import type { CommandPath } from "#core/types/CommandPath.ts";
-import type { Lazy } from "#core/types/Lazy.ts";
+import type { PathLazy } from "#core/types/PathLazy.ts";
 
 /**
  * A positional argument of a command, its value an `Item`, a list of them when
@@ -11,7 +10,7 @@ export interface ArgumentDeclaration<
   Optional extends boolean = boolean,
 > {
   readonly name: string;
-  readonly description?: Lazy<string, [path: CommandPath]>;
+  readonly description?: PathLazy<string>;
   readonly optional: Optional;
   readonly variadic: boolean;
   /**
@@ -22,7 +21,7 @@ export interface ArgumentDeclaration<
    * Whether its value lists its items: it is variadic or has a separator.
    */
   readonly list: List;
-  readonly choices?: Lazy<readonly string[], [path: CommandPath]>;
+  readonly choices?: PathLazy<readonly string[]>;
   /**
    * Maps each item given.
    */

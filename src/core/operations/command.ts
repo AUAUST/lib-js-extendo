@@ -13,16 +13,14 @@ import type {
   CommandSource,
   DeclaredParameters,
   FailureDescriber,
-  Lazy,
   OptionDeclaration,
   ParsingCommandDeclaration,
+  PathLazy,
   Source,
 } from "#core/types";
 import type { ScenarioPrinters } from "#scenarios";
 
 type PathParameters = [path: CommandPath];
-
-type Text = Lazy<string, PathParameters>;
 
 type ArgumentSource = Source<ArgumentDeclaration, PathParameters>;
 
@@ -55,7 +53,7 @@ interface CommandInput<
 > {
   readonly name: string;
   readonly aliases?: readonly string[];
-  readonly description?: Text;
+  readonly description?: PathLazy<string>;
   /**
    * What the command states for extensions, as their annotations write it.
    */
@@ -158,16 +156,17 @@ export function command({
     kind: "parsing",
     name,
     aliases: freeze([...aliases]),
-    ...defined({ description: deferRejections(description) }),
     annotations: freeze([...annotations]),
     arguments: toSources(declared),
     options: toSources(options),
     subcommands: toSources(subcommands),
     ...defined({
+      description: deferRejections(description),
       printers,
       scenario,
       describe,
+      action: deferRejections(action),
+      parse,
     }),
-    ...defined({ action: deferRejections(action), parse }),
   });
 }

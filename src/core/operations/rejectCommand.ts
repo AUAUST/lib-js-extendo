@@ -2,6 +2,7 @@ import { join } from "@auaust/toolkit/array";
 
 import { CommandUsageError } from "#core/errors/CommandUsageError.ts";
 import { describeFailures } from "#core/utils/describeFailures.ts";
+import { listNames } from "#core/utils/listNames.ts";
 import { suggestName } from "#core/utils/suggestName.ts";
 import type { CommandLookup } from "#core/apis";
 import type { CommandDeclaration, CommandPath } from "#core/types";
@@ -29,14 +30,12 @@ export async function rejectCommand(
         failures: [],
       };
 
-  const known = [...commands, ...unavailable].flatMap((subcommand) => {
-    return [subcommand.name, ...subcommand.aliases];
-  });
+  const known = [...commands, ...unavailable].flatMap(listNames);
 
   return new CommandUsageError(
     join(
       [
-        `unknown command '${name}'${group === undefined ? "" : ` in '${group.join(" ")}'`}${suggestName(name, known)}`,
+        `unknown command '${name}'${group === undefined ? "" : ` in '${join(group, " ")}'`}${suggestName(name, known)}`,
         ...describeFailures(failures),
       ],
       "\n",

@@ -4,8 +4,8 @@ import type { CommandEntry } from "#core/types/CommandEntry.ts";
 import type { CommandPath } from "#core/types/CommandPath.ts";
 import type { CommandSource } from "#core/types/CommandSource.ts";
 import type { FailureDescriber } from "#core/types/FailureDescriber.ts";
-import type { Lazy } from "#core/types/Lazy.ts";
 import type { OptionDeclaration } from "#core/types/OptionDeclaration.ts";
+import type { PathLazy } from "#core/types/PathLazy.ts";
 import type { Source } from "#core/types/Source.ts";
 import type { ScenarioPrinters } from "#scenarios";
 
@@ -17,7 +17,7 @@ export interface ParsingCommandDeclaration {
   readonly kind: "parsing";
   readonly name: string;
   readonly aliases: readonly string[];
-  readonly description?: Lazy<string, [path: CommandPath]>;
+  readonly description?: PathLazy<string>;
   /**
    * What the command states for extensions, each reading its own.
    */

@@ -3,19 +3,10 @@ import { loadDeclarations } from "#core/operations/loadDeclarations.ts";
 import { splitSettled } from "#core/utils/splitSettled.ts";
 import type { SourceReader } from "#core/apis";
 import type {
-  ArgumentDeclaration,
+  CommandLayers,
   CommandPath,
-  LoadedChoices,
-  OptionDeclaration,
   ParsingCommandDeclaration,
 } from "#core/types";
-
-interface CommandLayers {
-  readonly options: readonly OptionDeclaration[];
-  readonly arguments: readonly ArgumentDeclaration[];
-  readonly choices: LoadedChoices;
-  readonly failure?: { readonly error: unknown };
-}
 
 /**
  * Loads the options and arguments of `declaration` at `path`, and their choices;

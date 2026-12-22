@@ -1,0 +1,6 @@
+entries:
+  - id: DS-3abac1
+    subject: createPendingReporter built on createReporter
+    need: state the map of report kinds once
+    reason: "core imports only types from #reports; a runtime import adds modules to what the core entry loads"
+    created: 2026-12-22T03:21:32Z

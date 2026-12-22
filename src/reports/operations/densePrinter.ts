@@ -1,3 +1,5 @@
+import { join } from "@auaust/toolkit/array";
+
 import { renderDenseEntry } from "#reports/utils/renderDenseEntry.ts";
 import { selectStream } from "#reports/utils/selectStream.ts";
 import type { Printer } from "#reports/ports";
@@ -17,6 +19,6 @@ export const densePrinter: Printer = {
 
     const stream = process[selectStream(kind)];
 
-    stream.write(`${lines.join("\n")}\n`);
+    stream.write(`${join(lines, "\n")}\n`);
   },
 };

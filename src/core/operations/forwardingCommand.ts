@@ -4,9 +4,8 @@ import { deferRejections } from "#core/utils/deferRejections.ts";
 import type {
   Annotation,
   CommandAction,
-  CommandPath,
   ForwardingCommandDeclaration,
-  Lazy,
+  PathLazy,
 } from "#core/types";
 
 /**
@@ -34,7 +33,7 @@ export function forwardingCommand({
   /**
    * What help states the command does.
    */
-  description?: Lazy<string, [path: CommandPath]>;
+  description?: PathLazy<string>;
   /**
    * What the command states for extensions, as their annotations write it.
    */

@@ -1,3 +1,4 @@
+import { join } from "@auaust/toolkit/array";
 import { keys } from "@auaust/toolkit/object";
 
 import { runProgram } from "#defaults";
@@ -41,7 +42,7 @@ export async function captureProgram(
 
   const printer: Printer = {
     print(entry, kind) {
-      const text = renderDenseEntry(entry).join("\n");
+      const text = join(renderDenseEntry(entry), "\n");
 
       reports.push({
         kind,
@@ -90,7 +91,7 @@ export async function captureProgram(
 
   return {
     reports,
-    output: written.join(""),
+    output: join(written, ""),
     exitCode: Number(capture.exitCode ?? 0),
     failure,
   };

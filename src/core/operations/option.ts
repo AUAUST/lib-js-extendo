@@ -1,15 +1,15 @@
-import { isArray } from "@auaust/toolkit";
 import { assemble } from "@auaust/toolkit/array";
 import { defined, freeze } from "@auaust/toolkit/object";
 
 import { deferRejections } from "#core/utils/deferRejections.ts";
+import { freezeInput } from "#core/utils/freezeInput.ts";
 import { toOptionKey } from "#core/utils/toOptionKey.ts";
-import type { CommandPath, Lazy, OptionDeclaration } from "#core/types";
+import type { DeclaredItem, OptionDeclaration, PathLazy } from "#core/types";
 
 interface BooleanOptionInput {
   readonly name: string;
   readonly type: "boolean";
-  readonly description?: Lazy<string, [path: CommandPath]>;
+  readonly description?: PathLazy<string>;
   readonly short?: string;
   readonly default?: boolean;
   readonly conflicts?: readonly string[];
@@ -18,7 +18,7 @@ interface BooleanOptionInput {
 interface StringOptionInput {
   readonly name: string;
   readonly type: "string";
-  readonly description?: Lazy<string, [path: CommandPath]>;
+  readonly description?: PathLazy<string>;
   readonly short?: string;
   readonly placeholder?: string;
   readonly default?: unknown;
@@ -34,7 +34,7 @@ interface StringOptionInput {
   /**
    * The only items the option accepts.
    */
-  readonly choices?: Lazy<readonly string[], [path: CommandPath]>;
+  readonly choices?: PathLazy<readonly string[]>;
   readonly conflicts?: readonly string[];
   /**
    * Maps each item given, after the `choices` check.
@@ -46,18 +46,10 @@ type OptionInput = BooleanOptionInput | StringOptionInput;
 
 type OptionField = keyof BooleanOptionInput | keyof StringOptionInput;
 
-type StringItem<Input> = Input extends {
-  parse(...parameters: never): infer Parsed;
-}
-  ? Parsed
-  : Input extends { readonly choices: readonly (infer Choice)[] }
-    ? Choice
-    : string;
-
 type StringValue<Input> = Input extends
   { readonly multiple: true } | { readonly separator: string }
-  ? StringItem<Input>[]
-  : StringItem<Input>;
+  ? DeclaredItem<Input>[]
+  : DeclaredItem<Input>;
 
 type Presence<Input> = Input extends
   { readonly default: NonNullable<unknown> } | { readonly required: true }
@@ -84,37 +76,33 @@ export function option<const Input extends OptionInput>(
   input: Input & Readonly<Record<Exclude<keyof Input, OptionField>, never>>,
 ): OptionDeclaration<Input["name"], OptionValue<Input>>;
 export function option(input: OptionInput): OptionDeclaration {
-  const required = input.type === "string" && input.required === true;
+  const { name, type, description, short, conflicts } = input;
 
-  const multiple = input.type === "string" && input.multiple === true;
-
-  const separator = input.type === "string" ? input.separator : undefined;
+  const {
+    placeholder,
+    required = false,
+    multiple = false,
+    separator,
+    choices,
+    parse,
+  }: Partial<StringOptionInput> = type === "string" ? input : {};
 
   return freeze({
-    name: input.name,
-    key: toOptionKey(input.name),
-    type: input.type,
-    ...defined({
-      description: deferRejections(input.description),
-      short: input.short,
-    }),
-    ...(input.type === "string" &&
-      input.placeholder !== undefined && {
-        placeholder: input.placeholder,
-      }),
-    ...defined({ default: input.default }),
+    name,
+    key: toOptionKey(name),
+    type,
     required,
     multiple,
-    ...defined({ separator }),
     list: multiple || separator !== undefined,
-    ...(input.type === "string" &&
-      input.choices !== undefined && {
-        choices: isArray(input.choices)
-          ? freeze([...input.choices])
-          : deferRejections(input.choices),
-      }),
-    conflicts: freeze(assemble(input.conflicts)),
-    ...(input.type === "string" &&
-      input.parse !== undefined && { parse: input.parse }),
+    conflicts: freeze(assemble(conflicts)),
+    ...defined({
+      description: deferRejections(description),
+      short,
+      placeholder,
+      default: input.default,
+      separator,
+      choices: freezeInput(choices),
+      parse,
+    }),
   });
 }

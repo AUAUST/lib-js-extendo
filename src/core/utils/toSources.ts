@@ -1,7 +1,6 @@
 import { isArray } from "@auaust/toolkit";
-import { freeze } from "@auaust/toolkit/object";
 
-import { deferRejections } from "#core/utils/deferRejections.ts";
+import { freezeInput } from "#core/utils/freezeInput.ts";
 
 /**
  * The sources `input` holds, itself one or a list of them, their promises
@@ -11,5 +10,5 @@ import { deferRejections } from "#core/utils/deferRejections.ts";
  */
 export function toSources<T>(input: T | readonly T[]): readonly T[];
 export function toSources(input: unknown): readonly unknown[] {
-  return deferRejections(freeze(isArray(input) ? [...input] : [input]));
+  return freezeInput(isArray(input) ? input : [input]);
 }

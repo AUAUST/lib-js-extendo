@@ -5,3 +5,4 @@ export type * from "#scenarios/types/Output.ts";
 export type * from "#scenarios/types/PrinterLoader.ts";
 export type * from "#scenarios/types/ScenarioDetector.ts";
 export type * from "#scenarios/types/ScenarioPrinters.ts";
+export type * from "#scenarios/types/ScenarioSelection.ts";

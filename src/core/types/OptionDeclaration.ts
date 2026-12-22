@@ -1,6 +1,5 @@
-import type { CommandPath } from "#core/types/CommandPath.ts";
-import type { Lazy } from "#core/types/Lazy.ts";
 import type { OptionKey } from "#core/types/OptionKey.ts";
+import type { PathLazy } from "#core/types/PathLazy.ts";
 
 /**
  * An option of a command, given as `--<name>` or its `short` flag, its parsed
@@ -20,7 +19,7 @@ export interface OptionDeclaration<
    */
   readonly key: OptionKey<Name>;
   readonly type: "boolean" | "string";
-  readonly description?: Lazy<string, [path: CommandPath]>;
+  readonly description?: PathLazy<string>;
   readonly short?: string;
   readonly placeholder?: string;
   readonly default?: Value;
@@ -34,7 +33,7 @@ export interface OptionDeclaration<
    * Whether its value lists its items: it is `multiple` or has a separator.
    */
   readonly list: boolean;
-  readonly choices?: Lazy<readonly string[], [path: CommandPath]>;
+  readonly choices?: PathLazy<readonly string[]>;
   /**
    * The names of the options it cannot be used with.
    */

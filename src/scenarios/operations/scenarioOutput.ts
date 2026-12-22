@@ -10,11 +10,7 @@ import { defaultDetectors } from "#scenarios/operations/defaultDetectors.ts";
 import { defaultScenarios } from "#scenarios/operations/defaultScenarios.ts";
 import { detectScenario } from "#scenarios/operations/detectScenario.ts";
 import { loadScenarioPrinter } from "#scenarios/operations/loadScenarioPrinter.ts";
-import type {
-  Output,
-  ScenarioDetector,
-  ScenarioPrinters,
-} from "#scenarios/types";
+import type { Output, ScenarioSelection } from "#scenarios/types";
 
 // @debt a run's total time reads the clock since process start until the run's own timings measure it
 function timeCompletions(printer: Printer, readStart: () => number): Printer {
@@ -37,17 +33,7 @@ function timeCompletions(printer: Printer, readStart: () => number): Printer {
 export function scenarioOutput({
   scenarios = defaultScenarios,
   detectors = defaultDetectors,
-}: {
-  /**
-   * The scenarios a run may print for, `defaultScenarios` unless given.
-   */
-  scenarios?: ScenarioPrinters;
-  /**
-   * Tried in order, the first naming a scenario winning; `defaultDetectors`
-   * unless given.
-   */
-  detectors?: readonly ScenarioDetector[];
-} = {}): Output {
+}: ScenarioSelection = {}): Output {
   return freeze<Output>({
     scenarios: freeze(keys(scenarios)),
     async open({

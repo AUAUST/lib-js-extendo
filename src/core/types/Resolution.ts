@@ -3,19 +3,8 @@ import type { CommandDeclaration } from "#core/types/CommandDeclaration.ts";
 import type { CommandPath } from "#core/types/CommandPath.ts";
 import type { ExtensionDeclaration } from "#core/types/ExtensionDeclaration.ts";
 import type { FailureDescriber } from "#core/types/FailureDescriber.ts";
-import type { OptionDeclaration } from "#core/types/OptionDeclaration.ts";
+import type { ResolvedOptions } from "#core/types/ResolvedOptions.ts";
 import type { TakeOverRequest } from "#core/types/TakeOverRequest.ts";
-
-interface ResolvedOptions {
-  /**
-   * The options of extensions given at any level of the path, with their values.
-   */
-  readonly given: ReadonlyMap<OptionDeclaration, unknown>;
-  /**
-   * The values of the options of extensions, by option key.
-   */
-  readonly values: Readonly<Record<string, unknown>>;
-}
 
 interface ResolvedInvocation extends ResolvedOptions {
   readonly kind: "invocation";

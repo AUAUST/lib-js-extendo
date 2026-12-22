@@ -1,3 +1,5 @@
+import type { Gathered } from "#core/types";
+
 /**
  * Splits settled promise results into the values fulfilled and the reasons
  * rejected, each in order.
@@ -6,10 +8,7 @@
  */
 export function splitSettled<Value>(
   results: readonly PromiseSettledResult<Value>[],
-): {
-  readonly values: readonly Value[];
-  readonly failures: readonly unknown[];
-} {
+): Gathered<Value> {
   const values: Value[] = [];
   const failures: unknown[] = [];
 

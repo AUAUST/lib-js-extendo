@@ -1,5 +1,6 @@
 import { isFunction } from "@auaust/toolkit";
 import { assemble } from "@auaust/toolkit/array";
+import { getOrSet } from "@auaust/toolkit/maplike";
 import { freeze } from "@auaust/toolkit/object";
 
 import { commandSource } from "#core/operations/commandSource.ts";
@@ -191,11 +192,7 @@ export function composeProgram(
   settings: ResolutionSettings,
   memory: CommandMemory,
 ): Promise<ComposedProgram> {
-  const composed = (
-    memory.composed.get(program) ?? compose(program, settings, memory)
-  );
-
-  memory.composed.set(program, composed);
-
-  return composed;
+  return getOrSet(memory.composed, program, () => {
+    return compose(program, settings, memory);
+  });
 }

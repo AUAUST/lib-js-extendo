@@ -1,4 +1,4 @@
-import { assemble } from "@auaust/toolkit/array";
+import { assemble, join } from "@auaust/toolkit/array";
 
 import { CommandUsageError } from "#core/errors/CommandUsageError.ts";
 import { describeOptionFlags } from "#core/operations/describeOptionFlags.ts";
@@ -22,7 +22,7 @@ export function describeSpilledValues(
     );
 
     return new CommandUsageError(
-      `'${value}' follows the value of option '${describeOptionFlags(option)}', which takes one value per flag: ${ways.join(" or ")}`,
+      `'${value}' follows the value of option '${describeOptionFlags(option)}', which takes one value per flag: ${join(ways, " or ")}`,
     );
   });
 }

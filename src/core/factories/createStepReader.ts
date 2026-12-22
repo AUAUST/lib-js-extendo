@@ -9,6 +9,7 @@ import type { StepReader } from "#core/apis";
 import type {
   CommandMemory,
   CommandPath,
+  LoadTracker,
   Origin,
   ParsingCommandDeclaration,
   ProvidedStep,
@@ -46,7 +47,7 @@ function describePosition(source: unknown, index: number): Origin {
  */
 export function createStepReader(
   { reader, found }: Pick<CommandMemory, "reader" | "found">,
-  track: <Loaded>(load: () => Promise<Loaded>) => Promise<Loaded>,
+  track: LoadTracker,
 ): StepReader {
   const { walk, collect } = createSourceWalker({ reader, found }, track);
 
@@ -121,10 +122,7 @@ export function createStepReader(
     group: ParsingCommandDeclaration,
     path: CommandPath,
     name: string,
-  ): Promise<{
-    readonly step?: ProvidedStep;
-    readonly failure?: { readonly error: unknown };
-  }> {
+  ): ReturnType<StepReader["locate"]> {
     let failure: { readonly error: unknown } | undefined;
 
     for await (const step of readNamed(group, path, name)) {

@@ -1,5 +1,6 @@
 import { isArray } from "@auaust/toolkit";
 import { join } from "@auaust/toolkit/array";
+import { getOrSet } from "@auaust/toolkit/maplike";
 import { capitalize } from "@auaust/toolkit/string";
 
 import { isEntry } from "#core/utils/isEntry.ts";
@@ -10,6 +11,7 @@ import type {
   CommandMemory,
   CommandPath,
   CommandSource,
+  LoadTracker,
   Origin,
   Step,
 } from "#core/types";
@@ -79,28 +81,22 @@ function listSource(source: CommandSource, origin: Origin): Expansion {
  */
 export function createSourceWalker(
   { reader, found }: Pick<CommandMemory, "reader" | "found">,
-  track: <Loaded>(load: () => Promise<Loaded>) => Promise<Loaded>,
+  track: LoadTracker,
 ): SourceWalker {
   /** @effectful */
   function ask(
     source: CommandSource,
     name: string,
   ): Promise<CommandEntry | undefined> {
-    const answers = (
-      found.get(source) ?? new Map<string, Promise<CommandEntry | undefined>>()
-    );
+    const answers = getOrSet(found, source, () => {
+      return new Map();
+    });
 
-    const pending = (
-      answers.get(name) ??
-      track(async () => {
+    return getOrSet(answers, name, () => {
+      return track(async () => {
         return source.find?.(name);
-      })
-    );
-
-    answers.set(name, pending);
-    found.set(source, answers);
-
-    return pending;
+      });
+    });
   }
 
   /**

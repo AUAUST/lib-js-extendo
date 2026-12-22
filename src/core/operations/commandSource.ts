@@ -1,8 +1,7 @@
-import { isArray } from "@auaust/toolkit";
 import { defined, freeze } from "@auaust/toolkit/object";
 import type { MaybePromise } from "@auaust/toolkit/types";
 
-import { deferRejections } from "#core/utils/deferRejections.ts";
+import { freezeInput } from "#core/utils/freezeInput.ts";
 import type { CommandEntry, CommandSource, Source } from "#core/types";
 
 /**
@@ -36,9 +35,7 @@ export function commandSource({
 }): CommandSource {
   return freeze({
     kind: "source",
-    commands: deferRejections(
-      isArray(commands) ? freeze([...commands]) : commands,
-    ),
+    commands: freezeInput(commands),
     shadowable,
     ...defined({ label, find }),
   });

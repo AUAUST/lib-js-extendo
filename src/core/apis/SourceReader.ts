@@ -1,4 +1,4 @@
-import type { CommandPath, OpenedSource } from "#core/types";
+import type { CommandPath, Gathered, OpenedSource } from "#core/types";
 
 /**
  * Reads the lazy inputs commands declare, calling each function once per path it
@@ -19,11 +19,5 @@ export interface SourceReader {
    *
    * @throws {never}
    */
-  gather(
-    source: unknown,
-    path?: CommandPath,
-  ): Promise<{
-    readonly values: readonly unknown[];
-    readonly failures: readonly unknown[];
-  }>;
+  gather(source: unknown, path?: CommandPath): Promise<Gathered>;
 }

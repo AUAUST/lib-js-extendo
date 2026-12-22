@@ -22,16 +22,18 @@ export function describeHelpOption(
 
   return freeze({
     flags: describeOptionFlags(option),
-    ...defined({ description }),
     required: option.required,
     multiple: option.multiple,
-    ...defined({ separator: option.separator }),
-    ...(shown && { default: JSON.stringify(option.default) }),
-    ...defined({ choices }),
     conflicts: freeze(
       option.conflicts.map((name) => {
         return `--${name}`;
       }),
     ),
+    ...defined({
+      description,
+      separator: option.separator,
+      default: shown ? JSON.stringify(option.default) : undefined,
+      choices,
+    }),
   });
 }

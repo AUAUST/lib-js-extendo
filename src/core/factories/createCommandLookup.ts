@@ -1,5 +1,6 @@
 import { isFunction } from "@auaust/toolkit";
 import { join, partition } from "@auaust/toolkit/array";
+import { getOrSet } from "@auaust/toolkit/maplike";
 import { freeze } from "@auaust/toolkit/object";
 
 import { createStepReader } from "#core/factories/createStepReader.ts";
@@ -15,6 +16,7 @@ import type {
   CommandMemory,
   CommandMount,
   CommandPath,
+  LoadTracker,
   Origin,
   ParsingCommandDeclaration,
   ProvidedEntry,
@@ -28,8 +30,6 @@ import type {
 type DeclaredEntry =
   | { readonly kind: "available"; readonly command: CommandDeclaration }
   | { readonly kind: "unavailable"; readonly command: UnavailableCommand };
-
-type Track = <Loaded>(load: () => Promise<Loaded>) => Promise<Loaded>;
 
 function describeEntry({ name }: CommandEntry, path: CommandPath) {
   return `The '${name}' command of '${join(path, " ")}'`;
@@ -123,7 +123,7 @@ function provideSteps(steps: readonly Step[]): ProvidedSource[] {
  */
 function createEntryInspector(
   { checked, mounted }: Pick<CommandMemory, "checked" | "mounted">,
-  track: Track,
+  track: LoadTracker,
 ): (entry: CommandEntry, path: CommandPath) => Promise<DeclaredEntry> {
   /**
    * The reason `mount` is unavailable, or `undefined` when it is available.
@@ -135,9 +135,8 @@ function createEntryInspector(
     mount: CommandMount,
     path: CommandPath,
   ): Promise<string | undefined> {
-    const pending = (
-      checked.get(mount) ??
-      track(async () => {
+    return getOrSet(checked, mount, () => {
+      return track(async () => {
         try {
           return await mount.check?.();
         } catch (error) {
@@ -146,12 +145,8 @@ function createEntryInspector(
             { cause: error },
           );
         }
-      })
-    );
-
-    checked.set(mount, pending);
-
-    return pending;
+      });
+    });
   }
 
   /** @effectful */
@@ -176,16 +171,13 @@ function createEntryInspector(
       };
     }
 
-    const pending = (
-      mounted.get(entry) ??
-      track(() => {
+    const command = await getOrSet(mounted, entry, () => {
+      return track(() => {
         return loadMount(entry, path);
-      })
-    );
+      });
+    });
 
-    mounted.set(entry, pending);
-
-    return { kind: "available", command: await pending };
+    return { kind: "available", command };
   }
 
   return inspect;
@@ -200,7 +192,7 @@ function createEntryInspector(
  */
 export function createCommandLookup(
   { reader, checked, mounted, found }: CommandMemory,
-  track: Track = (load) => {
+  track: LoadTracker = (load) => {
     return load();
   },
 ): CommandLookup {

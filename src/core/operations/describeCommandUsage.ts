@@ -1,4 +1,4 @@
-import { assemble } from "@auaust/toolkit/array";
+import { assemble, join } from "@auaust/toolkit/array";
 
 import { describeArgumentUsage } from "#core/operations/describeArgumentUsage.ts";
 import type { ArgumentDeclaration, CommandDeclaration } from "#core/types";
@@ -17,13 +17,14 @@ export function describeCommandUsage(
     return "[arguments...]";
   }
 
-  const parts = assemble(
-    declaration.subcommands.length !== 0 && [
-      declaration.action === undefined ? "<command>" : "[command]",
-    ],
-    declared.map(describeArgumentUsage),
-    declaration.options.length > 0 && ["[options]"],
+  return join(
+    assemble(
+      declaration.subcommands.length !== 0 && [
+        declaration.action === undefined ? "<command>" : "[command]",
+      ],
+      declared.map(describeArgumentUsage),
+      declaration.options.length > 0 && ["[options]"],
+    ),
+    " ",
   );
-
-  return parts.join(" ");
 }

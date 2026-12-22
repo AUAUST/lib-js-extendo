@@ -1,10 +1,11 @@
 import { isArray, isFunction, isObject } from "@auaust/toolkit";
 import { join } from "@auaust/toolkit/array";
+import { getOrSet } from "@auaust/toolkit/maplike";
 
 import { deferRejections } from "#core/utils/deferRejections.ts";
 import { loadLazy } from "#core/utils/loadLazy.ts";
 import type { SourceList, SourceReader } from "#core/apis";
-import type { CommandPath, OpenedSource } from "#core/types";
+import type { CommandPath, Gathered, OpenedSource } from "#core/types";
 
 type AnyIterable = Iterable<unknown> | AsyncIterable<unknown>;
 
@@ -81,22 +82,17 @@ export function createSourceReader(): SourceReader {
       });
     }
 
-    const key = join(path ?? [], " ");
-    const calls = called.get(lazy) ?? new Map<string, Promise<unknown>>();
+    const calls = getOrSet(called, lazy, () => {
+      return new Map();
+    });
 
-    const pending = (
-      calls.get(key) ??
-      loadLazy<unknown>({
+    return getOrSet(calls, join(path ?? [], " "), () => {
+      return loadLazy<unknown>({
         load: () => {
           return path === undefined ? lazy() : lazy(path);
         },
-      })
-    );
-
-    calls.set(key, pending);
-    called.set(lazy, calls);
-
-    return pending;
+      });
+    });
   }
 
   /** @effectful */
@@ -114,19 +110,18 @@ export function createSourceReader(): SourceReader {
       return { kind: "value", value };
     }
 
-    const list = lists.get(value) ?? listIterable(value);
-
-    lists.set(value, list);
-
-    return { kind: "list", list };
+    return {
+      kind: "list",
+      list: getOrSet(lists, value, () => listIterable(value)),
+    };
   }
 
   /** @effectful */
   async function gather(
     source: unknown,
     path?: CommandPath,
-  ): ReturnType<SourceReader["gather"]> {
-    const children: ReturnType<SourceReader["gather"]>[] = [];
+  ): Promise<Gathered> {
+    const children: Promise<Gathered>[] = [];
     const failures: unknown[] = [];
 
     try {

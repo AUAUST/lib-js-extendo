@@ -1,26 +1,18 @@
-import { isArray } from "@auaust/toolkit";
 import { defined, freeze } from "@auaust/toolkit/object";
 
 import { deferRejections } from "#core/utils/deferRejections.ts";
-import type { ArgumentDeclaration, CommandPath, Lazy } from "#core/types";
+import { freezeInput } from "#core/utils/freezeInput.ts";
+import type { ArgumentDeclaration, DeclaredItem, PathLazy } from "#core/types";
 
 interface ArgumentInput {
   readonly name: string;
-  readonly description?: Lazy<string, [path: CommandPath]>;
+  readonly description?: PathLazy<string>;
   readonly optional?: boolean;
   readonly variadic?: boolean;
   readonly separator?: string;
-  readonly choices?: Lazy<readonly string[], [path: CommandPath]>;
+  readonly choices?: PathLazy<readonly string[]>;
   parse?(item: string): unknown;
 }
-
-type ArgumentItem<Input> = Input extends {
-  parse(...parameters: never): infer Parsed;
-}
-  ? Parsed
-  : Input extends { readonly choices: readonly (infer Choice)[] }
-    ? Choice
-    : string;
 
 type IsList<Input> = Input extends
   { readonly variadic: true } | { readonly separator: string }
@@ -42,22 +34,26 @@ type IsOptional<Input> = Input extends { readonly optional: true }
 export function argument<const Input extends ArgumentInput>(
   input: Input &
     Readonly<Record<Exclude<keyof Input, keyof ArgumentInput>, never>>,
-): ArgumentDeclaration<ArgumentItem<Input>, IsList<Input>, IsOptional<Input>>;
-export function argument(input: ArgumentInput): ArgumentDeclaration {
-  const variadic = input.variadic === true;
-
+): ArgumentDeclaration<DeclaredItem<Input>, IsList<Input>, IsOptional<Input>>;
+export function argument({
+  name,
+  description,
+  optional = false,
+  variadic = false,
+  separator,
+  choices,
+  parse,
+}: ArgumentInput): ArgumentDeclaration {
   return freeze({
-    name: input.name,
-    ...defined({ description: deferRejections(input.description) }),
-    optional: input.optional === true,
+    name,
+    optional,
     variadic,
-    ...defined({ separator: input.separator }),
-    list: variadic || input.separator !== undefined,
-    ...(input.choices !== undefined && {
-      choices: isArray(input.choices)
-        ? freeze([...input.choices])
-        : deferRejections(input.choices),
+    list: variadic || separator !== undefined,
+    ...defined({
+      description: deferRejections(description),
+      separator,
+      choices: freezeInput(choices),
+      parse,
     }),
-    ...defined({ parse: input.parse }),
   });
 }

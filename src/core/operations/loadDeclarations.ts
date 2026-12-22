@@ -4,6 +4,7 @@ import type { SourceReader } from "#core/apis";
 import type {
   ArgumentDeclaration,
   CommandPath,
+  Gathered,
   LoadedDeclarations,
   OptionDeclaration,
   ParsingCommandDeclaration,
@@ -24,10 +25,7 @@ async function gather<Declared>(
   path: CommandPath,
   isDeclared: (value: unknown) => value is Declared,
   kind: string,
-): Promise<{
-  readonly values: readonly Declared[];
-  readonly failures: readonly unknown[];
-}> {
+): Promise<Gathered<Declared>> {
   if (sources.every(isDeclared)) {
     return { values: sources, failures: [] };
   }

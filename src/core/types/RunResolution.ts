@@ -1,8 +1,8 @@
 import type { CommandPath } from "#core/types/CommandPath.ts";
-import type { OptionDeclaration } from "#core/types/OptionDeclaration.ts";
 import type { Resolution } from "#core/types/Resolution.ts";
+import type { ResolvedOptions } from "#core/types/ResolvedOptions.ts";
 
-interface ResolvedChain {
+interface ResolvedChain extends ResolvedOptions {
   readonly kind: "chain";
   /**
    * The path of the chain's first invocation.
@@ -16,14 +16,6 @@ interface ResolvedChain {
    * The scenario the first invocation's command or a group above it declares.
    */
   readonly scenario?: string;
-  /**
-   * The options of extensions any invocation gives, applying to the whole run.
-   */
-  readonly given: ReadonlyMap<OptionDeclaration, unknown>;
-  /**
-   * The values of the options of extensions, by option key.
-   */
-  readonly values: Readonly<Record<string, unknown>>;
 }
 
 /**

@@ -79,8 +79,10 @@ export async function loadHelpFacts(
             usage: describeArgumentUsage(argument),
             optional: argument.optional,
             variadic: argument.variadic,
-            ...defined({ separator: argument.separator }),
-            ...defined(await describeDeclared(argument, reading)),
+            ...defined({
+              separator: argument.separator,
+              ...(await describeDeclared(argument, reading)),
+            }),
           });
         }),
       ),

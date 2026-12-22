@@ -1,4 +1,4 @@
-import { assemble } from "@auaust/toolkit/array";
+import { assemble, join } from "@auaust/toolkit/array";
 import { max } from "@auaust/toolkit/math";
 
 import {
@@ -220,7 +220,7 @@ function renderTable(
         : `${painted}${padding}`;
     });
 
-    return `${prefix}${padded.join(indent)}`.trimEnd();
+    return `${prefix}${join(padded, indent)}`.trimEnd();
   });
 
   return title === undefined ? lines : [painter.heading(title), ...lines];

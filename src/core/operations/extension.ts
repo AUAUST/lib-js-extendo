@@ -20,8 +20,12 @@ type Input<T> = T | readonly T[];
 
 /** @confined */
 function toPoint<Point extends { readonly engine: unknown }>(
-  point: Point,
-): Readonly<Point> {
+  point: Point | undefined,
+): Readonly<Point> | undefined {
+  if (point === undefined) {
+    return;
+  }
+
   deferRejections(point.engine);
 
   return freeze({ ...point });
@@ -83,10 +87,12 @@ export function extension({
     name,
     options: toSources(options),
     commands: toSources(commands),
-    ...(split !== undefined && { split: toPoint(split) }),
-    ...(set !== undefined && { set: toPoint(set) }),
-    ...(takeOver !== undefined && { takeOver: toPoint(takeOver) }),
-    ...(wrap !== undefined && { wrap: toPoint(wrap) }),
-    ...defined({ remark }),
+    ...defined({
+      split: toPoint(split),
+      set: toPoint(set),
+      takeOver: toPoint(takeOver),
+      wrap: toPoint(wrap),
+      remark,
+    }),
   });
 }
