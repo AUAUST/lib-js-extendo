@@ -4,7 +4,6 @@ import { freeze } from "@auaust/toolkit/object";
 
 import { createStepReader } from "#core/factories/createStepReader.ts";
 import { isCommand } from "#core/utils/isCommand.ts";
-import { listNames } from "#core/utils/listNames.ts";
 import { loadLazy } from "#core/utils/loadLazy.ts";
 import { mergeCommandSources } from "#core/utils/mergeCommandSources.ts";
 import { splitSettled } from "#core/utils/splitSettled.ts";
@@ -91,8 +90,6 @@ function provideSteps(steps: readonly Step[]): ProvidedSource[] {
 
     const provided: ProvidedEntry = {
       entry,
-      name: entry.name,
-      names: listNames(entry),
       label: entry.kind === "mount" ? entry.origin : origin.label,
     };
 
@@ -214,16 +211,7 @@ export function createCommandLookup(
     return inspected.command;
   }
 
-  /**
-   * The subcommand of `group` at `path` named `name`, from the first source
-   * providing it, loading each only once earlier ones miss; a shadowed command
-   * yields with its aliases. After a failing loader, a miss is unresolved.
-   *
-   * @throws {Error} When a later source provides the name after a loader fails,
-   * that loader's error; when the mount it matches is unavailable, naming
-   * its reason, or fails.
-   * @effectful
-   */
+  /** @effectful */
   async function find(
     group: ParsingCommandDeclaration,
     path: CommandPath,
@@ -242,15 +230,7 @@ export function createCommandLookup(
     return { kind: "found", command: await declare(step.entry, path) };
   }
 
-  /**
-   * Every subcommand of `group` at `path`, each name from the first source
-   * providing it, reserved ones first yet listed last, with unavailable mounts
-   * and failures apart, so one failing source hides no other.
-   *
-   * @throws {TypeError} When two sources that load provide one name, the later
-   * not shadowable, or one source provides a name twice.
-   * @effectful
-   */
+  /** @effectful */
   async function list(
     group: ParsingCommandDeclaration,
     path: CommandPath,

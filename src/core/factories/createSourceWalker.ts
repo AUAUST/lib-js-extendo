@@ -3,8 +3,8 @@ import { join } from "@auaust/toolkit/array";
 import { getOrSet } from "@auaust/toolkit/maplike";
 import { capitalize } from "@auaust/toolkit/string";
 
-import { isEntry } from "#core/utils/isEntry.ts";
-import { isSource } from "#core/utils/isSource.ts";
+import { isCommandEntry } from "#core/utils/isCommandEntry.ts";
+import { isCommandSource } from "#core/utils/isCommandSource.ts";
 import type { SourceList, SourceWalker } from "#core/apis";
 import type {
   CommandEntry,
@@ -61,7 +61,7 @@ function listSource(source: CommandSource, origin: Origin): Expansion {
         ? origin.label
         : `the ${source.label} loader`,
       shadowable: origin.shadowable || source.shadowable,
-      reserved: origin.reserved || source.reserved === true,
+      reserved: origin.reserved,
       key: source,
     },
     list: {
@@ -109,7 +109,7 @@ export function createSourceWalker(
     origin: Origin,
     path: CommandPath,
   ): Promise<Expansion> {
-    if (isEntry(source)) {
+    if (isCommandEntry(source)) {
       return {
         kind: "entry",
         entry: source,
@@ -117,7 +117,7 @@ export function createSourceWalker(
       };
     }
 
-    if (isSource(source)) {
+    if (isCommandSource(source)) {
       return listSource(source, origin);
     }
 
@@ -136,7 +136,7 @@ export function createSourceWalker(
         };
       }
 
-      if (isEntry(opened.value) || isSource(opened.value)) {
+      if (isCommandEntry(opened.value) || isCommandSource(opened.value)) {
         return await expand(opened.value, origin, path);
       }
     } catch (error) {
@@ -146,12 +146,7 @@ export function createSourceWalker(
     return rejectSource(origin, path);
   }
 
-  /**
-   * Reads the entries of `source` in order, each only once asked for; a source
-   * able to answer for `name` lists nothing.
-   *
-   * @effectful
-   */
+  /** @effectful */
   async function* walk(
     source: unknown,
     from: Origin,
@@ -195,11 +190,7 @@ export function createSourceWalker(
     }
   }
 
-  /**
-   * Reads every entry of `source`, siblings concurrently.
-   *
-   * @effectful
-   */
+  /** @effectful */
   async function collect(
     source: unknown,
     from: Origin,

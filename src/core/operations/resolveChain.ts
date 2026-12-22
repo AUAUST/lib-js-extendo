@@ -2,11 +2,11 @@ import { defined, freeze } from "@auaust/toolkit/object";
 
 import { CommandUsageError } from "#core/errors/CommandUsageError.ts";
 import { composeProgram } from "#core/operations/composeProgram.ts";
-import { describeOptionFlags } from "#core/operations/describeOptionFlags.ts";
 import { readCommandMemory } from "#core/operations/readCommandMemory.ts";
 import { resolveInvocation } from "#core/operations/resolveInvocation.ts";
 import { agreesInRun } from "#core/utils/agreesInRun.ts";
 import { conflictingOptions } from "#core/utils/conflictingOptions.ts";
+import { describeOptionFlags } from "#core/utils/describeOptionFlags.ts";
 import { disagreeingRunOption } from "#core/utils/disagreeingRunOption.ts";
 import { loadLazy } from "#core/utils/loadLazy.ts";
 import { recordValues } from "#core/utils/recordValues.ts";

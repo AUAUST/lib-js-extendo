@@ -1,7 +1,7 @@
 import { join } from "@auaust/toolkit/array";
 
 import { CommandUsageError } from "#core/errors/CommandUsageError.ts";
-import { parseUsageValue } from "#core/operations/parseUsageValue.ts";
+import { parseUsageValue } from "#core/utils/parseUsageValue.ts";
 import type {
   ArgumentDeclaration,
   CommandLayers,
@@ -49,10 +49,8 @@ function readArgument(
 }
 
 /**
- * Reads the value of each argument the command at `path` declares from its
- * positional arguments, each item in `choices` when the argument has them, a
- * variadic one taking every remaining value, adding a usage error to `errors`
- * for each one missing, invalid or in excess.
+ * The value `positionals` give each argument of the command at `path`, adding a
+ * usage error to `errors` for each one missing, invalid or in excess.
  *
  * @confined
  */

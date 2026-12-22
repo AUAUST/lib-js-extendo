@@ -1,7 +1,7 @@
 import { assemble, join } from "@auaust/toolkit/array";
 
 import { CommandUsageError } from "#core/errors/CommandUsageError.ts";
-import { describeOptionFlags } from "#core/operations/describeOptionFlags.ts";
+import { describeOptionFlags } from "#core/utils/describeOptionFlags.ts";
 import type { CommandTokens } from "#core/types";
 
 /**

@@ -1,4 +1,4 @@
-import type { Resolution } from "#core/types/Resolution.ts";
+import type { Resolution } from "#core/types";
 
 /**
  * Splits a run into invocations run in order, and judges which may be.

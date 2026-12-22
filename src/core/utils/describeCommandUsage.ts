@@ -1,6 +1,6 @@
 import { assemble, join } from "@auaust/toolkit/array";
 
-import { describeArgumentUsage } from "#core/operations/describeArgumentUsage.ts";
+import { describeArgumentUsage } from "#core/utils/describeArgumentUsage.ts";
 import type { ArgumentDeclaration, CommandDeclaration } from "#core/types";
 
 /**

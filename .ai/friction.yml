@@ -76,3 +76,13 @@ entries:
     tried: typing a test action as (options, argument)
     stopped: typecheck refused it; the options parameter exists only when options are declared
     created: 2026-12-22T04:30:30Z
+  - id: FR-7042d6
+    subject: import-effects classing parseArgs as observing
+    tried: placing parseCommandTokens, which passes parseArgs its arguments, in utils
+    stopped: node:util parseArgs counts as observing even with args given; kept it in operations
+    created: 2026-12-22T04:45:16Z
+  - id: FR-640867
+    subject: unquoted glob in zsh
+    tried: grep --include=*.ts and a path glob matching nothing
+    stopped: zsh aborts with no matches found; read the imports with a script instead
+    created: 2026-12-22T04:47:26Z

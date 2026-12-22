@@ -19,7 +19,7 @@ export const chain = extension({
     async engine() {
       const {
         chainEngine,
-      } = await import("#extensions/chain/operations/chainEngine.ts");
+      } = await import("#extensions/chain/adapters/chainEngine.ts");
 
       return chainEngine;
     },

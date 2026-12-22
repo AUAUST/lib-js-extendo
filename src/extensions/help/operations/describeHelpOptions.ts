@@ -1,5 +1,5 @@
 import { describeDeclared } from "#extensions/help/operations/describeDeclared.ts";
-import { describeHelpOption } from "#extensions/help/operations/describeHelpOption.ts";
+import { describeHelpOption } from "#extensions/help/utils/describeHelpOption.ts";
 import type { OptionDeclaration } from "#core";
 import type { HelpOption, HelpReading } from "#extensions/help/types";
 

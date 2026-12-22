@@ -9,6 +9,6 @@ import type { CommandEntry } from "#core/types";
  *
  * @pure
  */
-export function isEntry(value: unknown): value is CommandEntry {
+export function isCommandEntry(value: unknown): value is CommandEntry {
   return isCommand(value) || get(value, "kind") === "mount";
 }

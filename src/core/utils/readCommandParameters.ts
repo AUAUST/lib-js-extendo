@@ -1,7 +1,7 @@
 import { assemble } from "@auaust/toolkit/array";
 
-import { readCommandArguments } from "#core/operations/readCommandArguments.ts";
 import { isCommandUsageError } from "#core/utils/isCommandUsageError.ts";
+import { readCommandArguments } from "#core/utils/readCommandArguments.ts";
 import { recordValues } from "#core/utils/recordValues.ts";
 import type { CommandUsageError } from "#core/errors/CommandUsageError.ts";
 import type {
@@ -45,9 +45,8 @@ function createParameters(
 }
 
 /**
- * Reads the parameters the action of the command at `path` receives from its
- * positional arguments and the options `given`, adding its usage errors to
- * `errors`; `undefined` when an argument is invalid or `errors` already held one.
+ * The parameters the action of the command at `path` receives, or `undefined`
+ * once `errors`, which gains its usage errors, holds one before its `parse`.
  *
  * @throws {unknown} What the command's `parse` throws besides a usage error.
  * @confined

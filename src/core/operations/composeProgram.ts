@@ -3,19 +3,20 @@ import { assemble } from "@auaust/toolkit/array";
 import { getOrSet } from "@auaust/toolkit/maplike";
 import { freeze } from "@auaust/toolkit/object";
 
+import { reservedKey } from "#core/constants";
 import { commandSource } from "#core/declarers/commandSource.ts";
 import { loadDeclarations } from "#core/operations/loadDeclarations.ts";
-import { isEntry } from "#core/utils/isEntry.ts";
+import { isCommandEntry } from "#core/utils/isCommandEntry.ts";
 import { listNames } from "#core/utils/listNames.ts";
 import type {
   CommandMemory,
-  CommandSource,
   ComposedProgram,
   ExtensionDeclaration,
   ExtensionSplit,
   OptionDeclaration,
   ParsingCommandDeclaration,
   ProgramDeclaration,
+  ReservedSource,
   ResolutionSettings,
 } from "#core/types";
 import type { Output } from "#scenarios";
@@ -51,7 +52,9 @@ function claimNames(
   group: ParsingCommandDeclaration,
   declarer: string,
 ): void {
-  for (const name of group.subcommands.filter(isEntry).flatMap(listNames)) {
+  for (const name of group.subcommands
+    .filter(isCommandEntry)
+    .flatMap(listNames)) {
     const owner = owners.get(name) ?? declarer;
 
     if (owner !== declarer) {
@@ -128,7 +131,7 @@ async function compose(
   const options = new Map<OptionDeclaration, ExtensionDeclaration>();
   const triggers = new Set<OptionDeclaration>();
   const separators = new Map<OptionDeclaration, ExtensionSplit>();
-  const sources: CommandSource[] = [];
+  const sources: ReservedSource[] = [];
   const owners = new Map<string, string>();
 
   if (root.kind === "parsing") {
@@ -158,10 +161,12 @@ async function compose(
 
     claimNames(owners, group, group.name);
 
-    sources.push({
-      ...commandSource({ commands: group.subcommands, label: group.name }),
-      reserved: true,
-    });
+    sources.push(
+      freeze<ReservedSource>({
+        ...commandSource({ commands: group.subcommands, label: group.name }),
+        [reservedKey]: true,
+      }),
+    );
   }
 
   const holdsCommands = root.kind === "parsing" && root.subcommands.length > 0;

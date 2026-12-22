@@ -1,5 +1,5 @@
+import type { SplitEngine } from "#core/ports";
 import type { Lazy } from "#core/types/Lazy.ts";
-import type { SplitEngine } from "#core/types/SplitEngine.ts";
 
 /**
  * How an extension splits a run's arguments into several invocations.

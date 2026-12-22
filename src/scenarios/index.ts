@@ -7,6 +7,10 @@ export { loadScenarioPrinter } from "#scenarios/operations/loadScenarioPrinter.t
 export { scenarioOutput } from "#scenarios/operations/scenarioOutput.ts";
 // @end
 
+// @barrel ports
+export type * from "#scenarios/ports";
+// @end
+
 // @barrel types
 export type * from "#scenarios/types";
 // @end

@@ -7,7 +7,7 @@ import type { CommandSource } from "#core/types";
  *
  * @pure
  */
-export function isSource(value: unknown): value is CommandSource {
+export function isCommandSource(value: unknown): value is CommandSource {
   return (
     get(value, "kind") === "source" && get(value, "commands") !== undefined
   );

@@ -5,12 +5,12 @@ import { assemble } from "@auaust/toolkit/array";
 import { defined, record } from "@auaust/toolkit/object";
 
 import { CommandUsageError } from "#core/errors/CommandUsageError.ts";
-import { describeCommandUsage } from "#core/operations/describeCommandUsage.ts";
-import { describeOptionFlags } from "#core/operations/describeOptionFlags.ts";
-import { parseUsageValue } from "#core/operations/parseUsageValue.ts";
 import { agreesInRun } from "#core/utils/agreesInRun.ts";
+import { describeCommandUsage } from "#core/utils/describeCommandUsage.ts";
+import { describeOptionFlags } from "#core/utils/describeOptionFlags.ts";
 import { disagreeingRunOption } from "#core/utils/disagreeingRunOption.ts";
 import { indexOptions } from "#core/utils/indexOptions.ts";
+import { parseUsageValue } from "#core/utils/parseUsageValue.ts";
 import type {
   ArgumentDeclaration,
   CommandPath,

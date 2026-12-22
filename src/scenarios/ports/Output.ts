@@ -1,6 +1,6 @@
 import type { Verbosity } from "#reports";
-import type { OpenOutput } from "#scenarios/types/OpenOutput.ts";
-import type { ScenarioPrinters } from "#scenarios/types/ScenarioPrinters.ts";
+import type { OpenOutput } from "#scenarios/ports/OpenOutput.ts";
+import type { ScenarioPrinters } from "#scenarios/types";
 
 /**
  * Where a run prints: the scenarios it may name and how one opens.

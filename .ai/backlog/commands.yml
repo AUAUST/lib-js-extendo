@@ -97,3 +97,16 @@ entries:
     why: A lazy `choices` reads slots before `run.program` exists.
     want: Decide whether such a slot fails clearly, is created again, or is documented as it is.
     created: 2026-12-22T04:36:18Z
+  - id: BL-d043cc
+    title: No check fails when a package entry gains or loses a public name
+    sites:
+      - src/core/entry.ts
+    want: A check comparing the names of each entry with a recorded list, weighed against its upkeep.
+    created: 2026-12-22T04:47:40Z
+  - id: BL-333999
+    title: "`parseCommandTokens` stays in `operations` though it is pure"
+    sites:
+      - src/core/operations/parseCommandTokens.ts
+    why: The effects rule of engrenage classes `parseArgs` as observing.
+    want: Move it to `utils` once that rule classes `parseArgs` as pure.
+    created: 2026-12-22T04:47:42Z

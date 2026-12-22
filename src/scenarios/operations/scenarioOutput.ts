@@ -5,7 +5,8 @@ import { defaultDetectors } from "#scenarios/operations/defaultDetectors.ts";
 import { defaultScenarios } from "#scenarios/operations/defaultScenarios.ts";
 import { detectScenario } from "#scenarios/operations/detectScenario.ts";
 import { loadScenarioPrinter } from "#scenarios/operations/loadScenarioPrinter.ts";
-import type { Output, ScenarioSelection } from "#scenarios/types";
+import type { Output } from "#scenarios/ports";
+import type { ScenarioSelection } from "#scenarios/types";
 
 /**
  * An output printing for one of `scenarios`: the one a run names, else the one

@@ -15,11 +15,6 @@ export interface CommandSource {
    */
   readonly shadowable: boolean;
   /**
-   * Whether its names go before those of every other subcommand of the group,
-   * listed after them: an extension's commands.
-   */
-  readonly reserved?: boolean;
-  /**
    * Names it in errors, as in `the <label> loader`; without one, its position
    * among the group's subcommands does.
    */

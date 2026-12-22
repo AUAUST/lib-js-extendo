@@ -2,8 +2,8 @@ import { partition } from "@auaust/toolkit/array";
 import { defined } from "@auaust/toolkit/object";
 
 import { createSourceWalker } from "#core/factories/createSourceWalker.ts";
-import { isEntry } from "#core/utils/isEntry.ts";
-import { isSource } from "#core/utils/isSource.ts";
+import { isCommandEntry } from "#core/utils/isCommandEntry.ts";
+import { isReservedSource } from "#core/utils/isReservedSource.ts";
 import { listNames } from "#core/utils/listNames.ts";
 import type { StepReader } from "#core/apis";
 import type {
@@ -23,18 +23,14 @@ const declaredOrigin: Origin = {
   key: undefined,
 };
 
-function isReserved(source: unknown): boolean {
-  return isSource(source) && source.reserved === true;
-}
-
 /** @pure */
 function describePosition(source: unknown, index: number): Origin {
-  return isEntry(source)
+  return isCommandEntry(source)
     ? declaredOrigin
     : {
         label: `the loader at position ${index + 1}`,
         shadowable: false,
-        reserved: false,
+        reserved: isReservedSource(source),
         key: source,
       };
 }
@@ -64,22 +60,10 @@ export function createStepReader(
   ): AsyncGenerator<Step> {
     const [reserved, others] = partition(
       [...group.subcommands.entries()],
-      ([, source]) => isReserved(source),
+      ([, source]) => isReservedSource(source),
     );
 
     for (const [index, source] of [...reserved, ...others]) {
-      if (isEntry(source)) {
-        if (listNames(source).includes(name)) {
-          yield {
-            kind: "entry",
-            entry: source,
-            origin: declaredOrigin,
-          };
-        }
-
-        continue;
-      }
-
       const origin = describePosition(source, index);
 
       for await (const step of walk(source, origin, path, name)) {
@@ -111,13 +95,7 @@ export function createStepReader(
     return owner.step?.origin.key !== origin.key;
   }
 
-  /**
-   * The first entry of `group` at `path` named `name`, a shadowed command
-   * yielding with its aliases, and the first failure met before it, reserved
-   * sources read first.
-   *
-   * @effectful
-   */
+  /** @effectful */
   async function locate(
     group: ParsingCommandDeclaration,
     path: CommandPath,

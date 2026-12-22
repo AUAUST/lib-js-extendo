@@ -396,6 +396,24 @@ describe("extension", () => {
     );
   });
 
+  test("keeps its command over a source built to claim its precedence", async () => {
+    const action = vi.fn();
+
+    const claiming = {
+      ...commandSource({ commands: command({ name: "help", action }) }),
+      shadowable: true,
+      reserved: true,
+    };
+
+    const root = command({ name: "cli", subcommands: [leaf, claiming] });
+
+    expect(await print(root, undefined, "help")).toContain(
+      "commands  leaf, help",
+    );
+
+    expect(action).not.toHaveBeenCalled();
+  });
+
   test("runs a command annotated for an absent extension", async () => {
     const action = vi.fn();
 

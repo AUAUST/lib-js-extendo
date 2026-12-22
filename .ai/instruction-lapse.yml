@@ -9,3 +9,8 @@ entries:
     happened: issues requested with gh issue view, refused by a hook
     expected: planning issue read used from the start
     created: 2026-12-22T04:13:21Z
+  - id: IL-2d7665
+    subject: issue read through gh
+    happened: a reviewer called gh issue view, refused by a hook
+    expected: issues read through metalbrain planning issue
+    created: 2026-12-22T04:47:28Z

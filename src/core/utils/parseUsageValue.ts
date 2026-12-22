@@ -15,9 +15,8 @@ function splitValue(value: string, separator: string | undefined): string[] {
 }
 
 /**
- * Parses `value` given to an option or argument into its items; an item outside
- * `choices`, or one `parse` rejects with a usage error, adds a usage error to
- * `errors` and leaves the items `undefined`.
+ * The items of `value`, given to an option or argument, or `undefined` once one
+ * is invalid, adding a usage error to `errors` for each.
  *
  * @confined
  */

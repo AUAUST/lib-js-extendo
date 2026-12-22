@@ -17,6 +17,12 @@ export const runContextsKey = Symbol.for("@auaust/extendo/run-contexts");
 export const usageErrorKey = Symbol.for("@auaust/extendo/usage-error");
 
 /**
+ * The property marking a source of an extension's commands, unique to this copy
+ * so that nothing outside it claims their precedence.
+ */
+export const reservedKey = Symbol("reserved");
+
+/**
  * The names a run measures its phases under in the performance timeline.
  */
 export const runPhases = {

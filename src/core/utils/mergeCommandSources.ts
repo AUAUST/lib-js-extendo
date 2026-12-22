@@ -1,5 +1,6 @@
 import { join } from "@auaust/toolkit/array";
 
+import { listNames } from "#core/utils/listNames.ts";
 import type { CommandPath, ProvidedEntry, ProvidedSource } from "#core/types";
 
 /**
@@ -25,7 +26,9 @@ export function mergeCommandSources(
 
   for (const source of sources) {
     for (const provided of source.entries) {
-      const taken = provided.names.filter((name) => {
+      const names = listNames(provided.entry);
+
+      const taken = names.filter((name) => {
         const owner = owners.get(name);
 
         if (owner?.source === source && owner.label === provided.label) {
@@ -46,11 +49,11 @@ export function mergeCommandSources(
         return owner !== undefined;
       });
 
-      if (taken.includes(provided.name)) {
+      if (taken.includes(provided.entry.name)) {
         continue;
       }
 
-      for (const name of provided.names) {
+      for (const name of names) {
         if (!owners.has(name)) {
           owners.set(name, { source, label: provided.label });
         }

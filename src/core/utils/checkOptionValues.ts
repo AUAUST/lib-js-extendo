@@ -1,6 +1,6 @@
 import { CommandUsageError } from "#core/errors/CommandUsageError.ts";
-import { describeOptionFlags } from "#core/operations/describeOptionFlags.ts";
 import { conflictingOptions } from "#core/utils/conflictingOptions.ts";
+import { describeOptionFlags } from "#core/utils/describeOptionFlags.ts";
 import type { OptionDeclaration } from "#core/types";
 
 /**
