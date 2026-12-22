@@ -1,4 +1,4 @@
-import { extension, option } from "#core";
+import { extension, option } from "#declarations";
 
 /**
  * The extension printing how long a run's phases took, on `--timings` and

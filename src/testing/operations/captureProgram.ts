@@ -5,7 +5,7 @@ import { runProgram } from "#defaults";
 import { createTimedReporter, renderDenseEntry, type Printer } from "#reports";
 import { defaultScenarios, type Output } from "#scenarios";
 import { processCaptures } from "#testing/services/processCaptures.ts";
-import type { ProgramDeclaration } from "#core";
+import type { ProgramDeclaration } from "#declarations";
 import type {
   CapturedReport,
   CapturedRun,

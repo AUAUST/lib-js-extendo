@@ -1,6 +1,6 @@
 import type { PerformanceEntry } from "node:perf_hooks";
 
-import { phaseSeparator } from "#core/constants";
+import { phaseSeparator } from "#engine/constants";
 import {
   formatDuration,
   tableEntry,

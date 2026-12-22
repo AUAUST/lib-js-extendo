@@ -1,5 +1,5 @@
 import { helpAnnotation } from "#extensions/help/declarers/helpAnnotation.ts";
-import type { Annotation } from "#core";
+import type { Annotation } from "#declarations";
 import type { HelpNotes } from "#extensions/help/types";
 
 /**

@@ -1,9 +1,9 @@
 import {
-  describeFailures,
   getRunContext,
   type ProgramInspector,
   type TakeOverRequest,
-} from "#core";
+} from "#declarations";
+import { describeFailures } from "#engine";
 import { describeHelp } from "#extensions/help/operations/describeHelp.ts";
 import { helpEntry } from "#extensions/help/utils/helpEntry.ts";
 import { unavailableEntry } from "#extensions/help/utils/unavailableEntry.ts";

@@ -5,7 +5,7 @@ import type {
   ProgramInspector,
   SubcommandMatch,
   TakeOverRequest,
-} from "#core";
+} from "#declarations";
 
 /**
  * The command `names` lead to from the program's root, calling only the loaders

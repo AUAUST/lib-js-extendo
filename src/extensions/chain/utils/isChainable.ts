@@ -1,5 +1,5 @@
 import { chainAnnotation } from "#extensions/chain/declarers/chainAnnotation.ts";
-import type { CommandDeclaration } from "#core";
+import type { CommandDeclaration } from "#declarations";
 
 /**
  * Whether `command` may chain, the groups above it aside.

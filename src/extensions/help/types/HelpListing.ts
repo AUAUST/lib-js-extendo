@@ -1,4 +1,4 @@
-import type { CommandPath } from "#core";
+import type { CommandPath } from "#declarations";
 import type { HelpFacts } from "#extensions/help/types/HelpFacts.ts";
 import type { HelpMount } from "#extensions/help/types/HelpMount.ts";
 

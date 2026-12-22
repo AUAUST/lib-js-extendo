@@ -1,7 +1,7 @@
 import { isArray } from "@auaust/toolkit";
 import { defined, freeze, values } from "@auaust/toolkit/object";
 
-import type { CommandPath } from "#core";
+import type { CommandPath } from "#declarations";
 import type { HelpFacts, HelpMount } from "#extensions/help/types";
 
 function isSame(first: unknown, second: unknown): boolean {

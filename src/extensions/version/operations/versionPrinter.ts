@@ -1,4 +1,4 @@
-import { getRunContext } from "#core";
+import { getRunContext } from "#declarations";
 
 /**
  * The engine printing `value`, a program's version, through its run's reporter.

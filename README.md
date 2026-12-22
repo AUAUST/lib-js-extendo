@@ -88,20 +88,16 @@ node cli.ts greet Ada --loud
 node cli.ts --help
 ```
 
-`launch` turns on Node's compile cache, then loads the program. `runProgram`, from the main entry, runs a program already loaded.
+`launch` turns on Node's compile cache, then loads the program. `runProgram`, from the main entry, runs a program already loaded. Either loads the engine: a module declaring commands never does.
 
 ## Extend it
 
-A run given no extensions uses `defaultExtensions`: help, chaining, verbosity, output choice and timings. Name your own to drop, replace or add some:
+A run given no extensions uses `defaultExtensions`, from `/extensions`: help, chaining, verbosity, output choice and timings. Name your own to drop, replace or add some:
 
 ```ts
 // extended.ts
-import {
-  defaultExtensions,
-  extension,
-  option,
-  runProgram,
-} from "@auaust/extendo";
+import { extension, option, runProgram } from "@auaust/extendo";
+import { defaultExtensions } from "@auaust/extendo/extensions";
 import { lineEntry } from "@auaust/extendo/reports";
 import { version } from "@auaust/extendo/version";
 
@@ -160,8 +156,9 @@ A failing run resolves too: check `failure` or `exitCode`. `captureAction` runs 
 
 | Entry                                                              | Holds                                                                |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| `@auaust/extendo`                                                  | `/core`, its `runProgram` with default output and extensions         |
-| `/core`                                                            | The declarers and the engine, whose `runProgram` takes its output    |
+| `@auaust/extendo`                                                  | The declarers, run context access and `runProgram` with its defaults |
+| `/engine`                                                          | The run engine alone, whose `runProgram` takes its output            |
+| `/extensions`                                                      | `defaultExtensions`                                                  |
 | `/launch`                                                          | `launch`, for executables                                            |
 | `/help`, `/version`, `/chain`, `/verbosity`, `/output`, `/timings` | One extension each                                                   |
 | `/reports`                                                         | Reporters, report entries, styled text and the dense printer         |

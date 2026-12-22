@@ -1,4 +1,10 @@
-import { annotation, argument, command, extension, option } from "#core";
+import {
+  annotation,
+  argument,
+  command,
+  extension,
+  option,
+} from "#declarations";
 import type { ChainNotes } from "#extensions/chain";
 
 /**

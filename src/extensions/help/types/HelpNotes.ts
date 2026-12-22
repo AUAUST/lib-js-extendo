@@ -1,4 +1,4 @@
-import type { CommandPath, Lazy } from "#core";
+import type { CommandPath, Lazy } from "#declarations";
 
 /**
  * What a command states for help alone.

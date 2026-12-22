@@ -1,4 +1,4 @@
-import type { RunSettings } from "#core";
+import type { RunSettings } from "#engine";
 import type { Verbosity } from "#reports";
 
 /**

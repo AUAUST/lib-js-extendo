@@ -9,7 +9,7 @@ import type {
   CommandPath,
   ProgramInspector,
   TakeOverRequest,
-} from "#core";
+} from "#declarations";
 import type {
   HelpDescription,
   HelpListing,

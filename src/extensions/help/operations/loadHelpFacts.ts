@@ -1,16 +1,12 @@
 import { defined, freeze } from "@auaust/toolkit/object";
 
-import {
-  describeArgumentUsage,
-  describeCommandUsage,
-  type CommandDeclaration,
-  type CommandPath,
-} from "#core";
+import { describeArgumentUsage, describeCommandUsage } from "#engine";
 import { helpAnnotation } from "#extensions/help/declarers/helpAnnotation.ts";
 import { describeDeclared } from "#extensions/help/operations/describeDeclared.ts";
 import { describeHelpOptions } from "#extensions/help/operations/describeHelpOptions.ts";
 import { loadHelpText } from "#extensions/help/operations/loadHelpText.ts";
 import { recordHelpFailure } from "#extensions/help/utils/recordHelpFailure.ts";
+import type { CommandDeclaration, CommandPath } from "#declarations";
 import type {
   HelpArgument,
   HelpFacts,

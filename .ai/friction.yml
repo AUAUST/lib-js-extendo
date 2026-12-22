@@ -10,6 +10,7 @@ taps:
   - {id: FR-0628da, at: 2026-12-22T04:54:31Z, note: gh issue view refused in a review}
   - {id: FR-629d93, at: 2026-12-22T05:09:49Z, note: zsh unmatched glob}
   - {id: FR-0628da, at: 2026-12-22T12:44:20Z}
+  - {id: FR-629d93, at: 2026-12-22T13:02:56Z}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -106,3 +107,13 @@ entries:
     tried: separating outputs of one command with echo and a row of equals signs
     stopped: the shell hook refused the command; used dashes
     created: 2026-12-22T13:01:49Z
+  - id: FR-514843
+    subject: tsdown code splitting groups
+    tried: Grouped JS modules by path through outputOptions.codeSplitting
+    stopped: The groups also took declaration modules into .mjs chunks, breaking published types only at typecheck:dist; tests now leave .d.ts and .d.mts out
+    created: 2026-12-22T13:34:44Z
+  - id: FR-7024c2
+    subject: metalbrain backlog relocate in a loop
+    tried: Relocated moved files from a shell loop over variables
+    stopped: The hook refused the whole command, its unrelated steps included; one literal call per file passed
+    created: 2026-12-22T13:34:46Z

@@ -6,7 +6,6 @@ import {
   argument,
   command,
   commandMount,
-  defaultExtensions,
   forwardingCommand,
   option,
   program,
@@ -16,6 +15,7 @@ import {
   type ProgramDeclaration,
 } from "@auaust/extendo";
 import { chainNotes } from "@auaust/extendo/chain";
+import { defaultExtensions } from "@auaust/extendo/extensions";
 import { helpNotes } from "@auaust/extendo/help";
 import { captureProgram } from "@auaust/extendo/testing";
 import { keys } from "@auaust/toolkit/object";

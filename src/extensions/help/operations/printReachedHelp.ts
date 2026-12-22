@@ -1,4 +1,4 @@
-import { getRunContext, type TakeOverRequest } from "#core";
+import { getRunContext, type TakeOverRequest } from "#declarations";
 import { describeHelp } from "#extensions/help/operations/describeHelp.ts";
 import { printHelp } from "#extensions/help/operations/printHelp.ts";
 import { readInspector } from "#extensions/help/operations/readInspector.ts";

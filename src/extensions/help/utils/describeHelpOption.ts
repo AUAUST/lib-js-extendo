@@ -1,6 +1,7 @@
 import { defined, freeze } from "@auaust/toolkit/object";
 
-import { describeOptionFlags, type OptionDeclaration } from "#core";
+import { describeOptionFlags } from "#engine";
+import type { OptionDeclaration } from "#declarations";
 import type { HelpOption } from "#extensions/help/types";
 
 /**

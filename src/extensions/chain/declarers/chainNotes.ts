@@ -1,5 +1,5 @@
 import { chainAnnotation } from "#extensions/chain/declarers/chainAnnotation.ts";
-import type { Annotation } from "#core";
+import type { Annotation } from "#declarations";
 import type { ChainNotes } from "#extensions/chain/types";
 
 /**

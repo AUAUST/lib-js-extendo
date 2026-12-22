@@ -1,17 +1,16 @@
 import { expect, expectTypeOf, it } from "vitest";
 
 import * as main from "@auaust/extendo";
-import * as core from "@auaust/extendo/core";
+import * as engine from "@auaust/extendo/engine";
 import { keys } from "@auaust/toolkit/object";
 
-it("offers the core with default output and extensions", () => {
-  expect(keys(main).toSorted()).toStrictEqual(
-    [...keys(core), "defaultExtensions"].toSorted(),
-  );
+it("shares only the name of runProgram with the engine, filling in its output", () => {
+  const shared = keys(main).filter((name) => name in engine);
+
+  expect(shared).toStrictEqual(["runProgram"]);
+  expect(main.runProgram).not.toBe(engine.runProgram);
 
   expectTypeOf<main.ProgramRunSettings>().toEqualTypeOf<
     NonNullable<Parameters<typeof main.runProgram>[1]>
   >();
-
-  expect(main.runProgram).not.toBe(core.runProgram);
 });

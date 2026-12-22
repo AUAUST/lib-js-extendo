@@ -1,4 +1,4 @@
-import type { ProgramDeclaration } from "#core";
+import type { ProgramDeclaration } from "#declarations";
 import type { ProgramRunSettings } from "#defaults";
 
 /**

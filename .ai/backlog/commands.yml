@@ -3,7 +3,7 @@ entries:
   - id: BL-40a0de
     title: Inline actions naming two parameters or more get each typed as the union of all
     sites:
-      - src/core/declarers/command.ts
+      - src/declarations/declarers/command.ts
     want: each inline parameter typed by its own declaration
     created: 2026-12-22T02:44:39Z
   - id: BL-a038a8
@@ -47,7 +47,7 @@ entries:
   - id: BL-c9312b
     title: A program named with a leading digit names a debug variable no shell can set
     sites:
-      - src/core/utils/toDebugVariable.ts
+      - src/engine/utils/toDebugVariable.ts
     why: "Issue #6 replaces the characters no variable accepts, but `7zip` still gives `7ZIP_DEBUG`"
     done: Its hint names an assignable variable
     created: 2026-12-22T04:30:22Z
@@ -59,13 +59,13 @@ entries:
   - id: BL-d043cc
     title: No check fails when a package entry gains or loses a public name
     sites:
-      - src/core/entry.ts
+      - src/engine/entry.ts
     want: A check comparing the names of each entry with a recorded list, weighed against its upkeep.
     created: 2026-12-22T04:47:40Z
   - id: BL-333999
     title: "`parseCommandTokens` stays in `operations` though it is pure"
     sites:
-      - src/core/operations/parseCommandTokens.ts
+      - src/engine/operations/parseCommandTokens.ts
     why: The effects rule of engrenage classes `parseArgs` as observing.
     want: Move it to `utils` once that rule classes `parseArgs` as pure.
     created: 2026-12-22T04:47:42Z
@@ -86,9 +86,19 @@ entries:
   - id: BL-a9229e
     title: A run whose signal aborted before its action starts still calls it
     sites:
-      - src/core/operations/runAction.ts
+      - src/engine/operations/runAction.ts
     why: Only an action that loads another is checked against the signal, after loading.
     want: Whether an aborted run starts its action is a stated choice
     facts:
       - runAction calls signal.throwIfAborted() only once callLazy returned a loaded action (src/core/operations/runAction.ts).
     created: 2026-12-22T05:09:09Z
+  - id: BL-71c13d
+    title: Small toolkit helpers bring kilobytes of unrelated code into every program
+    sites:
+      - AUAUST/lib-js-toolkit
+    want: Toolkit helpers a bundler can separate, fixed in toolkit, never rewritten here.
+    facts:
+      - "`capitalize` brings 2.5 kB, `defined` 1.8, `trim` 1.2 and `partition` 1.1, each bundled alone and minified (at f17d114)."
+    leads:
+      - Bundled core holds the read-only proxy code of toolkit, which it never calls; modules too coarse to split are the likely cause (2026-12-22).
+    created: 2026-12-22T13:04:27Z

@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 
-import { command, defaultExtensions, program } from "@auaust/extendo";
+import { command, program } from "@auaust/extendo";
+import { defaultExtensions } from "@auaust/extendo/extensions";
 import { captureProgram } from "@auaust/extendo/testing";
 import { version } from "@auaust/extendo/version";
 

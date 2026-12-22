@@ -14,7 +14,7 @@ import {
   type CommandMount,
   type CommandSource,
   type ProgramDeclaration,
-} from "#core";
+} from "#declarations";
 import { listPrograms } from "#discovery/operations/listPrograms.ts";
 import type { Directories, File, ListedProgram } from "#discovery/types";
 

@@ -5,7 +5,7 @@ import { help } from "#extensions/help";
 import { output } from "#extensions/output";
 import { timings } from "#extensions/timings";
 import { verbosity } from "#extensions/verbosity";
-import type { ExtensionDeclaration } from "#core";
+import type { ExtensionDeclaration } from "#declarations";
 
 /**
  * The extensions a run given none uses, in the order help lists their options.

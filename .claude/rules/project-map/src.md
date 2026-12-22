@@ -6,12 +6,13 @@ paths:
 # Project map: src
 
 ```
-src/  entries < reports < scenarios < core < extensions < discovery < defaults < launch < testing  The published library, within the Compass.  (global roles: *.d.ts *.config.ts constants.ts)
-├─ core*  Define commands and command groups, create programs from them and run those programs with their run context, run options and error output.
+src/  entries < reports < scenarios < declarations < engine < extensions < discovery < defaults < launch < testing  The published library, within the Compass.  (global roles: *.d.ts *.config.ts constants.ts)
+├─ declarations  What a program is declared with and its actions read: the declarers, the contracts they state, usage errors and the context of the current run.
 ├─ defaults  Run programs with default output and extensions.
 ├─ discovery*  Find the programs in directories the caller names and mount them as commands.
+├─ engine*  Run a program: resolve its arguments to an invocation, execute it within its run context, and report its usage errors and failures.
 ├─ entries  The entries a report is made of: their types, the constructors building them and the styled text and durations they hold.
-├─ extensions{chain* help* output* timings* verbosity* version*}  Provide the extensions a program's runs may use, each replaceable.
+├─ extensions*{chain* help* output* timings* verbosity* version*}  Provide the extensions a program's runs may use, each replaceable.
 │  ├─ chain*  Run several invocations in one process, --next separating them.
 │  ├─ help*  Print the contract of a program's commands, on --help, through the help command and at a group given no command.
 │  ├─ output*  Choose the scenario a run prints for, on --output.

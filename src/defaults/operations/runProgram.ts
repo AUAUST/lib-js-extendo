@@ -1,8 +1,4 @@
-import {
-  runProgram as runCoreProgram,
-  type ExtensionDeclaration,
-  type ProgramDeclaration,
-} from "#core";
+import type { ExtensionDeclaration, ProgramDeclaration } from "#declarations";
 import type { ProgramRunSettings } from "#defaults/types";
 import type { Output } from "#scenarios";
 
@@ -21,20 +17,21 @@ async function loadExtensions(): Promise<readonly ExtensionDeclaration[]> {
 }
 
 /**
- * Runs `program` as the core does, printing through `output` and with
- * `extensions`, or the default scenarios and extensions, each loaded
+ * Runs `program` as the engine it loads does, printing through `output` and
+ * with `extensions`, or the default scenarios and extensions, each loaded
  * only when absent.
  */
 export async function runProgram(
   program: ProgramDeclaration,
   { output, extensions, ...settings }: ProgramRunSettings = {},
 ): Promise<void> {
-  const [runOutput, runExtensions] = await Promise.all([
+  const [engine, runOutput, runExtensions] = await Promise.all([
+    import("#engine"),
     output === undefined ? loadOutput() : output,
     extensions === undefined ? loadExtensions() : extensions,
   ]);
 
-  await runCoreProgram(program, {
+  await engine.runProgram(program, {
     ...settings,
     output: runOutput,
     extensions: runExtensions,

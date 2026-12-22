@@ -1,0 +1,3 @@
+{
+  "purpose": "Run a program: resolve its arguments to an invocation, execute it within its run context, and report its usage errors and failures."
+}

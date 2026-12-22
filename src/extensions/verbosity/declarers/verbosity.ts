@@ -1,6 +1,6 @@
 import { entries, keys } from "@auaust/toolkit/object";
 
-import { extension, option } from "#core";
+import { extension, option } from "#declarations";
 import type { Verbosity } from "#reports";
 
 const flags = {

@@ -112,18 +112,32 @@ const cases: readonly {
   {
     entry: ".",
     excluded: [
-      ...domains("reports", "scenarios", "discovery", "launch", "testing"),
       environment,
       suggestions,
-      ...engines,
+      /\/src\/(?!declarations\/|defaults\/)[^/\n]+\//u,
+      /\/defaultOutput\.ts/u,
     ],
   },
   {
-    entry: "./core",
+    entry: "./engine",
     excluded: [
       environment,
       suggestions,
-      /\/src\/(?!core\/|entries\/)[^/\n]+\//u,
+      /\/src\/(?!engine\/|declarations\/|entries\/)[^/\n]+\//u,
+    ],
+  },
+  {
+    entry: "./extensions",
+    excluded: [
+      ...engines,
+      ...domains(
+        "engine",
+        "scenarios",
+        "discovery",
+        "defaults",
+        "launch",
+        "testing",
+      ),
     ],
   },
   {
@@ -135,22 +149,29 @@ const cases: readonly {
       entry: `./${name}`,
       excluded: [
         ...engines,
-        ...domains("scenarios", "discovery", "defaults", "launch", "testing"),
+        ...domains(
+          "engine",
+          "scenarios",
+          "discovery",
+          "defaults",
+          "launch",
+          "testing",
+        ),
         new RegExp(String.raw`/src/extensions/(?!${name}/)[^/\n]+/`, "u"),
       ],
     };
   }),
   {
     entry: "./reports",
-    excluded: domains("scenarios", "discovery"),
+    excluded: domains("engine", "scenarios", "discovery"),
   },
   {
     entry: "./scenarios",
-    excluded: [...domains("discovery"), ...loadedPrinters],
+    excluded: [...domains("engine", "discovery"), ...loadedPrinters],
   },
   {
     entry: "./discovery",
-    excluded: domains("scenarios", "reports"),
+    excluded: domains("engine", "scenarios", "reports"),
   },
   {
     entry: "./testing",
@@ -248,7 +269,8 @@ await runProgram(
     });
 
     test("running a command loads no extension's engine", async () => {
-      const loaded = await listLoaded(`const { command, defaultExtensions, program, runProgram } = ${importOf(".")};
+      const loaded = await listLoaded(`const { command, program, runProgram } = ${importOf(".")};
+const { defaultExtensions } = ${importOf("./extensions")};
 const { version } = ${importOf("./version")};
 
 await runProgram(

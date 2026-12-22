@@ -1,4 +1,4 @@
-import { getRunContext, type ProgramInspector } from "#core";
+import { getRunContext, type ProgramInspector } from "#declarations";
 
 /**
  * The inspector of the running program.

@@ -1,4 +1,4 @@
-import { extension, option } from "#core";
+import { extension, option } from "#declarations";
 import { invocationSeparator } from "#extensions/chain/constants";
 import { isChainable } from "#extensions/chain/utils/isChainable.ts";
 

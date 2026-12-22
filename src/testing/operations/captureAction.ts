@@ -1,4 +1,4 @@
-import { command, program } from "#core";
+import { command, program } from "#declarations";
 import { captureProgram } from "#testing/operations/captureProgram.ts";
 import type { CapturedRun, CaptureSettings } from "#testing/types";
 

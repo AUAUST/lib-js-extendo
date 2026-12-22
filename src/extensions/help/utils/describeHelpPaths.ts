@@ -1,6 +1,6 @@
 import { join } from "@auaust/toolkit/array";
 
-import type { CommandPath } from "#core";
+import type { CommandPath } from "#declarations";
 
 function findVariedIndex(
   first: CommandPath,

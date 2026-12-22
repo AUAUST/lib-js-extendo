@@ -1,4 +1,4 @@
-import { extension, option, type ExtensionDeclaration } from "#core";
+import { extension, option, type ExtensionDeclaration } from "#declarations";
 
 /**
  * Declares the extension printing `value` on `--version`.

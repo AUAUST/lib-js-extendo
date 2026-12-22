@@ -1,6 +1,6 @@
 import { loadHelpText } from "#extensions/help/operations/loadHelpText.ts";
 import { recordHelpFailure } from "#extensions/help/utils/recordHelpFailure.ts";
-import type { ArgumentDeclaration, OptionDeclaration } from "#core";
+import type { ArgumentDeclaration, OptionDeclaration } from "#declarations";
 import type { HelpReading } from "#extensions/help/types";
 
 /**

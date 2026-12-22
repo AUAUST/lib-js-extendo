@@ -1,4 +1,4 @@
-import type { CommandPath, ProgramInspector } from "#core";
+import type { CommandPath, ProgramInspector } from "#declarations";
 
 /**
  * What the help of the command at `path` reads with, `failures` collecting

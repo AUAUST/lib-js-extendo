@@ -1,4 +1,4 @@
-import type { CommandPath } from "#core";
+import type { CommandPath } from "#declarations";
 
 /**
  * A command a help lists apart, at `path`, since its mount's check reports it
