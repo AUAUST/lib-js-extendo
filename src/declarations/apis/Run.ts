@@ -22,7 +22,7 @@ export interface Run {
   enableDebug(): void;
   /**
    * The value `slot` holds for this run, created by its `create` on the run's
-   * first read of it.
+   * first read of it, even one made before `program` exists.
    */
   read<Value>(slot: RunSlot<Value>): Value;
 }

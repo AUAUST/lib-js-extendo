@@ -289,6 +289,47 @@ describe("extension", () => {
     );
   });
 
+  test("fails naming the declarers of one short flag", async () => {
+    const host = option({
+      name: "host",
+      type: "string",
+      short: "h",
+    });
+
+    const sharing = command({
+      name: "cli",
+      options: [host],
+      action: vi.fn(),
+    });
+
+    const repeating = command({
+      name: "cli",
+      options: [
+        host,
+        option({
+          name: "hidden",
+          type: "boolean",
+          short: "h",
+        }),
+      ],
+      action: vi.fn(),
+    });
+
+    const other = extension({ name: "other", options: host });
+
+    expect(await print(sharing, undefined)).toContain(
+      "The cli command and the help extension both declare the -h option",
+    );
+
+    expect(await print(repeating, [])).toContain(
+      "The cli command declares the -h option twice",
+    );
+
+    expect(await print(leaf, [...defaultExtensions, other])).toContain(
+      "The help extension and the other extension both declare the -h option",
+    );
+  });
+
   test("fails naming the extension acting on an option it does not declare", async () => {
     const engine = vi.fn();
 

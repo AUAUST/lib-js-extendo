@@ -4,11 +4,15 @@ import type {
 } from "#declarations";
 import type { ComposedProgram } from "#engine/types";
 
+function listFlags({ name, short }: OptionDeclaration): readonly string[] {
+  return short === undefined ? [`--${name}`] : [`--${name}`, `-${short}`];
+}
+
 /**
  * Indexes `options`, those the command `declaration` accepts, by name.
  *
- * @throws {TypeError} When two share a name, naming the extensions among
- * `owners` declaring them.
+ * @throws {TypeError} When two share a name or a short flag, naming the extensions
+ * among `owners` declaring them.
  * @pure
  */
 export function indexOptions(
@@ -17,27 +21,29 @@ export function indexOptions(
   owners: ComposedProgram["options"],
 ): ReadonlyMap<string, OptionDeclaration> {
   const known = new Map<string, OptionDeclaration>();
+  const declared = new Map<string, OptionDeclaration>();
+
+  function describeDeclarer(option: OptionDeclaration): string {
+    const owner = owners.get(option);
+
+    return owner === undefined
+      ? `${declaration.name} command`
+      : `${owner.name} extension`;
+  }
 
   for (const option of options) {
-    const earlier = known.get(option.name);
+    for (const flag of listFlags(option)) {
+      const earlier = declared.get(flag);
 
-    if (earlier !== undefined) {
-      const owner = owners.get(option);
-      const other = owners.get(earlier);
-
-      if (owner !== undefined) {
-        const declarer = other === undefined
-          ? `${declaration.name} command`
-          : `${other.name} extension`;
-
+      if (earlier !== undefined) {
         throw new TypeError(
-          `The ${declarer} and the ${owner.name} extension both declare the --${option.name} option`,
+          owners.get(earlier) === owners.get(option)
+            ? `The ${describeDeclarer(option)} declares the ${flag} option twice`
+            : `The ${describeDeclarer(earlier)} and the ${describeDeclarer(option)} both declare the ${flag} option`,
         );
       }
 
-      throw new TypeError(
-        `The ${declaration.name} command declares the --${option.name} option twice`,
-      );
+      declared.set(flag, option);
     }
 
     known.set(option.name, option);

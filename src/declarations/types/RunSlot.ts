@@ -5,5 +5,9 @@ import type { Run } from "#declarations/apis";
  * first read of the slot; the slot object itself is its key.
  */
 export interface RunSlot<Value> {
+  /**
+   * Called once: a read while arguments resolve creates the value without
+   * `run.program`, and later reads return that same value.
+   */
   create(run: Run): Value;
 }

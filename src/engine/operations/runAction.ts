@@ -5,12 +5,12 @@ import type { PhaseTimer } from "#engine/apis";
 
 /**
  * Calls the action of the command `invocation` resolved to with its parameters;
- * when it returns a function, or a module whose default export is one,
- * it loaded the action, called in turn with them. A call loading nothing
- * counts as execution.
+ * when it returns a function, or a module whose default export is one, it
+ * loaded the action, called in turn with them. A call loading nothing counts as
+ * execution. An aborted run calls neither.
  *
  * @throws {TypeError} When the action is, or loads a module holding, no function.
- * @throws {unknown} What the action throws.
+ * @throws {unknown} What the action throws, or the abort's reason.
  */
 export async function runAction(
   {
@@ -22,6 +22,10 @@ export async function runAction(
   if (action === undefined) {
     throw new Error(`The ${name} command resolved without an action`);
   }
+
+  const { signal } = getRunContext();
+
+  signal.throwIfAborted();
 
   const start = performance.now();
 
@@ -42,7 +46,7 @@ export async function runAction(
     timer.add(phase, start);
   }
 
-  getRunContext().signal.throwIfAborted();
+  signal.throwIfAborted();
 
   await timer.timeAsync(runPhases.execution, async () => {
     await run?.(...parameters);

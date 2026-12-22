@@ -310,6 +310,25 @@ describe("runProgram", () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
+  test("calls no action once aborted before it starts, inline or loaded", async () => {
+    const run = vi.fn();
+    const load = vi.fn(() => Promise.resolve(run));
+
+    for (const action of [run, load]) {
+      const { exitCode, failure } = await captureProgram(
+        program({ root: command({ name: "program", action }) }),
+        [],
+        { signal: AbortSignal.abort() },
+      );
+
+      expect(exitCode).toBe(130);
+      expect(failure).toBeUndefined();
+    }
+
+    expect(run).not.toHaveBeenCalled();
+    expect(load).not.toHaveBeenCalled();
+  });
+
   test("keeps the failing exit code an aborted action sets", async () => {
     const controller = new AbortController();
 
