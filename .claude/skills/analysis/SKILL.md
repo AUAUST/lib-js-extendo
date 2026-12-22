@@ -1,0 +1,87 @@
+---
+name: analysis
+description: Examine any material for contradictions, gaps, costs and
+  dependencies, to understand a problem, weigh options or settle a design, and
+  deliver the outcome the request needs. Use only when a skill you follow or the
+  user asks for an analyser; never for implementing a decided change, for
+  reviewing a diff or pull request for bugs, or for reviewing planned issues.
+disable-model-invocation: true
+---
+
+<!-- @reference @auaust/engrenage/metalbrain/skills/analysis.md -->
+
+# Analysis
+
+Examine the material your request or brief names by the analysis method in these files and by §Design criteria:
+
+`.claude/skills/analysis/analysis.md`
+
+`.claude/skills/analysis/request-analysis.md`
+
+As the main session, read this file before you start:
+
+`.claude/skills/analysis/main-session.md`
+
+## Design criteria
+
+Judge a design by these criteria, never by its size:
+
+| Criterion    | Met when the design                                                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Purpose      | Places each capability and new member's `purpose` within the `purpose` or Compass of every member holding it, repository and package included       |
+| Ownership    | Gives each concern one owner placed by the structure rule, and each contract one authoritative, explicit definition                                 |
+| Direction    | Depends only on lower layers and foundations, in no cycle, reaching a package, namespace or domain from outside only through its public surface     |
+| Roles        | Fits each module to its role's contract and effect level, keeping execution and each state's lifetime predictable                                   |
+| Simplicity   | Reads without explanation and holds no complexity its concerns do not need; several small pieces never hide a missing abstraction                   |
+| Anticipation | Builds only what a current outcome gains from, locking the work's later items and known follow-ups out of no layer, split or relationship they need |
+| Tooling      | Keeps the project's lint, type and test coverage, extends configuration from its shared source, and leaves no code the work supersedes              |
+
+### Cost
+
+Refines Decision protocol › Weighing a choice: a change's cost of reversal grows with each dependent the repository's checks cannot update in the same change; one in another repository costs a breaking release and a migration there.
+
+Before removing or replacing a part of a package's public contract, or making it meaningless, and before keeping or adding code only to move consumers off a former release, read this file, which decides it:
+
+`.claude/skills/analysis/compatibility.md`
+
+### New structure
+
+Structure is what `.claude/rules/structure.md` places code by, each member's `purpose` and public surface included: read it first. Weigh adding or changing it against placing the code in the existing structure, by the criteria above and:
+
+- **Root.** Giving a concern the owner or abstraction it lacks beats patching each site the gap shows in.
+- **Scope.** A capability outside its host's `purpose` or Compass leaks, whatever it saves now: weigh splitting it out now against leaving it, by each option's cost and dependents; a split not worth its cost yet is prepared, the capability grouped in its own namespace reached only through its public surface.
+
+## Outcome
+
+Deliver the outcome your request implies or requires, in the shape it needs; when the request neither states nor implies one, propose a shape to whoever sent it, or ask. Change code only when your request asks for or implies a change, by `.claude/rules/issues.md` › Applying, read first. A finding no part of the repository owns stays in your report. Reading material outside the repository needs no stop under Environment.
+
+## Report
+
+Unless your brief lists the findings wanted back, report, leaving out empty parts: the concern and its cause, with any reading you doubt beside yours; for a change, the ideal, how far what exists supports it, and its reach; what to adopt now with its premise, and each alternative discarded with the premise it was set aside on; the findings; your questions, by the decision protocol. Name each issue, backlog entry and record you wrote, with what it now holds.
+
+## As a dispatched agent
+
+### Start
+
+- **Briefed a `Base: <sha>` line under worktree isolation.** First check out that commit detached unless on it, then install dependencies offline from the lockfile, errors-only output.
+- **Worktree isolation.** Claude Code refuses compound commands, heredocs and text naming git: run each git command alone.
+
+### Thoroughness
+
+A `Thoroughness:` line, in your brief or a later caller message, sets the ceiling on your work from it on, never a target, over any rule asking for more. On reaching it or a first thoroughness warning, list what remains:
+
+- **All inside your task, or check failures your changes caused, each with its change decided.** Finish that list only.
+- **Otherwise, on work off the list, a fix its check rejects twice or a second warning.** Stop, opening your report with `Thoroughness stop: remainder` when what remains continues an outcome your changes deliver or have begun, a design without code beginning none, otherwise `Thoroughness stop: split`, then your progress report: the changes settled, each half-done one with its files and failing checks, and what remains as whole outcomes, a split's each needing its own **Done when**, order or review.
+
+### Report
+
+Write your report to your brief's `Report:` path, whatever a brief, skill, harness or read-only limit says against writing files; without one, it is your final message. Order it by your brief's findings wanted.
+
+- Send one final message, once every command you started has finished.
+- State each point once, naming each file repo-relative in each point about it, never in a closing list.
+- Briefed a `Walk:` line, or as a merger: one line per point, without the commands you ran, checks that passed or commit hashes.
+- Last, unless your brief or skill orders the parts: what remains and the kind of work it needs, or that nothing does.
+
+In a report file, give each part a `## ` heading. Your final message then names, in at most three sentences, the file, the headings to read and what each holds, those to skip and what comes next; it opens with your report's opening marker, if any, and restates no finding.
+
+<!-- @end -->

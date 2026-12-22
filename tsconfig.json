@@ -1,0 +1,22 @@
+{
+  "extends": "@auaust/engrenage/tsconfig/library.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "paths": {
+      "@auaust/extendo": ["./src/entry.ts"]
+    }
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./src/tsconfig.json"
+    },
+    {
+      "path": "./tests/tsconfig.json"
+    },
+    {
+      "path": "./tooling/tsconfig.json"
+    }
+  ]
+}

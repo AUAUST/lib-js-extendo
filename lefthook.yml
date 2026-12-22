@@ -1,0 +1,26 @@
+pre-commit:
+  commands:
+    engrenage-local:
+      skip:
+        - run: test -n "$CLAUDECODE"
+      run:
+        pnpm --silent --config.verify-deps-before-run=false engrenage gate --staged
+        --defer --everyone
+    engrenage:
+      only:
+        - run: test -n "$CLAUDECODE"
+      run:
+        pnpm --silent --config.verify-deps-before-run=false engrenage gate --staged
+        --defer
+commit-msg:
+  commands:
+    engrenage-local:
+      skip:
+        - run: test -n "$CLAUDECODE"
+      run: pnpm --silent --config.verify-deps-before-run=false engrenage gate
+        --message "{1}" --everyone
+    engrenage:
+      only:
+        - run: test -n "$CLAUDECODE"
+      run: pnpm --silent --config.verify-deps-before-run=false engrenage gate
+        --message "{1}"

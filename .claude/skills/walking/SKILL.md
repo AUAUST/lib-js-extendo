@@ -1,0 +1,130 @@
+---
+name: walking
+description: Walk a planned tree of GitHub issues in order, dispatching each
+  leaf to a worker or debugger, then reviewing and committing it. Use only when
+  the user asks to walk an issue tree.
+disable-model-invocation: true
+---
+
+<!-- @reference @auaust/engrenage/metalbrain/skills/walking.md -->
+
+# Walking
+
+Walk an issue tree in the main session as its walker: route each issue, have new agents deliver the leaves, items (`task` and `problem`) for a worker, debugger or writer, commit each and report. You own sequencing, routing, commits and issues' **Housekeeping**, designing and implementing nothing.
+
+## Modes
+
+The walk request sets them:
+
+- **`pool <K>` or `K = <K>`.** K leaves in flight; 1 when unset.
+- **Plan depth.** 1 by default or with `depth 0` or `depth 1`, nested plans set aside; `depth <n>`, 2 with `and direct children` or `and child plans`; `all` with `deep`, `deeply` or `traverse`.
+- **`autonomous`.** Read this file before the first `walk check` and after each compaction:
+
+`.claude/skills/walking/autonomous.md`
+
+## Handling table
+
+Run `pnpm metalbrain planning walk check <issue> --depth <plan depth>` at the start and after each commit, consultant return, debugger write-up and dropped leaf, never in between. Its ready set names each issue actionable in turn with its agent, `orchestrator` naming you.
+
+On a leaf of another registered repository, a foreign leaf, or a report opening with `Linked defect:`, first read this file, which replaces each step here it covers:
+
+`.claude/skills/walking/cross-repository.md`
+
+Handle each issue by the first matching case; every issue ordered after a set-aside one waits:
+
+- **Ready, beside `orchestrator`.** Apply its **Housekeeping** (§Housekeeping).
+- **Ready, its title naming agent instructions.** Leave it for §Instruction pass, whatever agent is named.
+- **Ready.** Dispatch the agent named beside it, at the effort §Agent limits gives for its `complexity`, otherwise none.
+- **`blockers` `drafting`.** Drafted in `.ai/issues/`, set aside; otherwise ask the user whether to clear the claim, and on yes run `pnpm metalbrain planning issue release` on it.
+- **`blockers` `awaitingOthers` or `delayed`, an open blocked-by issue, or foreign and unlinked.** Set aside and report.
+- **Open Planning under `Planning due:`, `outdated`, other structure findings, or a `resource` or `idea` in the tree.** Set aside; send it to the consultant.
+- **Open Questions.** Set aside; batch them to the user.
+
+## Dispatching
+
+Before the first `walk check` and after each compaction, read these files, the walked branch being the working branch:
+
+`.claude/skills/walking/worktree-dispatch.md`
+
+`.claude/skills/walking/dispatching.md`
+
+- Keep up to K briefs in flight, each on a new agent, never holding issue or plan content, adding `Walk: <walked issue>`, and `Concurrent: <leaf>` per leaf in flight sharing a `walk check` `Model:` section.
+- Commit a completion unreviewed: the boundary merger reviews it.
+- Send the consultant, never acting on an issue yourself, each point of a report at odds with an issue or the plan or calling for work they do not hold: one a completion names before committing it, any other before dispatching work resting on it. Accept other deviations into the walk record.
+- **Scope stop**, a report opening with `Scope stop:`. Send its path to the consultant; once handled, commit the leaves it reports closed (§Commit), then drop the rest (`worktree-dispatch.md` › Dropping work) from that commit.
+- **`Thoroughness stop: remainder`.** Make the handover commit (§Commit), send the consultant, unless ready, the leaf joining the remainder, naming both, then brief, all by `dispatching.md` › Thoroughness levels.
+- **`Thoroughness stop: split`.** Make the handover commit, then send the report's path to the consultant, which splits the leaf; one listing a single outcome, brief again by `dispatching.md`.
+- **Light gap**, an action the instructions already decide. Resume the agent once with it; refused again, name it in the commit line and brief it to the next boundary merger, never asking the user.
+
+## Commit
+
+1. When the closing commit will close a nested plan, first have the consultant move that plan's facts worth keeping.
+2. Commit the leaf by `worktree-dispatch.md` › Committing work: the closing commit, under the git rules, closing each leaf the report gives as closed and each segment or parent it completes but the walked issue. Run no checks before it: the commit gate runs them.
+3. Run `walk check` and refill the pool, unless the commit closes a boundary: §Boundary reviews first.
+4. Send the user one commit line: issue · consequences · decisions and deviations; never re-send one.
+
+A handover commit: steps 2 to 4 with `Towards`, closing nothing.
+
+## Walk record
+
+Keep `.ai/handoffs/walk-<walked issue>.md` for the user's review, adding as they arise each decision the consultant settled or revised, with premise, alternative and defeated premise; each other point sent to it, with where it went; each accepted deviation; each fact the walk revealed worth knowing.
+
+## Housekeeping
+
+Apply an issue's **Housekeeping** in the walked checkout by this file, its commit by §Commit; on a failing step or refused commit, set it aside and send the consultant the step and output:
+
+`.claude/skills/walking/housekeeping.md`
+
+## After a debugger
+
+- **Fixed.** Commit it as any leaf.
+- **Written up.** Its diff, if any, as a handover commit; `walk check` routes each issue it wrote.
+- **Blocked.** Its questions to the consultant when the plan may settle them, else to the user.
+
+## Instruction pass
+
+Once nothing else is ready or in flight, run Instruction maintenance's end-of-work step on every issue left for it and every change the walk's reports ask for; commit its work as a leaf's, closing those issues.
+
+## Boundary reviews
+
+A boundary: a commit closing a segment, a nested plan, or the top `task` or `problem` of a task tree; and the walk's end, the walked plan's close.
+
+1. Dispatch a new merger under the merging skill in the main checkout, briefed as merging §Review states with the whole range since the previous review or the walk's start, unless no leaf's work landed in it.
+2. Send its plan findings to the consultant.
+3. Commit its work by §Commit, steps 2 to 4, closing nothing but, at the walk's end, the walked issue: unless the consultant added an issue under it, after §Commit, step 1, even when empty.
+4. Dispatch nothing ordered after the boundary, and commit no other leaf, until that commit lands.
+
+## Consultant
+
+- Start the `consultant` on first need, briefed with the plan's reference. Call it only where this skill sends it work, for a blocked report the issue does not answer, an issue no case fits or whose **Questions** stay open with issues waiting, or an architecture review the user asks for, in their words.
+- Send it the issues routed to it in tree order, a foreign one with its linked checkout path, naming the pool's free slots, at least one, and `no leaf in flight` when none is. When it returns, dispatch what it made ready, then resume it for the pending ones and those routed since.
+- Resume a blocked agent with what it settles, answering nothing from code yourself; batch what it returns for the user with its findings and recommendations.
+- Resume the same consultant, once it returns. Start a new one only when a segment closes or the hook refuses the resume, never on your estimate of its context, briefed as the first plus its last report's path.
+
+## Agent limits
+
+| Agent        | Default effort | Effort by complexity            | Fresh up to  |
+| ------------ | -------------- | ------------------------------- | ------------ |
+| `worker`     | medium         | none                            | no limit     |
+| `debugger`   | medium         | `trivial`: low, `complex`: high | no limit     |
+| `writer`     | medium         | `trivial`: low, `complex`: high | no limit     |
+| `merger`     | medium         | none                            | 100k context |
+| `consultant` | medium         | none                            | 100k context |
+
+## Holds, stops and restarts
+
+Before a walk's first dispatch, holding a leaf's work, and stopping with leaves uncommitted, read this file:
+
+`.claude/skills/walking/stops.md`
+
+## Context
+
+- Read only `walk check` output, final messages, the report parts you act on, **Housekeeping** and what its steps name, the listings `stops.md` names, the walk record and the pending log.
+- Message the user only with the commit lines, held work, set-aside issues, questions and the final report.
+- After a compaction, rebuild your state from `walk check`, the commits, the walk record, the hold branches, the pending log and each consultant's and merger's latest report.
+
+## Report
+
+Once no leaf is in flight and the ready set is empty: the table of walked leaves from the walk's commits; each merger run's findings and where each went; what is set aside, pending or blocked, and why, with each hold branch; the walk's runs from `pnpm metalbrain agents stats`; the walk record's path.
+
+<!-- @end -->
