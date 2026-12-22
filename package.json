@@ -1,6 +1,6 @@
 {
   "name": "@auaust/extendo",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Commands, runs and output for any program: a small engine and the parts each program picks, replaces or adds.",
   "repository": {
     "type": "git",
