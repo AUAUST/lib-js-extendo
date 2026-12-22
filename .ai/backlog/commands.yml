@@ -6,17 +6,3 @@ entries:
       - src/core/declarers/command.ts
     want: each inline parameter typed by its own declaration
     created: 2026-12-22T02:44:39Z
-  - id: BL-e1e9c9
-    title: Every start loads leven, which only name suggestions use
-    sites:
-      - src/core/utils/suggestName.ts
-    want: leven loaded once a name is unknown
-    created: 2026-12-22T02:44:42Z
-  - id: BL-2d438e
-    title: "Captured runs differ from printed ones: no completion duration, one reporter for every chained invocation"
-    sites:
-      - src/testing/operations/captureProgram.ts
-    want: A captured run reports the entries its output would print, each invocation through its own reporter
-    facts:
-      - captureProgram opens its own output, whose fork returns the same reporter, bypassing the timing scenarioOutput adds (captureProgram.ts, scenarioOutput.ts)
-    created: 2026-12-22T03:33:33Z
