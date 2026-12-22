@@ -1,4 +1,3 @@
-import { isFunction } from "@auaust/toolkit";
 import { defined, freeze } from "@auaust/toolkit/object";
 
 import { CommandUsageError } from "#core/errors/CommandUsageError.ts";
@@ -18,7 +17,6 @@ import type {
   Resolution,
   ResolutionSettings,
   RunResolution,
-  SplitEngine,
 } from "#core/types";
 
 /**
@@ -92,11 +90,7 @@ export async function resolveChain(
     options,
   } = await composeProgram(program, settings, readCommandMemory());
 
-  const splitter = await loadLazy<SplitEngine>({
-    load() {
-      return isFunction(engine) ? engine() : engine;
-    },
-  });
+  const splitter = await loadLazy(engine);
 
   const split = splitter.split(args);
   const [only = [], ...others] = split;

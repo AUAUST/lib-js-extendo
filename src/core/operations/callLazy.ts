@@ -10,6 +10,7 @@ import { loadLazy } from "#core/utils/loadLazy.ts";
  * the call loaded nothing, having done the work itself.
  * @throws {TypeError} When it is, or loads a module holding, no function,
  * naming it as `described`.
+ * @throws {TypeError} When it loads a module without a default export.
  * @throws {unknown} What the call throws.
  */
 export async function callLazy(
@@ -21,11 +22,11 @@ export async function callLazy(
     ? lazy(...parameters)
     : lazy);
 
-  const loaded = await loadLazy<unknown>({
-    load() {
-      return returned;
-    },
-  });
+  if (isFunction(returned)) {
+    return returned;
+  }
+
+  const loaded = await loadLazy(returned);
 
   if (isFunction(loaded)) {
     return loaded;
@@ -37,7 +38,7 @@ export async function callLazy(
     get(loaded, "default") !== undefined
   ) {
     throw new TypeError(
-      `${described} loads neither a function nor a module whose default or only export is one`,
+      `${described} loads neither a function nor a module whose default export is one`,
     );
   }
 }

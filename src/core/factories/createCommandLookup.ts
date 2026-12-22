@@ -1,4 +1,3 @@
-import { isFunction } from "@auaust/toolkit";
 import { join, partition } from "@auaust/toolkit/array";
 import { getOrSet } from "@auaust/toolkit/maplike";
 import { freeze } from "@auaust/toolkit/object";
@@ -51,11 +50,7 @@ async function loadMount(
   let loaded: unknown;
 
   try {
-    loaded = await loadLazy<unknown>({
-      load() {
-        return isFunction(mount.load) ? mount.load() : mount.load;
-      },
-    });
+    loaded = await loadLazy(mount.load);
   } catch (error) {
     throw new Error(`${described} failed to load from ${mount.origin}`, {
       cause: error,

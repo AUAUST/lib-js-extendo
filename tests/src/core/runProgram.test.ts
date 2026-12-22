@@ -211,6 +211,27 @@ describe("runProgram", () => {
     expect(slot.create).toHaveBeenCalledTimes(2);
   });
 
+  test("creates a slot's value once per run when it is undefined", async () => {
+    const slot: RunSlot<undefined> = { create: vi.fn() };
+
+    const declared = program({
+      root: command({
+        name: "program",
+        action() {
+          const { run } = getRunContext();
+
+          run.read(slot);
+          run.read(slot);
+        },
+      }),
+    });
+
+    const { exitCode } = await captureProgram(declared, []);
+
+    expect(exitCode).toBe(0);
+    expect(slot.create).toHaveBeenCalledTimes(1);
+  });
+
   test.each([
     ["stdout", process.stdout],
     ["stderr", process.stderr],

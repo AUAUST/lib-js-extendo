@@ -259,7 +259,7 @@ describe("command", () => {
 
     await expect(run(leaf, "leaf")).rejects.toThrow(
       new TypeError(
-        "The action of the leaf command loads neither a function nor a module whose default or only export is one",
+        "The action of the leaf command loads neither a function nor a module whose default export is one",
       ),
     );
   });
@@ -458,6 +458,7 @@ describe("command subcommands", () => {
   test("rejects an options loader resolving to a plain object", async () => {
     const leaf = command({
       name: "leaf",
+      // @ts-expect-error a plain object is no option
       options: [() => Promise.resolve({})],
       action: () => Promise.resolve(() => {}),
     });

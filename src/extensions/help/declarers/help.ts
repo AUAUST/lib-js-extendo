@@ -32,8 +32,12 @@ export const help = extension({
       }),
     ],
     annotations: [annotation<ChainNotes>("chain").write({ chainable: false })],
-    action() {
-      return import("#extensions/help/operations/printPathHelp.ts");
+    async action() {
+      const {
+        printPathHelp,
+      } = await import("#extensions/help/operations/printPathHelp.ts");
+
+      return printPathHelp;
     },
   }),
   takeOver: {
@@ -41,8 +45,12 @@ export const help = extension({
     answersFailure({ unnamed }) {
       return unnamed;
     },
-    engine() {
-      return import("#extensions/help/operations/printReachedHelp.ts");
+    async engine() {
+      const {
+        printReachedHelp,
+      } = await import("#extensions/help/operations/printReachedHelp.ts");
+
+      return printReachedHelp;
     },
   },
 });

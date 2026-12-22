@@ -75,11 +75,7 @@ export function createSourceReader(): SourceReader {
   /** @effectful */
   function load(lazy: unknown, path?: CommandPath): Promise<unknown> {
     if (!isFunction(lazy)) {
-      return loadLazy<unknown>({
-        load: () => {
-          return lazy;
-        },
-      });
+      return loadLazy(lazy);
     }
 
     const calls = getOrSet(called, lazy, () => {
@@ -87,11 +83,10 @@ export function createSourceReader(): SourceReader {
     });
 
     return getOrSet(calls, join(path ?? [], " "), () => {
-      return loadLazy<unknown>({
-        load: () => {
-          return path === undefined ? lazy() : lazy(path);
-        },
-      });
+      return loadLazy<unknown, unknown[]>(
+        lazy,
+        ...(path === undefined ? [] : [path]),
+      );
     });
   }
 

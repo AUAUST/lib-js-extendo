@@ -19,3 +19,13 @@ entries:
     tried: Relocating each moved file of one entry in turn
     stopped: Each write is refused for the other stale site; set both with backlog update --sites
     created: 2026-12-22T03:40:52Z
+  - id: FR-629d93
+    subject: zsh globbing of an unquoted --include option
+    tried: grep -r --include=* over src and tests
+    stopped: zsh refused the unmatched glob, twice; dropped or quoted the option
+    created: 2026-12-22T03:47:49Z
+  - id: FR-c9e13d
+    subject: auaust/import-effect-hints counts one passed import twice
+    tried: selecting an effectful export by name in a declarer, then returning it
+    stopped: the rule warns on both the destructuring and the return; left as is
+    created: 2026-12-22T03:47:53Z

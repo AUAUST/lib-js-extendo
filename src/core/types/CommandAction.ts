@@ -4,7 +4,7 @@ import type { Loadable } from "#core/types/Loadable.ts";
 
 /**
  * A command's action given its parameters, or what loads it: a function called
- * with them that returns the action to call with them again.
+ * with them that returns the action, a `Loadable`, to call with them again.
  */
 export type CommandAction<Parameters extends readonly unknown[]> =
   | MaybePromise<

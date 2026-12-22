@@ -1,3 +1,5 @@
+import { getOrSet } from "@auaust/toolkit/maplike";
+
 import type { Run } from "#core/apis";
 import type { RunSlot } from "#core/types";
 import type { Reporter } from "#reports";
@@ -15,15 +17,9 @@ export function createRun({
   const values = new Map<RunSlot<unknown>, unknown>();
 
   function read<Value>(slot: RunSlot<Value>): Value {
-    if (values.has(slot)) {
-      return values.get(slot) as Value;
-    }
-
-    const value = slot.create(run);
-
-    values.set(slot, value);
-
-    return value;
+    return getOrSet(values, slot, () => {
+      return slot.create(run);
+    }) as Value;
   }
 
   const run: Run = {

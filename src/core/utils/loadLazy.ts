@@ -1,12 +1,12 @@
-import { isObject } from "@auaust/toolkit";
+import { isFunction, isObject } from "@auaust/toolkit";
+import { join } from "@auaust/toolkit/array";
 import { getOwn, keys } from "@auaust/toolkit/object";
-import type { MaybePromise } from "@auaust/toolkit/types";
 
-import type { Loadable } from "#core/types";
+import type { Lazy, Loadable } from "#core/types";
 
 function isModuleNamespace<T>(
   loaded: Loadable<T>,
-): loaded is { readonly [name: string]: T } {
+): loaded is { readonly default: T } {
   if (Object.prototype.toString.call(loaded) === "[object Module]") {
     return true;
   }
@@ -15,20 +15,18 @@ function isModuleNamespace<T>(
 }
 
 /**
- * The value `lazy` loads, unwrapping a module namespace, native or marking
- * `__esModule`, to its `default` export, else its only export.
+ * The value `lazy` loads, called with `parameters` when it is a function; a
+ * module namespace, native or marking `__esModule`, gives its default export.
  *
- * @throws {TypeError} When a namespace has no `default` export and several
- * exports or none.
+ * @throws {TypeError} When a namespace has no default export.
  */
-export async function loadLazy<T>(lazy: {
-  /**
-   * Loads the value, selecting its export by name:
-   * `const { name } = await import("…"); return name;`.
-   */
-  load(): MaybePromise<Loadable<T>>;
-}): Promise<T> {
-  const loaded = await lazy.load();
+export async function loadLazy<T, Parameters extends readonly unknown[] = []>(
+  lazy: Lazy<T, Parameters>,
+  ...parameters: Parameters
+): Promise<T> {
+  const loaded: Loadable<T> = await (isFunction(lazy)
+    ? lazy(...parameters)
+    : lazy);
 
   if (!isModuleNamespace(loaded)) {
     return loaded;
@@ -36,18 +34,11 @@ export async function loadLazy<T>(lazy: {
 
   const names = keys(loaded);
 
-  if (names.includes("default")) {
-    return loaded.default;
-  }
-
-  // @debt infers the value from the namespace's export count, which bundling does not preserve (rolldown 1.3 leaves dead internal exports on lazily loaded chunks); kept only for third-party loaders until they select their export by name
-  const [name, ...others] = names;
-
-  if (name === undefined || others.length > 0) {
+  if (!names.includes("default")) {
     throw new TypeError(
-      `A lazy loader must load a module with a default export or exactly one export; it exports ${names.length === 0 ? "nothing" : names.join(", ")}`,
+      `A lazily loaded module exporting ${names.length === 0 ? "nothing" : join(names, ", ")} has no default export: export its value as default, or select the export by name in the loader, as in \`const { name } = await import("…"); return name;\``,
     );
   }
 
-  return loaded[name];
+  return loaded.default;
 }

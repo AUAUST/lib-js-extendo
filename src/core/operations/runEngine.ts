@@ -3,7 +3,7 @@ import type { ExtensionDeclaration, Lazy } from "#core/types";
 
 /**
  * Calls `engine`, one of `extension`, with `request`; when it returns a function,
- * or a module exporting one, it loaded the engine, called in turn.
+ * or a module whose default export is one, it loaded the engine, called in turn.
  *
  * @throws {TypeError} When the engine is, or loads a module holding, no function.
  * @throws {unknown} What the engine throws.

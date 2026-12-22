@@ -6,8 +6,9 @@ import type { Resolution } from "#core/types";
 
 /**
  * Calls the action of the command `invocation` resolved to with its parameters;
- * when it returns a function, or a module exporting one, it loaded the action,
- * called in turn with them. A call loading nothing counts as execution.
+ * when it returns a function, or a module whose default export is one,
+ * it loaded the action, called in turn with them. A call loading nothing
+ * counts as execution.
  *
  * @throws {TypeError} When the action is, or loads a module holding, no function.
  * @throws {unknown} What the action throws.

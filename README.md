@@ -129,6 +129,8 @@ await runProgram(demo, {
 
 An extension splits a run into several, sets its verbosity or scenario, answers instead of the command, or reports once it ends. Give its `engine` as a function importing it to load it only once triggered.
 
+Whatever loads lazily takes a module by its default export: a loader selects any other export by name, as `greet` does above.
+
 ## Test it
 
 ```ts
