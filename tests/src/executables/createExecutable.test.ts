@@ -1,8 +1,12 @@
 import { text } from "node:stream/consumers";
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
-import { createExecutable } from "@auaust/extendo/executables";
+import {
+  createExecutable,
+  type ExecutableCall,
+} from "@auaust/extendo/executables";
+import { fakeExecutables } from "@auaust/extendo/testing";
 
 const node = createExecutable(process.execPath, { args: ["-e"] });
 
@@ -75,6 +79,45 @@ describe("createExecutable", () => {
     ).resolves.toMatchObject({
       stdout: ",2\n",
     });
+  });
+
+  test("keeps the default of each option given as undefined", async () => {
+    const defaults = {
+      cwd: "/",
+      env: { FIRST: "1" },
+      signal: new AbortController().signal,
+      input: "text",
+      stdio: "pipe",
+      passing: [3],
+      async attach() {},
+    } as const;
+
+    const respond = vi.fn((_call: ExecutableCall) => {
+      return { exitCode: 3 };
+    });
+
+    await fakeExecutables(respond, () => {
+      return createExecutable("extendo-missing", {
+        args: undefined,
+        ...defaults,
+      })([], {
+        cwd: undefined,
+        env: undefined,
+        signal: undefined,
+        input: undefined,
+        stdio: undefined,
+        passing: undefined,
+        attach: undefined,
+      });
+    });
+
+    expect(respond.mock.lastCall).toStrictEqual([
+      {
+        command: "extendo-missing",
+        args: [],
+        options: defaults,
+      },
+    ]);
   });
 
   test("throws on an exit code outside those passing, holding both outputs", async () => {

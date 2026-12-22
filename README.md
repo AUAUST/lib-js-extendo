@@ -194,6 +194,17 @@ test("finds no missing tag", async () => {
 
 A program left without an answer fails the test. `attach` is not called: an answer may call it, with a child of its own.
 
+An answer may also run the real program, whose result or failure reaches the tested code:
+
+```ts
+import { createExecutable } from "@auaust/extendo/executables";
+
+await fakeExecutables(
+  ({ command, args, options }) => createExecutable(command)(args, options),
+  () => findTag("v1"),
+);
+```
+
 ## Entries
 
 | Entry                                                              | Holds                                                                |

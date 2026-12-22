@@ -1,6 +1,9 @@
 import { expect, test, vi } from "vitest";
 
-import { createExecutable } from "@auaust/extendo/executables";
+import {
+  createExecutable,
+  type ExecutableCall,
+} from "@auaust/extendo/executables";
 import { fakeExecutables } from "@auaust/extendo/testing";
 
 vi.resetModules();
@@ -29,6 +32,61 @@ test("answers for a program without starting it, given its whole call", async ()
     args: ["first", "second"],
     options: { input: "text" },
   });
+});
+
+test("takes an answer's undefined members as absent", async () => {
+  await expect(
+    fakeExecutables(
+      () => {
+        return {
+          exitCode: undefined,
+          signal: undefined,
+          stdout: undefined,
+          stderr: undefined,
+          unstarted: undefined,
+        };
+      },
+      () => missing(),
+    ),
+  ).resolves.toStrictEqual({
+    exitCode: 0,
+    stdout: "",
+    stderr: "",
+  });
+});
+
+function runCalled({ command, args, options }: ExecutableCall) {
+  return createExecutable(command)(args, options);
+}
+
+test("lets an answer run the program, whose result and failure reach the caller", async () => {
+  const node = createExecutable(process.execPath, { args: ["-p"] });
+
+  await expect(
+    fakeExecutables(runCalled, () => node(["'ran'"])),
+  ).resolves.toMatchObject({ stdout: "ran\n" });
+
+  await expect(
+    fakeExecutables(runCalled, () => node(["process.exit(3)"])),
+  ).rejects.toMatchObject({
+    name: "ExecutableError",
+    reason: "exited",
+    exitCode: 3,
+  });
+});
+
+test("runs an answer's own programs through the double around its own", async () => {
+  const respond = vi.fn(() => {
+    return { stdout: "outer" };
+  });
+
+  await expect(
+    fakeExecutables(respond, () => {
+      return fakeExecutables(runCalled, () => missing());
+    }),
+  ).resolves.toMatchObject({ stdout: "outer" });
+
+  expect(respond).toHaveBeenCalledOnce();
 });
 
 const unstarted = new Error("spawn ENOENT");

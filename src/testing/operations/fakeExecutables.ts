@@ -7,24 +7,26 @@ import {
   type ExecutableCall,
 } from "#executables";
 
+// @debt a real program's failure `respond` lets through is no instance of the caller's `ExecutableError` when another copy of the library runs the caller
 /**
- * Runs `run` with `respond` answering for each program it runs, whichever copy
- * of the library runs it, in place of a process: exit codes and failures reach
- * the caller as a process's do. `attach` is not called; `respond` may call it
- * with a child of its own.
+ * Runs `run` with `respond` answering for its programs, whichever copy of the
+ * library runs them, failures included. `respond` runs outside this double:
+ * its programs are real, or answered by an enclosing one. Only `respond`
+ * may call `attach`.
  *
- * @throws {Error} When `respond` gives no answer for a program, even if the code
- * running it caught that failure.
+ * @throws {Error} When `respond` gives no answer, even if `run` caught that.
  * @throws {unknown} What `run` throws.
  */
 export async function fakeExecutables<Result>(
   respond: (call: ExecutableCall) => MaybePromise<ExecutableAnswer | undefined>,
   run: () => Promise<Result>,
 ): Promise<Result> {
+  const answers = getExecutableAnswers();
+  const outer = answers.getStore();
   const unanswered = new AbortController();
 
   async function answer(call: ExecutableCall): Promise<ExecutableAnswer> {
-    const given = await respond(call);
+    const given = await answers.run(outer, respond, call);
 
     if (given !== undefined) {
       return given;
@@ -40,7 +42,7 @@ export async function fakeExecutables<Result>(
   }
 
   try {
-    return await getExecutableAnswers().run(answer, run);
+    return await answers.run(answer, run);
   } finally {
     unanswered.signal.throwIfAborted();
   }

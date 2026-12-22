@@ -1,3 +1,5 @@
+import { defined } from "@auaust/toolkit/object";
+
 import { getExecutableAnswers } from "#executables/operations/getExecutableAnswers.ts";
 import { runProcess } from "#executables/operations/runProcess.ts";
 import { isStdinPiped } from "#executables/utils/isStdinPiped.ts";
@@ -34,8 +36,9 @@ async function runCall(call: ExecutableCall): Promise<ExecutableResult> {
 }
 
 /**
- * A function running `command`, a program's name or path, its arguments following
- * those of `defaults` and its options each replacing the default one.
+ * A function running `command`, a program's name or path, its arguments
+ * following those of `defaults` and its options each replacing the default
+ * one unless `undefined`.
  *
  * @throws {ExecutableError} From a call, when the program does not start, is
  * killed, or exits with a code outside `passing`.
@@ -51,14 +54,14 @@ export function createExecutable(
     /**
      * The arguments before those of each call.
      */
-    readonly args?: readonly string[];
+    readonly args?: readonly string[] | undefined;
   } = {},
 ): Executable {
   return (args = [], options = {}) => {
     return runCall({
       command,
       args: [...leading, ...args],
-      options: { ...defaults, ...options },
+      options: { ...defined(defaults), ...defined(options) },
     });
   };
 }

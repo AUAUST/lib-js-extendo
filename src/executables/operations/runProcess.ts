@@ -37,10 +37,8 @@ function awaitClose(child: ChildProcess): Promise<ExecutableAnswer> {
       resolve({
         stdout,
         stderr,
-        ...defined({
-          exitCode: exitCode ?? undefined,
-          signal: signal ?? undefined,
-        }),
+        exitCode: exitCode ?? undefined,
+        signal: signal ?? undefined,
       });
     });
   });

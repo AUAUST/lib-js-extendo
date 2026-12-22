@@ -1,5 +1,6 @@
 taps:
   - {id: IL-506b1c, at: 2026-12-22T19:54:43Z}
+  - {id: IL-0fbdb8, at: 2026-12-22T21:17:20Z, note: main session shaping three issues ran gh issue view first; the hook refused it}
 entries:
   - id: IL-637101
     subject: secrets printed to output
@@ -31,3 +32,18 @@ entries:
     happened: ran gh issue view for issue 10; the hook refused it
     expected: issue read through pnpm metalbrain planning issue read
     created: 2026-12-22T20:00:27Z
+  - id: IL-0fbdb8
+    subject: reading issues through gh
+    happened: ran gh issue view for three issues while investigating the executables adoption; the hook refused it
+    expected: pnpm metalbrain planning issue read
+    created: 2026-12-22T20:46:50Z
+  - id: IL-51818a
+    subject: overriding core.hooksPath in a git command
+    happened: passed git -c core.hooksPath=/dev/null to a git status in a disposable copy; the hook refused it
+    expected: no hook override, in a disposable copy either
+    created: 2026-12-22T20:46:53Z
+  - id: IL-3ad7d7
+    subject: reading an issue through gh
+    happened: a debugger ran gh issue view, refused by the hook
+    expected: pnpm metalbrain planning issue read
+    created: 2026-12-22T21:19:56Z

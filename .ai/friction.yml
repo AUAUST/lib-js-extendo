@@ -14,6 +14,9 @@ taps:
   - {id: FR-0628da, at: 2026-12-22T19:54:41Z, note: "npm view in a batch refused likewise, dropping the batch"}
   - {id: FR-0628da, at: 2026-12-22T20:11:10Z, note: reading an issue with gh issue view}
   - {id: FR-2c76ef, at: 2026-12-22T20:15:54Z, note: unquoted --include=*.md again}
+  - {id: FR-e9b27e, at: 2026-12-22T20:47:33Z, note: unquoted zsh words}
+  - {id: FR-0628da, at: 2026-12-22T21:18:52Z, note: reading issues with gh issue view}
+  - {id: FR-629d93, at: 2026-12-22T21:18:54Z, note: unquoted glob in zsh}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -140,3 +143,8 @@ entries:
     tried: an unquoted --include=* and a bare ======= separator
     stopped: zsh expanded both; quoted or reworded them
     created: 2026-12-22T20:01:38Z
+  - id: FR-c0dccc
+    subject: unguarded variable in rm
+    tried: rm "$T/$r/file" in a loop over a disposable copy
+    stopped: the safety check refused the whole command; dropped the removal
+    created: 2026-12-22T20:46:53Z
