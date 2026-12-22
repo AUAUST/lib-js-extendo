@@ -4,25 +4,15 @@ import type { Printer } from "#reports";
 import type { ScenarioPrinters } from "#scenarios/types";
 
 /**
- * Loads the printer `bindings` bind to `scenario`, else the one `scenarios`
- * declares for it.
+ * Loads the printer `scenarios` declares for `scenario`.
  *
- * @throws {Error} When neither has a printer for `scenario`.
+ * @throws {Error} When it declares none.
  */
 export async function loadScenarioPrinter(
   scenario: string,
-  {
-    scenarios,
-    bindings,
-  }: {
-    scenarios: ScenarioPrinters;
-    bindings?: ScenarioPrinters | undefined;
-  },
+  scenarios: ScenarioPrinters,
 ): Promise<Printer> {
-  const load = (
-    (bindings === undefined ? undefined : getOwn(bindings, scenario)) ??
-    getOwn(scenarios, scenario)
-  );
+  const load = getOwn(scenarios, scenario);
 
   if (load === undefined) {
     throw new Error(`The scenario ${scenario} has no printer`);

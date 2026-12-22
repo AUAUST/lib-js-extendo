@@ -1,20 +1,14 @@
 import type { Lazy } from "#core/types/Lazy.ts";
 
-interface SourceIterable<
+interface SourceList<
   T,
   Parameters extends readonly unknown[],
-> extends Iterable<Source<T, Parameters>> {}
-
-interface AsyncSourceIterable<
-  T,
-  Parameters extends readonly unknown[],
-> extends AsyncIterable<Source<T, Parameters>> {}
+> extends ReadonlyArray<Source<T, Parameters>> {}
 
 /**
- * A `Lazy` of one item, or of an iterable or async iterable of items and
- * further sources.
+ * A `Lazy` of one item, or of a list of items and further sources.
  */
 export type Source<T, Parameters extends readonly unknown[] = []> = Lazy<
-  T | SourceIterable<T, Parameters> | AsyncSourceIterable<T, Parameters>,
+  T | SourceList<T, Parameters>,
   Parameters
 >;

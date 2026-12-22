@@ -5,7 +5,7 @@ import { capitalize } from "@auaust/toolkit/string";
 
 import { isCommandEntry } from "#core/utils/isCommandEntry.ts";
 import { isCommandSource } from "#core/utils/isCommandSource.ts";
-import type { SourceList, SourceWalker } from "#core/apis";
+import type { SourceWalker } from "#core/apis";
 import type {
   CommandEntry,
   CommandMemory,
@@ -21,7 +21,7 @@ type Expansion =
   | {
       readonly kind: "list";
       readonly origin: Origin;
-      readonly list: SourceList;
+      readonly list: readonly unknown[];
       /**
        * The source answering for one name instead of its list.
        */
@@ -64,11 +64,7 @@ function listSource(source: CommandSource, origin: Origin): Expansion {
       reserved: origin.reserved,
       key: source,
     },
-    list: {
-      at(index) {
-        return index === 0 ? { value: source.commands } : undefined;
-      },
-    },
+    list: [source.commands],
     ...(source.find !== undefined && { finder: source }),
   };
 }
@@ -122,22 +118,22 @@ export function createSourceWalker(
     }
 
     try {
-      const opened = await (isArray(source)
-        ? reader.open(source)
-        : track(() => {
-            return reader.open(source);
-          }));
+      const value = isArray(source)
+        ? source
+        : await track(() => {
+            return reader.load(source);
+          });
 
-      if (opened.kind === "list") {
+      if (isArray(value)) {
         return {
           kind: "list",
           origin,
-          list: opened.list,
+          list: value,
         };
       }
 
-      if (isCommandEntry(opened.value) || isCommandSource(opened.value)) {
-        return await expand(opened.value, origin, path);
+      if (isCommandEntry(value) || isCommandSource(value)) {
+        return await expand(value, origin, path);
       }
     } catch (error) {
       return fail(error, origin, path);
@@ -161,29 +157,23 @@ export function createSourceWalker(
 
     const { origin, list, finder } = expansion;
 
-    try {
-      if (finder !== undefined) {
-        const entry = await ask(finder, name);
-
-        if (entry !== undefined) {
-          yield {
-            kind: "entry",
-            entry,
-            origin,
-          };
-        }
-
-        return;
+    if (finder === undefined) {
+      for (const child of list) {
+        yield* walk(child, origin, path, name);
       }
 
-      for (let index = 0; ; index += 1) {
-        const child = await list.at(index);
+      return;
+    }
 
-        if (child === undefined) {
-          return;
-        }
+    try {
+      const entry = await ask(finder, name);
 
-        yield* walk(child.value, origin, path, name);
+      if (entry !== undefined) {
+        yield {
+          kind: "entry",
+          entry,
+          origin,
+        };
       }
     } catch (error) {
       yield fail(error, origin, path);
@@ -203,23 +193,12 @@ export function createSourceWalker(
     }
 
     const { origin, list } = expansion;
-    const pending: Promise<readonly Step[]>[] = [];
 
-    try {
-      for (let index = 0; ; index += 1) {
-        const child = await list.at(index);
-
-        if (child === undefined) {
-          break;
-        }
-
-        pending.push(collect(child.value, origin, path));
-      }
-    } catch (error) {
-      pending.push(Promise.resolve([fail(error, origin, path)]));
-    }
-
-    const steps = await Promise.all(pending);
+    const steps = await Promise.all(
+      list.map((child) => {
+        return collect(child, origin, path);
+      }),
+    );
 
     return steps.flat();
   }

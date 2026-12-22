@@ -68,7 +68,7 @@ export async function captureProgram(
       return Promise.resolve({
         reporter: report(readStart),
         print: printer.print,
-        fork: (request) => Promise.resolve(report(request.readStart)),
+        fork: (request) => report(request.readStart),
         finish() {},
       });
     },

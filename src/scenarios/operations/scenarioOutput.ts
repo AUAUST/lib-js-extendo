@@ -1,4 +1,4 @@
-import { freeze, hasOwn, keys } from "@auaust/toolkit/object";
+import { freeze, keys } from "@auaust/toolkit/object";
 
 import { createTimedReporter } from "#reports";
 import { defaultDetectors } from "#scenarios/operations/defaultDetectors.ts";
@@ -20,41 +20,24 @@ export function scenarioOutput({
     scenarios: freeze(keys(scenarios)),
     async open({
       scenario = detectScenario(detectors, scenarios),
-      printers: bindings,
       verbosity,
       readStart,
     }) {
-      const printer = await loadScenarioPrinter(scenario, {
-        scenarios,
-        bindings,
-      });
-
-      const opened = new Set([printer]);
+      const printer = await loadScenarioPrinter(scenario, scenarios);
 
       return {
         reporter: createTimedReporter(printer, { verbosity, readStart }),
         print(entry, kind) {
           printer.print(entry, kind);
         },
-        async fork({ printers = {}, readStart: readForkStart }) {
-          const target = hasOwn(printers, scenario)
-            ? await loadScenarioPrinter(scenario, {
-                scenarios,
-                bindings: printers,
-              })
-            : printer;
-
-          opened.add(target);
-
-          return createTimedReporter(target, {
+        fork({ readStart: readForkStart }) {
+          return createTimedReporter(printer, {
             verbosity,
             readStart: readForkStart,
           });
         },
         finish() {
-          for (const each of opened) {
-            each.finish?.();
-          }
+          printer.finish?.();
         },
       };
     },

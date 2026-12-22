@@ -12,7 +12,6 @@ import {
   scenarioOutput,
   type ScenarioPrinters,
 } from "@auaust/extendo/scenarios";
-import { defined } from "@auaust/toolkit/object";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -43,7 +42,7 @@ function createScenarios(recordAs: (scenario: string) => () => Printer) {
   } satisfies ScenarioPrinters;
 }
 
-function createReportingProgram(printers?: ScenarioPrinters) {
+function createReportingProgram() {
   return program({
     root: command({
       name: "program",
@@ -55,7 +54,6 @@ function createReportingProgram(printers?: ScenarioPrinters) {
               getRunContext().reporter.log("result");
             });
           },
-          ...defined({ printers }),
         }),
       ],
     }),
@@ -89,31 +87,6 @@ describe("runProgram scenarios", () => {
       expect(printed).toStrictEqual([scenario]);
     },
   );
-
-  test("prints through the program's printer for a scenario its command binds none for", async () => {
-    const { printed, recordAs } = createRecorder();
-
-    const unused = vi.fn(recordAs("bound human"));
-
-    await runProgram(createReportingProgram({ human: unused }), {
-      output: scenarioOutput({ scenarios: createScenarios(recordAs) }),
-      argv: ["node", "program", "report", "--output", "json"],
-    });
-
-    expect(printed).toStrictEqual(["json"]);
-    expect(unused).not.toHaveBeenCalled();
-  });
-
-  test("prints through the printer its command binds to the scenario", async () => {
-    const { printed, recordAs } = createRecorder();
-
-    await runProgram(createReportingProgram({ json: recordAs("bound json") }), {
-      output: scenarioOutput({ scenarios: createScenarios(recordAs) }),
-      argv: ["node", "program", "report", "--output", "json"],
-    });
-
-    expect(printed).toStrictEqual(["bound json"]);
-  });
 
   test.each([
     [["report"], "json"],
@@ -220,7 +193,7 @@ describe("runProgram scenarios", () => {
     expect(printed).toStrictEqual(["json first", "json second", "json third"]);
   });
 
-  test("prints a chained command alone through the printer it binds, each completion stating its own duration and a run's last its total time", async () => {
+  test("prints each chained completion with its own duration and a run's last with its total time", async () => {
     vi.spyOn(performance, "now").mockImplementation(() => now);
 
     let now = 1000;
@@ -239,11 +212,7 @@ describe("runProgram scenarios", () => {
       };
     }
 
-    function createTimed(
-      name: string,
-      duration: number,
-      printers?: ScenarioPrinters,
-    ) {
+    function createTimed(name: string, duration: number) {
       return command({
         name,
         action() {
@@ -252,7 +221,6 @@ describe("runProgram scenarios", () => {
             getRunContext().reporter.complete(name);
           });
         },
-        ...defined({ printers }),
       });
     }
 
@@ -261,7 +229,7 @@ describe("runProgram scenarios", () => {
         name: "program",
         subcommands: [
           createTimed("first", 10),
-          createTimed("second", 20, { json: recordAs("bound json") }),
+          createTimed("second", 20),
           createTimed("third", 30),
         ],
       }),
@@ -280,7 +248,7 @@ describe("runProgram scenarios", () => {
 
     expect(printed).toStrictEqual([
       ["json", 10],
-      ["bound json", 20],
+      ["json", 20],
       ["json", 30],
       ["json", 1060],
       ["json", 1070],

@@ -18,7 +18,6 @@ import { resolveRun } from "#core/operations/resolveRun.ts";
 import { withRunContext } from "#core/operations/withRunContext.ts";
 import { describeError } from "#core/utils/describeError.ts";
 import { isFailingExitCode } from "#core/utils/isFailingExitCode.ts";
-import { readPrinters } from "#core/utils/readPrinters.ts";
 import { toDebugVariable } from "#core/utils/toDebugVariable.ts";
 import type {
   FailureDescriber,
@@ -118,7 +117,6 @@ export async function runProgram(
 
     const session = await runOutput.open({
       scenario: scenario ?? readScenario(resolution),
-      printers: readPrinters(resolution),
     });
 
     if (resolution.kind !== "chain") {

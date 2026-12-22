@@ -1,66 +1,19 @@
-import { isArray, isFunction, isObject } from "@auaust/toolkit";
+import { isArray, isFunction } from "@auaust/toolkit";
 import { join } from "@auaust/toolkit/array";
 import { getOrSet } from "@auaust/toolkit/maplike";
 
 import { deferRejections } from "#core/utils/deferRejections.ts";
 import { loadLazy } from "#core/utils/loadLazy.ts";
-import type { SourceList, SourceReader } from "#core/apis";
-import type { CommandPath, Gathered, OpenedSource } from "#core/types";
+import type { SourceReader } from "#core/apis";
+import type { CommandPath, Gathered } from "#core/types";
 
-type AnyIterable = Iterable<unknown> | AsyncIterable<unknown>;
-
-function isIterable(value: unknown): value is AnyIterable {
-  return (
-    isObject(value) &&
-    (Symbol.iterator in value || Symbol.asyncIterator in value)
+async function read(lazy: unknown, path?: CommandPath): Promise<unknown> {
+  return deferRejections(
+    await loadLazy<unknown, unknown[]>(
+      lazy,
+      ...(path === undefined ? [] : [path]),
+    ),
   );
-}
-
-function listArray(values: readonly unknown[]): SourceList {
-  return {
-    at(index) {
-      return index < values.length ? { value: values[index] } : undefined;
-    },
-  };
-}
-
-/**
- * Lists `iterable`, advancing it only as far as asked and keeping what it gave.
- */
-function listIterable(iterable: AnyIterable): SourceList {
-  const steps: Promise<IteratorResult<unknown>>[] = [];
-
-  let iterator: Iterator<unknown> | AsyncIterator<unknown> | undefined;
-
-  async function advance(
-    previous: Promise<IteratorResult<unknown>> | undefined,
-  ): Promise<IteratorResult<unknown>> {
-    const last = await previous;
-
-    if (last?.done === true) {
-      return last;
-    }
-
-    iterator ??= Symbol.asyncIterator in iterable
-      ? iterable[Symbol.asyncIterator]()
-      : iterable[Symbol.iterator]();
-
-    return iterator.next();
-  }
-
-  return {
-    async at(index) {
-      while (steps.length <= index) {
-        steps.push(advance(steps.at(-1)));
-      }
-
-      const step = await steps[index];
-
-      return step === undefined || step.done === true
-        ? undefined
-        : { value: step.value };
-    },
-  };
 }
 
 /**
@@ -70,12 +23,11 @@ function listIterable(iterable: AnyIterable): SourceList {
  */
 export function createSourceReader(): SourceReader {
   const called = new Map<unknown, Map<string, Promise<unknown>>>();
-  const lists = new Map<AnyIterable, SourceList>();
 
   /** @effectful */
   function load(lazy: unknown, path?: CommandPath): Promise<unknown> {
     if (!isFunction(lazy)) {
-      return loadLazy(lazy);
+      return read(lazy);
     }
 
     const calls = getOrSet(called, lazy, () => {
@@ -83,32 +35,8 @@ export function createSourceReader(): SourceReader {
     });
 
     return getOrSet(calls, join(path ?? [], " "), () => {
-      return loadLazy<unknown, unknown[]>(
-        lazy,
-        ...(path === undefined ? [] : [path]),
-      );
+      return read(lazy, path);
     });
-  }
-
-  /** @effectful */
-  async function open(
-    source: unknown,
-    path?: CommandPath,
-  ): Promise<OpenedSource> {
-    const value = isArray(source) ? source : await load(source, path);
-
-    if (isArray(value)) {
-      return { kind: "list", list: listArray(deferRejections(value)) };
-    }
-
-    if (!isIterable(value)) {
-      return { kind: "value", value };
-    }
-
-    return {
-      kind: "list",
-      list: getOrSet(lists, value, () => listIterable(value)),
-    };
   }
 
   /** @effectful */
@@ -116,47 +44,34 @@ export function createSourceReader(): SourceReader {
     source: unknown,
     path?: CommandPath,
   ): Promise<Gathered> {
-    const children: Promise<Gathered>[] = [];
-    const failures: unknown[] = [];
-
     try {
-      const opened = await open(source, path);
+      const value = await load(source, path);
 
-      if (opened.kind === "value") {
-        return { values: [opened.value], failures };
+      if (!isArray(value)) {
+        return { values: [value], failures: [] };
       }
 
-      for (let index = 0; ; index += 1) {
-        const entry = await opened.list.at(index);
-
-        if (entry === undefined) {
-          break;
-        }
-
-        children.push(gather(entry.value, path));
-      }
-    } catch (error) {
-      failures.push(error);
-    }
-
-    const gathered = await Promise.all(children);
-
-    return {
-      values: gathered.flatMap(({ values }) => {
-        return values;
-      }),
-      failures: [
-        ...gathered.flatMap((each) => {
-          return each.failures;
+      const gathered = await Promise.all(
+        value.map((child) => {
+          return gather(child, path);
         }),
-        ...failures,
-      ],
-    };
+      );
+
+      return {
+        values: gathered.flatMap(({ values }) => {
+          return values;
+        }),
+        failures: gathered.flatMap(({ failures }) => {
+          return failures;
+        }),
+      };
+    } catch (error) {
+      return { values: [], failures: [error] };
+    }
   }
 
   return {
     load,
-    open,
     gather,
   };
 }

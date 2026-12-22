@@ -1,5 +1,4 @@
 import type { ReportEntry, Reporter, ReportKind } from "#reports";
-import type { ScenarioPrinters } from "#scenarios/types";
 
 /**
  * An output opened for one scenario, for the run's whole duration.
@@ -14,15 +13,16 @@ export interface OpenOutput {
    */
   print(entry: ReportEntry, kind: ReportKind): void;
   /**
-   * A chained invocation's reporter, on this printer unless `printers`
-   * binds the scenario.
+   * A chained invocation's reporter, on this printer.
    */
   fork(request: {
-    printers?: ScenarioPrinters | undefined;
+    /**
+     * When the invocation started.
+     */
     readStart(): number;
-  }): Promise<Reporter>;
+  }): Reporter;
   /**
-   * Ends every printer opened, once the run prints no more.
+   * Ends the scenario's printer, once the run prints no more.
    */
   finish(): void;
 }

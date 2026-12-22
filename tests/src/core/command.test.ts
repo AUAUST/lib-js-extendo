@@ -62,10 +62,8 @@ describe("command", () => {
         name: "leaf",
         arguments: [
           argument({ name: "first" }),
-          async function* () {
-            await Promise.resolve();
-
-            yield argument({ name: "second" });
+          () => {
+            return Promise.resolve([argument({ name: "second" })]);
           },
         ],
         options: () => {

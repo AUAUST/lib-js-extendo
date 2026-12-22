@@ -18,7 +18,6 @@ import type {
   PathLazy,
   Source,
 } from "#core/types";
-import type { ScenarioPrinters } from "#scenarios";
 
 type PathParameters = [path: CommandPath];
 
@@ -68,7 +67,6 @@ interface CommandInput<
    * Commands, mounts and sources of them, which routing tries in order.
    */
   readonly subcommands?: SourceInput<Source<CommandEntry | CommandSource>>;
-  readonly printers?: ScenarioPrinters;
   /**
    * The output scenario a run invoking the command or one below prints for, usage
    * failures included, unless an extension sets another, as `--output` does.
@@ -133,7 +131,6 @@ export function command({
   arguments: declared = [],
   options = [],
   subcommands = [],
-  printers,
   scenario,
   describe,
   action,
@@ -162,7 +159,6 @@ export function command({
     subcommands: toSources(subcommands),
     ...defined({
       description: deferRejections(description),
-      printers,
       scenario,
       describe,
       action: deferRejections(action),

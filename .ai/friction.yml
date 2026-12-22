@@ -9,6 +9,7 @@ taps:
   - {id: FR-6e244e, at: 2026-12-22T04:52:15Z, note: zsh expands words starting with =}
   - {id: FR-0628da, at: 2026-12-22T04:54:31Z, note: gh issue view refused in a review}
   - {id: FR-629d93, at: 2026-12-22T05:09:49Z, note: zsh unmatched glob}
+  - {id: FR-0628da, at: 2026-12-22T12:44:20Z}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -100,3 +101,8 @@ entries:
     tried: naming `onError` in the doc of `RunSettings.signal`
     stopped: auaust/thrown-errors matches "Error" inside the name; said "failure handler" instead
     created: 2026-12-22T05:09:56Z
+  - id: FR-e9b27e
+    subject: zsh expanding a separator word starting with =
+    tried: separating outputs of one command with echo and a row of equals signs
+    stopped: the shell hook refused the command; used dashes
+    created: 2026-12-22T13:01:49Z

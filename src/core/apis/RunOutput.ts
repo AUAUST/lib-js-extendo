@@ -14,7 +14,7 @@ export interface RunOutput {
    * the reports held.
    */
   open(
-    request?: Pick<Parameters<Output["open"]>[0], "scenario" | "printers">,
+    request?: Pick<Parameters<Output["open"]>[0], "scenario">,
   ): Promise<OpenOutput>;
   /**
    * Opens the output for the detected scenario unless it opened already.

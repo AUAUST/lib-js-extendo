@@ -50,16 +50,6 @@ describe("command loaders", () => {
   test("reads no other form of a group once an inline command matches", async () => {
     const load = vi.fn(() => Promise.resolve(createCommand("y")));
     const loader = createLoader(createCommand("z"));
-    const generated = vi.fn();
-
-    async function* generate() {
-      generated();
-
-      await Promise.resolve();
-
-      yield createCommand("w");
-    }
-
     const action = vi.fn();
 
     const subcommands = [
@@ -69,7 +59,6 @@ describe("command loaders", () => {
         load,
       }),
       loader,
-      generate(),
       createCommand("x", action),
     ];
 
@@ -78,27 +67,23 @@ describe("command loaders", () => {
     expect(action).toHaveBeenCalledOnce();
     expect(load).not.toHaveBeenCalled();
     expect(loader).not.toHaveBeenCalled();
-    expect(generated).not.toHaveBeenCalled();
 
     const help = await run(subcommands, "--help");
 
-    expect(help.output).toContain("commands  y, z, w, x, help");
+    expect(help.output).toContain("commands  y, z, x, help");
   });
 
-  test("reads a generator once to route through it, then to suggest from it", async () => {
-    const generated = vi.fn();
+  test("reads a source once to route through it, then to suggest from it", async () => {
+    const nested = createLoader(createCommand("wave"));
 
-    function* generate() {
-      generated();
+    const load = vi.fn(() => {
+      return Promise.resolve([createCommand("greet"), nested]);
+    });
 
-      yield createCommand("greet");
+    const { output } = await run([load], "gret");
 
-      yield createLoader(createCommand("wave"));
-    }
-
-    const { output } = await run([generate()], "gret");
-
-    expect(generated).toHaveBeenCalledOnce();
+    expect(load).toHaveBeenCalledOnce();
+    expect(nested).toHaveBeenCalledOnce();
     expect(output).toContain("unknown command 'gret'");
     expect(output).toContain("greet");
   });

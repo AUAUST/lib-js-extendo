@@ -33,24 +33,6 @@ entries:
     leads:
       - Interscript `tests/helpers/loadProgramActions.ts` works around it.
     created: 2026-12-22T04:13:56Z
-  - id: BL-f2cc29
-    title: "`Source` accepts iterables and async iterables no known consumer passes"
-    sites:
-      - src/core/types/Source.ts
-    why: Reading them takes 90 to 120 lines and one more reading model; narrowing after 0.0.1 breaks users, widening later does not.
-    want: Decide whether `Source` keeps only lazy values and lists, which reopens Lazy inputs in AUAUST/lib-js-engrenage#1282.
-    done: Before 0.0.1.
-    leads:
-      - No generator passed in engrenage, Interscript or admin-bureau, searched by pattern at 1986346.
-    created: 2026-12-22T04:15:19Z
-  - id: BL-1d34d9
-    title: Commands can replace a scenario printer, which no known consumer does
-    why: It takes about 60 lines; removing it after 0.0.1 breaks users, adding it back does not.
-    want: Decide whether commands keep `printers`, which reopens Output contract in AUAUST/lib-js-engrenage#1282.
-    done: Before 0.0.1.
-    leads:
-      - No command binding a printer in engrenage, Interscript or admin-bureau, searched by pattern at 1986346.
-    created: 2026-12-22T04:15:21Z
   - id: BL-348e2c
     title: The package publishes its sources and source maps, four fifths of its size
     sites:
@@ -58,6 +40,9 @@ entries:
     why: Without both, the tarball drops from about 330 kB to 66 kB.
     want: "Decide what is published: maps alone if they embed their sources, or neither; the setting may belong to the library preset of engrenage."
     done: Before 0.0.1 if the setting is local.
+    facts:
+      - Only the JavaScript maps embed their sources; the declaration maps point to src (dist at f17d114).
+      - engrenage sync adds src to files whenever source maps are on; toolkit and jaune publish it too (syncPackageJson.ts).
     created: 2026-12-22T04:15:23Z
   - id: BL-c9312b
     title: A program named with a leading digit names a debug variable no shell can set

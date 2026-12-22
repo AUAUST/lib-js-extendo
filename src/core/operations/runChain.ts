@@ -1,7 +1,6 @@
 import { executeResolution } from "#core/operations/executeResolution.ts";
 import { withRunContext } from "#core/operations/withRunContext.ts";
 import { isFailingExitCode } from "#core/utils/isFailingExitCode.ts";
-import { readPrinters } from "#core/utils/readPrinters.ts";
 import type {
   ExtensionDeclaration,
   RunContext,
@@ -50,29 +49,15 @@ export async function runChain(
   const { reporter: runReporter, signal } = context;
   const total = invocations.length;
 
-  const segments = await Promise.all(
-    invocations.map(async (invocation) => {
-      let started = performance.now();
-
-      const reporter = await session.fork({
-        printers: readPrinters(invocation),
-        readStart: () => started,
-      });
-
-      return {
-        invocation,
-        reporter,
-        start() {
-          started = performance.now();
-        },
-      };
-    }),
-  );
-
-  for (const [index, { invocation, reporter, start }] of segments.entries()) {
+  for (const [index, invocation] of invocations.entries()) {
     const position = index + 1;
 
-    start();
+    const started = performance.now();
+
+    const reporter = session.fork({
+      readStart: () => started,
+    });
+
     enter(invocation);
 
     try {

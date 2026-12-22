@@ -15,7 +15,5 @@ export function detectPrinter({
   scenarios = defaultScenarios,
   detectors = defaultDetectors,
 }: ScenarioSelection = {}): Promise<Printer> {
-  return loadScenarioPrinter(detectScenario(detectors, scenarios), {
-    scenarios,
-  });
+  return loadScenarioPrinter(detectScenario(detectors, scenarios), scenarios);
 }

@@ -8,7 +8,6 @@ export type * from "#core/apis/ProgramInspector.ts";
 export type * from "#core/apis/Run.ts";
 export type * from "#core/apis/RunOutput.ts";
 export type * from "#core/apis/RunVerbosity.ts";
-export type * from "#core/apis/SourceList.ts";
 export type * from "#core/apis/SourceReader.ts";
 export type * from "#core/apis/SourceWalker.ts";
 export type * from "#core/apis/StepReader.ts";

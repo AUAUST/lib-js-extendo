@@ -1,6 +1,5 @@
 import type { Verbosity } from "#reports";
 import type { OpenOutput } from "#scenarios/ports/OpenOutput.ts";
-import type { ScenarioPrinters } from "#scenarios/types";
 
 /**
  * Where a run prints: the scenarios it may name and how one opens.
@@ -17,10 +16,6 @@ export interface Output {
    */
   open(request: {
     scenario?: string | undefined;
-    /**
-     * The printers the command binds, by scenario.
-     */
-    printers?: ScenarioPrinters | undefined;
     /**
      * Read at each report.
      */

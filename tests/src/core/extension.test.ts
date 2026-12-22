@@ -237,7 +237,7 @@ describe("extension", () => {
               return Promise.resolve({
                 reporter,
                 print,
-                fork: () => Promise.resolve(reporter),
+                fork: () => reporter,
                 finish,
               });
             },
