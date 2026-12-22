@@ -8,6 +8,7 @@ taps:
   - {id: FR-0628da, at: 2026-12-22T04:52:13Z, note: gh issue view blocked by hook}
   - {id: FR-6e244e, at: 2026-12-22T04:52:15Z, note: zsh expands words starting with =}
   - {id: FR-0628da, at: 2026-12-22T04:54:31Z, note: gh issue view refused in a review}
+  - {id: FR-629d93, at: 2026-12-22T05:09:49Z, note: zsh unmatched glob}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -94,3 +95,8 @@ entries:
     tried: unquoted --include globs and a zsh split expansion
     stopped: no matches found, then the shell hook refused; reran with find and listed paths
     created: 2026-12-22T04:58:42Z
+  - id: FR-f9728d
+    subject: thrown-errors lint on onError in prose
+    tried: naming `onError` in the doc of `RunSettings.signal`
+    stopped: auaust/thrown-errors matches "Error" inside the name; said "failure handler" instead
+    created: 2026-12-22T05:09:56Z

@@ -15,11 +15,13 @@ export interface RunSettings {
    */
   readonly argv?: readonly string[];
   /**
-   * Aborts the run, as SIGHUP, SIGINT and SIGTERM do.
+   * Aborts the run: it ends with exit code 130 unless failing already, silent
+   * below the debug level and never reaching the failure handler.
    */
   readonly signal?: AbortSignal;
   /**
-   * Handles a failure instead of the run reporting it.
+   * Handles a failure instead of the run reporting it, free to override the
+   * exit code 1 set before.
    */
   onError?(error: unknown, failure: RunFailure): Promise<void> | void;
   /**

@@ -247,7 +247,7 @@ describe("command", () => {
     );
 
     expect(action).not.toHaveBeenCalled();
-    expect(exitCode).toBe(0);
+    expect(exitCode).toBe(130);
   });
 
   test("rejects an action loader resolving to a plain object", async () => {

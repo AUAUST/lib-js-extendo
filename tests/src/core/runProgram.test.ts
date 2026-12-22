@@ -215,7 +215,7 @@ describe("runProgram", () => {
     expect(exitCode).toBe(1);
   });
 
-  test("hands a usage error to onError, setting no exit code", async () => {
+  test("hands a usage error to onError, exit code 1 set", async () => {
     const onError = vi.fn();
 
     const {
@@ -234,7 +234,63 @@ describe("runProgram", () => {
       },
     );
 
+    expect(exitCode).toBe(1);
+  });
+
+  test("keeps the exit code onError sets", async () => {
+    const {
+      exitCode,
+    } = await captureProgram(createFailingProgram(), ["failing"], {
+      onError(_error, { report }) {
+        process.exitCode = 0;
+
+        return report();
+      },
+    });
+
     expect(exitCode).toBe(0);
+  });
+
+  test("ends an aborted run with exit code 130, reporting its error at debug only", async () => {
+    const settings = {
+      signal: AbortSignal.abort(),
+      onError: vi.fn(),
+    };
+
+    const silent = await captureProgram(
+      createFailingProgram(),
+      ["failing"],
+      settings,
+    );
+
+    const debugged = await captureProgram(
+      createFailingProgram(),
+      ["failing", "--debug"],
+      settings,
+    );
+
+    expect(silent).toMatchObject({ output: "", exitCode: 130 });
+    expect(debugged.output).toContain("outer\nCaused by: inner");
+    expect(debugged.output).toContain("    at ");
+    expect(debugged.exitCode).toBe(130);
+    expect(settings.onError).not.toHaveBeenCalled();
+  });
+
+  test("keeps the failing exit code an aborted action sets", async () => {
+    const declared = program({
+      root: command({
+        name: "program",
+        action() {
+          process.exitCode = 3;
+        },
+      }),
+    });
+
+    const { exitCode } = await captureProgram(declared, [], {
+      signal: AbortSignal.abort(),
+    });
+
+    expect(exitCode).toBe(3);
   });
 
   test("hands onError the resolved command path and the default report", async () => {

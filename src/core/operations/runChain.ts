@@ -26,9 +26,9 @@ function describeStop(position: number, total: number): string {
 
 /**
  * Runs `invocations` in order, each within its own run context over `context`,
- * the first failing, by an error or its exit code, stopping the rest.
+ * the first aborted, or failing by an error or its exit code, stopping the rest.
  *
- * @throws {unknown} What the failing invocation throws.
+ * @throws {unknown} What the failing invocation throws, or the abort's reason.
  */
 export async function runChain(
   invocations: readonly ChainedInvocation[],
@@ -82,6 +82,8 @@ export async function runChain(
           scope: `invocation ${position}`,
         });
       });
+
+      signal.throwIfAborted();
     } catch (error) {
       if (!signal.aborted) {
         runReporter.warn(describeStop(position, total));

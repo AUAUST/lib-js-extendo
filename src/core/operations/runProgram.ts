@@ -1,3 +1,4 @@
+import { interruptedExitCode } from "#core/constants";
 import { createProgramInspector } from "#core/factories/createProgramInspector.ts";
 import { createRun } from "#core/factories/createRun.ts";
 import { createRunOutput } from "#core/factories/createRunOutput.ts";
@@ -11,9 +12,11 @@ import { isDebugEnvironment } from "#core/operations/isDebugEnvironment.ts";
 import { listenForAborts } from "#core/operations/listenForAborts.ts";
 import { measureStartup } from "#core/operations/measureStartup.ts";
 import { readCommandMemory } from "#core/operations/readCommandMemory.ts";
+import { reportErrorStack } from "#core/operations/reportErrorStack.ts";
 import { reportRunFailure } from "#core/operations/reportRunFailure.ts";
 import { resolveRun } from "#core/operations/resolveRun.ts";
 import { withRunContext } from "#core/operations/withRunContext.ts";
+import { describeError } from "#core/utils/describeError.ts";
 import { isFailingExitCode } from "#core/utils/isFailingExitCode.ts";
 import { readPrinters } from "#core/utils/readPrinters.ts";
 import { toDebugVariable } from "#core/utils/toDebugVariable.ts";
@@ -40,8 +43,8 @@ function readScenario(resolution: RunResolution): string | undefined {
 /**
  * Runs `program` on `argv`, the process's by default, within its run context,
  * printing through `output` for the run's scenario at the verbosity its extensions
- * set, else `debug` when `<ROOT>_DEBUG` is `1` or `true` or once a consumer calls
- * the run's `enableDebug`. A failure sets exit code 1.
+ * set, else `debug` when `<ROOT>_DEBUG` is `1` or `true` or once the run's
+ * `enableDebug` is called. A failure sets exit code 1, an abort 130.
  */
 export async function runProgram(
   program: ProgramDeclaration,
@@ -153,11 +156,13 @@ export async function runProgram(
   async function fail(error: unknown) {
     failed = true;
 
-    if (signal.aborted) {
-      return;
-    }
-
     await runOutput.ensureOpen();
+
+    if (signal.aborted) {
+      reporter.debug(describeError(error));
+
+      return void reportErrorStack(error, reporter);
+    }
 
     await reportRunFailure(error, {
       context,
@@ -185,6 +190,10 @@ export async function runProgram(
     } catch (error) {
       await fail(error);
     }
+  }
+
+  if (signal.aborted && !isFailingExitCode(process.exitCode)) {
+    process.exitCode = interruptedExitCode;
   }
 
   runOutput.finish();

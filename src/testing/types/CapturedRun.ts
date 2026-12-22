@@ -18,7 +18,7 @@ export interface CapturedRun {
    */
   readonly exitCode: number;
   /**
-   * What the run first threw, a usage error included, when it threw.
+   * What the run first threw, a usage error included, when it threw unaborted.
    */
   readonly failure: unknown;
 }

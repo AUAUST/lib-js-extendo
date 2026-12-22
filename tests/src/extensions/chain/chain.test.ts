@@ -158,6 +158,26 @@ describe("chaining", () => {
     expect(exitCode).toBe(2);
   });
 
+  test("stops silently at the invocation its run aborts in", async () => {
+    const controller = new AbortController();
+
+    const action = vi.fn(() => {
+      controller.abort();
+    });
+
+    const { declared } = createChainProgram(action);
+
+    const { output, exitCode } = await captureProgram(
+      declared,
+      ["add", "--text", "a", "--next", "add", "--text", "b"],
+      { signal: controller.signal },
+    );
+
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(output).toBe("");
+    expect(exitCode).toBe(130);
+  });
+
   test("runs nothing when a later invocation fails, naming it", async () => {
     const { declared, load } = createChainProgram(vi.fn());
 

@@ -21,8 +21,8 @@ async function settleDebug(
 }
 
 /**
- * Hands `error` to the run's failure handler, or reports it without one, once
- * the debug level settles.
+ * Sets exit code 1, then hands `error` to the run's failure handler, or reports
+ * it without one, once the debug level settles.
  *
  * @effectful
  */
@@ -50,16 +50,12 @@ export async function reportRunFailure(
 
   async function report(): Promise<void> {
     if (isCommandUsageError(error)) {
-      process.exitCode = 1;
-
       return void reporter.error(error.message);
     }
 
     if (!verbosity.isSettled()) {
       await settleDebug(resolveDebug, context);
     }
-
-    process.exitCode = 1;
 
     reportCommandError(error, {
       reporter,
@@ -72,6 +68,8 @@ export async function reportRunFailure(
       explanation: explain?.(error),
     });
   }
+
+  process.exitCode = 1;
 
   await (onError === undefined
     ? report()

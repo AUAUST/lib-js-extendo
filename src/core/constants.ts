@@ -23,6 +23,11 @@ export const usageErrorKey = Symbol.for("@auaust/extendo/usage-error");
 export const reservedKey = Symbol("reserved");
 
 /**
+ * The exit code of an aborted run: the one shells give a process SIGINT ended.
+ */
+export const interruptedExitCode = 130;
+
+/**
  * The names a run measures its phases under in the performance timeline.
  */
 export const runPhases = {

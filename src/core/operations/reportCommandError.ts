@@ -1,8 +1,7 @@
 import { join } from "@auaust/toolkit/array";
-import { isError } from "@auaust/toolkit/error";
 
+import { reportErrorStack } from "#core/operations/reportErrorStack.ts";
 import { describeError } from "#core/utils/describeError.ts";
-import { stackEntry } from "#entries";
 import type { FailureDescriber } from "#core/types";
 import type { Reporter } from "#reports";
 
@@ -53,7 +52,5 @@ export function reportCommandError(
     reporter.debug(describeError(error));
   }
 
-  if (isError(error) && error.stack !== undefined) {
-    reporter.debug(stackEntry(error.stack));
-  }
+  reportErrorStack(error, reporter);
 }
