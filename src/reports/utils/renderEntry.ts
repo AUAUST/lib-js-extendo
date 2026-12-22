@@ -28,6 +28,8 @@ const glyphs = {
   },
 } as const;
 
+type Parent = "top" | "heading" | "item";
+
 function joinLead(lead: string, set: boolean): string {
   return set ? lead.replace(/ $/u, "") : lead;
 }
@@ -47,6 +49,71 @@ function renderLabel(
     : `${badge} ${painter.item(label)}`;
 }
 
+// @debt a node whose fields are all for machines still counts as bodied, spacing it apart in rich trees though its body prints no line
+function hasBody(
+  { fields = [], text }: TreeNode,
+  painter: EntryPainter,
+): boolean {
+  return (
+    painter.body !== undefined && (fields.length > 0 || text !== undefined)
+  );
+}
+
+/**
+ * Whether a blank line sets `node` apart from what prints before it: `previous`,
+ * its earlier sibling, or else the parent it is `under`.
+ *
+ * @pure
+ */
+function isGapped(
+  node: TreeNode,
+  previous: TreeNode | undefined,
+  under: Parent,
+  painter: EntryPainter,
+): boolean {
+  const { heading = false } = node;
+
+  if (!painter.spaced) {
+    return false;
+  }
+
+  return previous === undefined
+    ? under === "heading" || (under === "item" && heading)
+    : heading || hasBody(node, painter) || hasBody(previous, painter);
+}
+
+function renderBody(
+  node: TreeNode,
+  {
+    prefix,
+    trunk,
+    branched,
+  }: {
+    prefix: string;
+    /**
+     * The line leading to the node's children, drawn beside its body.
+     */
+    trunk: string;
+    branched: boolean;
+  },
+  painter: EntryPainter,
+): string[] {
+  const body = painter.body?.(node, prefix.length + indent.length) ?? [];
+
+  const lead = `${painter.mark(`${prefix}${trunk}`)}${indent.slice(trunk.length)}`;
+
+  const gapped = (
+    painter.spaced && node.heading === true && !branched && body.length > 0
+  );
+
+  return assemble(
+    gapped && [painter.mark(`${prefix}${trunk}`.trimEnd())],
+    body.map((line) => {
+      return `${lead}${line}`;
+    }),
+  );
+}
+
 function renderNodes(
   nodes: readonly TreeNode[],
   {
@@ -58,7 +125,7 @@ function renderNodes(
     compact: boolean;
     branched: boolean;
     prefix: string;
-    under: "top" | "heading" | "item";
+    under: Parent;
   },
   painter: EntryPainter,
 ): string[] {
@@ -72,14 +139,6 @@ function renderNodes(
   const gap = painter.mark(
     (branched ? `${prefix}${through}` : prefix).trimEnd(),
   );
-
-  // @debt a node whose fields are all for machines still counts as bodied, spacing it apart in rich trees though its body prints no line
-  function hasBody(node: TreeNode | undefined): boolean {
-    return (
-      painter.body !== undefined &&
-      ((node?.fields ?? []).length > 0 || node?.text !== undefined)
-    );
-  }
 
   return nodes.flatMap((node, index) => {
     const { heading = false, tag, children } = node;
@@ -96,30 +155,22 @@ function renderNodes(
 
     const childrenBranched = painter.spaced || !compact || !branched;
 
-    const gapped = (
-      painter.spaced &&
-      (index > 0
-        ? heading || hasBody(node) || hasBody(nodes[index - 1])
-        : under === "heading" || (under === "item" && heading))
-    );
-
-    const body = painter.body?.(node, childPrefix.length + indent.length) ?? [];
+    const gapped = isGapped(node, nodes[index - 1], under, painter);
 
     const trunk = children.length > 0 && childrenBranched ? through : "";
-
-    const bodyPrefix = `${painter.mark(`${childPrefix}${trunk}`)}${indent.slice(trunk.length)}`;
-
-    const bodyGapped = (
-      painter.spaced && heading && !branched && body.length > 0
-    );
 
     return assemble(
       gapped && [gap],
       [`${painter.mark(joinLead(lead, set))}${renderLabel(node, painter)}`],
-      bodyGapped && [painter.mark(`${childPrefix}${trunk}`.trimEnd())],
-      body.map((line) => {
-        return `${bodyPrefix}${line}`;
-      }),
+      renderBody(
+        node,
+        {
+          prefix: childPrefix,
+          trunk,
+          branched,
+        },
+        painter,
+      ),
       renderNodes(
         painter.body === undefined ? listChildNodes(node) : children,
         {

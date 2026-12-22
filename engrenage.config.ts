@@ -26,6 +26,9 @@ export default defineConfig({
       Typing: "Type-level contracts and compiler settings: inference, precision, overloads and tsconfig.",
     },
   },
+  format: {
+    maxCognitiveComplexity: 15,
+  },
   packageScripts: {
     exclude: ["ci:publish"],
   },

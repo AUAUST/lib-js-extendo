@@ -2,28 +2,30 @@ import type { PerformanceEntry, PerformanceMeasure } from "node:perf_hooks";
 
 import { runPhases } from "#core/constants";
 import { createPendingReporter } from "#core/factories/createPendingReporter.ts";
+import { createRunVerbosity } from "#core/factories/createRunVerbosity.ts";
+import { applySets } from "#core/operations/applySets.ts";
+import { applyWraps } from "#core/operations/applyWraps.ts";
 import { dropClosedOutput } from "#core/operations/dropClosedOutput.ts";
 import { executeProgram } from "#core/operations/executeProgram.ts";
 import { isDebugEnvironment } from "#core/operations/isDebugEnvironment.ts";
 import { reportCommandError } from "#core/operations/reportCommandError.ts";
 import { resolveRun } from "#core/operations/resolveRun.ts";
-import { runEngine } from "#core/operations/runEngine.ts";
 import { withRunContext } from "#core/operations/withRunContext.ts";
 import { createRun } from "#core/utils/createRun.ts";
 import { isCommandUsageError } from "#core/utils/isCommandUsageError.ts";
 import { isFailingExitCode } from "#core/utils/isFailingExitCode.ts";
 import { readPrinters } from "#core/utils/readPrinters.ts";
 import { toDebugVariable } from "#core/utils/toDebugVariable.ts";
+import type { RunVerbosity } from "#core/apis";
 import type {
   CommandPath,
+  ExtensionDeclaration,
   FailureDescriber,
   ProgramDeclaration,
   RunContext,
   RunResolution,
   RunSettings,
-  WrapRequest,
 } from "#core/types";
-import type { Reporter, Verbosity } from "#reports";
 import type { OpenOutput, Output, ScenarioPrinters } from "#scenarios";
 
 const abortingSignals = ["SIGHUP", "SIGINT", "SIGTERM"] as const;
@@ -42,6 +44,14 @@ function readRunPhases(
   ];
 
   return [startup, ...entries.filter(({ startTime }) => startTime >= started)];
+}
+
+function listGivenNames({ given }: RunResolution): ReadonlySet<string> {
+  return new Set(
+    [...given.keys()].map(({ name }) => {
+      return name;
+    }),
+  );
 }
 
 function readScenario(resolution: RunResolution): string | undefined {
@@ -90,28 +100,128 @@ function listenForAborts(signal: AbortSignal | undefined): {
   };
 }
 
-/** @effectful */
-function reportFailure(
+/**
+ * What a run reached so far, which its failures and wraps read.
+ */
+interface RunProgress {
+  path?: CommandPath;
+  opened?: OpenOutput;
+  /**
+   * The names of the extensions' options given.
+   */
+  given: ReadonlySet<string>;
+  failed: boolean;
+  describe?: FailureDescriber | undefined;
+}
+
+/**
+ * Hands `error` to the run's failure handler, or reports it without one, once
+ * the debug level settles.
+ *
+ * @effectful
+ */
+async function handleFailure(
   error: unknown,
   {
-    explain,
-    ...settings
+    args,
+    context,
+    progress,
+    verbosity,
+    debugVariable,
+    debugOption,
   }: {
-    reporter: Reporter;
-    debug: boolean;
+    args: readonly string[];
+    context: RunContext;
+    progress: RunProgress;
+    verbosity: RunVerbosity;
     debugVariable: string;
     debugOption: string | undefined;
-    explain: ((error: unknown) => string | undefined) | undefined;
-    describe: FailureDescriber | undefined;
   },
-): void {
-  process.exitCode = 1;
+  {
+    onError,
+    resolveDebug,
+    explain,
+  }: {
+    onError: RunSettings["onError"];
+    resolveDebug: RunSettings["resolveDebug"];
+    explain: RunSettings["explain"];
+  },
+): Promise<void> {
+  const { reporter } = context;
 
-  if (isCommandUsageError(error)) {
-    return void settings.reporter.error(error.message);
+  async function report(): Promise<void> {
+    if (!verbosity.isSettled() && !isCommandUsageError(error)) {
+      await settleFailureDebug(resolveDebug, context);
+    }
+
+    process.exitCode = 1;
+
+    if (isCommandUsageError(error)) {
+      return void reporter.error(error.message);
+    }
+
+    reportCommandError(error, {
+      reporter,
+      debug: verbosity.read() === "debug",
+      debugVariable,
+      debugOption,
+      describe: progress.describe,
+      explanation: explain?.(error),
+    });
   }
 
-  reportCommandError(error, { ...settings, explanation: explain?.(error) });
+  await (onError === undefined
+    ? report()
+    : onError(error, {
+        args,
+        path: progress.path,
+        reporter,
+        report,
+      }));
+}
+
+/**
+ * Runs what the run's arguments resolved to, tracking in `progress` what describes
+ * the failures of the invocation running.
+ */
+async function runResolution(
+  program: ProgramDeclaration,
+  resolution: RunResolution,
+  {
+    session,
+    context,
+    settings,
+    progress,
+  }: {
+    session: OpenOutput;
+    context: RunContext;
+    settings: {
+      readonly output: Output;
+      readonly extensions: readonly ExtensionDeclaration[];
+    };
+    progress: RunProgress;
+  },
+): Promise<void> {
+  if (resolution.kind === "invocation") {
+    progress.describe = resolution.describe;
+  }
+
+  if (resolution.kind !== "chain") {
+    return executeProgram(program, resolution, settings);
+  }
+
+  const { runChain } = await import("#core/operations/runChain.ts");
+
+  await runChain(program, resolution.invocations, {
+    session,
+    context,
+    settings,
+    enter(invocation) {
+      progress.describe = invocation.kind === "invocation"
+        ? invocation.describe
+        : undefined;
+    },
+  });
 }
 
 /**
@@ -149,29 +259,13 @@ export async function runProgram(
     return set?.debugOption !== undefined;
   })?.set?.debugOption;
 
-  let set: Verbosity | undefined;
-
-  let unset: Verbosity = isDebugEnvironment(debugVariable)
-    ? "debug"
-    : "default";
-
-  function getVerbosity(): Verbosity {
-    return set ?? unset;
-  }
+  const verbosity = createRunVerbosity(isDebugEnvironment(debugVariable));
 
   const args = argv.slice(2);
 
   const { reporter: runReporter, settle } = createPendingReporter();
 
-  let path: CommandPath | undefined;
-
-  let opened: OpenOutput | undefined;
-
-  let given: ReadonlySet<string> = new Set();
-
-  let failed = false;
-
-  let describe: FailureDescriber | undefined;
+  const progress: RunProgress = { given: new Set(), failed: false };
 
   async function open(
     request: {
@@ -179,76 +273,17 @@ export async function runProgram(
       printers?: ScenarioPrinters | undefined;
     } = {},
   ): Promise<OpenOutput> {
-    opened = await output.open({
+    const opened = await output.open({
       ...request,
-      verbosity: getVerbosity,
+      verbosity: verbosity.read,
       readStart: readProcessStart,
     });
+
+    progress.opened = opened;
 
     settle(opened.reporter);
 
     return opened;
-  }
-
-  function isTriggered({ options }: { readonly options: readonly string[] }) {
-    return options.some((name) => given.has(name));
-  }
-
-  async function applySets({
-    values,
-  }: RunResolution): Promise<string | undefined> {
-    let scenario: string | undefined;
-
-    for (const extension of extensions) {
-      const { set: declared } = extension;
-
-      if (declared !== undefined && isTriggered(declared)) {
-        await runEngine(extension, declared.engine, {
-          values,
-          setVerbosity(verbosity) {
-            set = verbosity;
-          },
-          setScenario(name) {
-            scenario = name;
-          },
-        });
-      }
-    }
-
-    return scenario;
-  }
-
-  function enableDebug() {
-    unset = "debug";
-  }
-
-  async function applyWraps(): Promise<void> {
-    const wraps = extensions.flatMap((extension) => {
-      const { wrap } = extension;
-
-      return wrap !== undefined &&
-        (isTriggered(wrap) || wrap.verbosity === getVerbosity())
-        ? { extension, engine: wrap.engine }
-        : [];
-    });
-
-    if (wraps.length === 0) {
-      return;
-    }
-
-    const request: WrapRequest = {
-      phases: readRunPhases(startup, started),
-      failed: failed || isFailingExitCode(process.exitCode),
-      print(entry, kind) {
-        if (getVerbosity() !== "silent") {
-          opened?.print(entry, kind);
-        }
-      },
-    };
-
-    for (const { extension, engine } of wraps) {
-      await runEngine(extension, engine, request);
-    }
   }
 
   const { signal: runSignal, stopListening } = listenForAborts(signal);
@@ -256,47 +291,39 @@ export async function runProgram(
   const runScope: RunContext = {
     signal: runSignal,
     reporter: runReporter,
-    run: createRun({ reporter: runReporter, enableDebug }),
+    run: createRun({
+      reporter: runReporter,
+      enableDebug: verbosity.enableDebug,
+    }),
   };
 
   async function fail(error: unknown): Promise<void> {
-    failed = true;
+    progress.failed = true;
 
     if (runSignal.aborted) {
       return;
     }
 
-    if (opened === undefined) {
+    if (progress.opened === undefined) {
       await open();
     }
 
-    async function report(): Promise<void> {
-      if (
-        set === undefined &&
-        unset !== "debug" &&
-        !isCommandUsageError(error)
-      ) {
-        await settleFailureDebug(resolveDebug, runScope);
-      }
-
-      reportFailure(error, {
-        reporter: runReporter,
-        debug: getVerbosity() === "debug",
+    await handleFailure(
+      error,
+      {
+        args,
+        context: runScope,
+        progress,
+        verbosity,
         debugVariable,
         debugOption,
+      },
+      {
+        onError,
+        resolveDebug,
         explain,
-        describe,
-      });
-    }
-
-    await (onError === undefined
-      ? report()
-      : onError(error, {
-          args,
-          path,
-          reporter: runReporter,
-          report,
-        }));
+      },
+    );
   }
 
   try {
@@ -306,40 +333,25 @@ export async function runProgram(
         extensions,
       });
 
-      path = resolution.path;
+      progress.path = resolution.path;
 
-      given = new Set(
-        [...resolution.given.keys()].map(({ name }) => {
-          return name;
-        }),
-      );
+      progress.given = listGivenNames(resolution);
 
-      const scenario = await applySets(resolution);
+      const scenario = await applySets(extensions, progress.given, {
+        values: resolution.values,
+        setVerbosity: verbosity.set,
+      });
 
       const session = await open({
         scenario: scenario ?? readScenario(resolution),
         printers: readPrinters(resolution),
       });
 
-      if (resolution.kind === "invocation") {
-        describe = resolution.describe;
-      }
-
-      if (resolution.kind !== "chain") {
-        return executeProgram(program, resolution, { output, extensions });
-      }
-
-      const { runChain } = await import("#core/operations/runChain.ts");
-
-      await runChain(program, resolution.invocations, {
+      await runResolution(program, resolution, {
         session,
         context: runScope,
         settings: { output, extensions },
-        enter(invocation) {
-          describe = invocation.kind === "invocation"
-            ? invocation.describe
-            : undefined;
-        },
+        progress,
       });
     });
   } catch (error) {
@@ -349,14 +361,28 @@ export async function runProgram(
   }
 
   if (!runSignal.aborted) {
-    describe = undefined;
+    progress.describe = undefined;
 
     try {
-      await applyWraps();
+      await applyWraps(
+        extensions,
+        { given: progress.given, verbosity: verbosity.read() },
+        () => {
+          return {
+            phases: readRunPhases(startup, started),
+            failed: progress.failed || isFailingExitCode(process.exitCode),
+            print(entry, kind) {
+              if (verbosity.read() !== "silent") {
+                progress.opened?.print(entry, kind);
+              }
+            },
+          };
+        },
+      );
     } catch (error) {
       await fail(error);
     }
   }
 
-  opened?.finish();
+  progress.opened?.finish();
 }

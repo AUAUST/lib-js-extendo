@@ -1,25 +1,20 @@
 import { styleText } from "node:util";
 
 import { isString } from "@auaust/toolkit";
-import { assemble } from "@auaust/toolkit/array";
-import { max } from "@auaust/toolkit/math";
 
-import {
-  styled,
-  type ReportEntry,
-  type ReportField,
-  type ReportSpan,
-  type ReportText,
-  type SpanStyle,
-  type TreeNode,
-} from "#entries";
 import { formatReportTime } from "#reports/utils/formatReportTime.ts";
+import { layoutNodeBody } from "#reports/utils/layoutNodeBody.ts";
 import { listSpans } from "#reports/utils/listSpans.ts";
 import { readReportText } from "#reports/utils/readReportText.ts";
 import { renderEntry } from "#reports/utils/renderEntry.ts";
 import { selectStream } from "#reports/utils/selectStream.ts";
-import { splitCodeSpans } from "#reports/utils/splitCodeSpans.ts";
-import { wrapReportText } from "#reports/utils/wrapReportText.ts";
+import type {
+  ReportEntry,
+  ReportSpan,
+  ReportText,
+  SpanStyle,
+  TreeNode,
+} from "#entries";
 import type { Printer } from "#reports/ports";
 import type { EntryPainter, ReportKind } from "#reports/types";
 
@@ -51,13 +46,6 @@ const tagFormat = [
 
 const margin = " ";
 
-const fieldGap = "  ";
-
-interface PaintedLine {
-  readonly painted: string;
-  readonly width: number;
-}
-
 const leads = {
   error: { glyph: "✖", format: "red" },
   warn: { glyph: "⚠", format: "yellow" },
@@ -78,10 +66,6 @@ function isFailure(text: ReportText): boolean {
       return !isString(span) && span.style === "failure";
     })
   );
-}
-
-function readItems({ value }: ReportField): readonly ReportText[] {
-  return !isString(value) && "items" in value ? value.items : [value];
 }
 
 function createPainter(
@@ -144,144 +128,15 @@ function createPainter(
     return style("dim", line);
   }
 
-  function mute(reported: ReportText): ReportSpan[] {
-    return listSpans(reported).map((span) => {
-      return isString(span) ? styled("muted", span) : span;
-    });
-  }
-
-  function paintLines(
-    spans: readonly ReportSpan[],
-    width: number | undefined,
-    lead: string,
-  ): PaintedLine[] {
-    return wrapReportText(spans, width).map((line, index) => {
-      return {
-        painted: `${index === 0 ? mark(lead) : " ".repeat(lead.length)}${text(line)}`,
-        width: lead.length + measure(line),
-      };
-    });
-  }
-
-  function valueLines(
-    field: ReportField,
-    width: number | undefined,
-  ): PaintedLine[] {
-    const items = readItems(field);
-
-    if (field.role === "reference") {
-      return items.map((value) => {
-        const muted = mute(value);
-
-        return { painted: text(muted), width: measure(muted) };
-      });
-    }
-
-    const lead = items.length > 1 ? "- " : "";
-
-    return items.flatMap((value) => {
-      return paintLines(
-        splitCodeSpans(value),
-        width === undefined ? undefined : width - lead.length,
-        lead,
-      );
-    });
-  }
-
-  function closeLines(
-    lines: readonly PaintedLine[],
-    trailer: ReportText | undefined,
-    width: number | undefined,
-  ): readonly PaintedLine[] {
-    if (trailer === undefined) {
-      return lines;
-    }
-
-    const muted = mute(trailer);
-
-    const closing = { painted: text(muted), width: measure(muted) };
-
-    const last = lines.at(-1);
-
-    if (
-      last === undefined ||
-      (width !== undefined &&
-        last.width + fieldGap.length + closing.width > width)
-    ) {
-      return [...lines, closing];
-    }
-
-    return [
-      ...lines.slice(0, -1),
-      last.width === 0
-        ? closing
-        : {
-            painted: `${last.painted}${fieldGap}${closing.painted}`,
-            width: last.width + fieldGap.length + closing.width,
-          },
-    ];
-  }
-
-  function paragraph(reported: ReportText, indent: number): string[] {
-    return paintLines(
-      splitCodeSpans(reported),
+  function body(node: TreeNode, indent: number): string[] {
+    return layoutNodeBody(
+      node,
       columns === undefined ? undefined : columns - indent,
-      "",
-    ).map(({ painted }) => {
-      return painted;
-    });
-  }
-
-  function fieldLines(
-    fields: readonly ReportField[],
-    indent: number,
-  ): string[] {
-    const shown = fields.filter(({ audience }) => audience !== "machine");
-
-    const ordered = [
-      ...shown.filter(({ role }) => role === "content"),
-      ...shown.filter(({ role }) => role === "reference"),
-    ];
-
-    const nameWidth = max(
-      0,
-      ...ordered.map(({ name }) => {
-        return measure(name);
-      }),
-    );
-
-    const valueColumn = nameWidth + fieldGap.length;
-
-    const width = columns === undefined
-      ? undefined
-      : columns - indent - valueColumn;
-
-    return ordered.flatMap((field) => {
-      const lines = closeLines(valueLines(field, width), field.trailer, width);
-
-      const name = text(mute(field.name));
-
-      const padding = " ".repeat(valueColumn - measure(field.name));
-
-      return lines.map(({ painted, width: used }, index) => {
-        if (used === 0) {
-          return index === 0 ? name : "";
-        }
-
-        return index === 0
-          ? `${name}${padding}${painted}`
-          : `${" ".repeat(valueColumn)}${painted}`;
-      });
-    });
-  }
-
-  function body(
-    { fields = [], text: closing }: TreeNode,
-    indent: number,
-  ): string[] {
-    return assemble(
-      fieldLines(fields, indent),
-      closing !== undefined && paragraph(closing, indent),
+      {
+        text,
+        mark,
+        measure,
+      },
     );
   }
 

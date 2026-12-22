@@ -1,4 +1,3 @@
-import { assemble } from "@auaust/toolkit/array";
 import { defined, freeze } from "@auaust/toolkit/object";
 
 import { runPhases } from "#core/constants";
@@ -11,16 +10,16 @@ import { describeOptionFlags } from "#core/operations/describeOptionFlags.ts";
 import { describeSpilledValues } from "#core/operations/describeSpilledValues.ts";
 import { loadCommandLayers } from "#core/operations/loadCommandLayers.ts";
 import { parseCommandTokens } from "#core/operations/parseCommandTokens.ts";
-import { readCommandArguments } from "#core/operations/readCommandArguments.ts";
 import { readCommandMemory } from "#core/operations/readCommandMemory.ts";
+import { readCommandParameters } from "#core/operations/readCommandParameters.ts";
 import { rejectCommand } from "#core/operations/rejectCommand.ts";
-import { isCommandUsageError } from "#core/utils/isCommandUsageError.ts";
 import { recordValues } from "#core/utils/recordValues.ts";
-import type { PhaseTimer } from "#core/apis";
+import type { CommandLookup, PhaseTimer, SourceReader } from "#core/apis";
 import type {
   CommandDeclaration,
   CommandPath,
   CommandTokens,
+  ComposedProgram,
   FailureDescriber,
   OptionDeclaration,
   ParsingCommandDeclaration,
@@ -43,38 +42,294 @@ function describeSkipped(
   });
 }
 
-/** @confined */
-function createParameters(
-  declaration: ParsingCommandDeclaration,
-  path: CommandPath,
-  options: readonly OptionDeclaration[],
-  given: GivenValues,
-  argumentValues: readonly unknown[],
-  errors: CommandUsageError[],
-): readonly unknown[] {
-  const values = assemble(
-    argumentValues,
-    declaration.options.length > 0 && [recordValues(options, given)],
+/**
+ * How far a program's path resolved, and what every level of it shares.
+ */
+interface PathProgress {
+  readonly composed: ComposedProgram;
+  readonly lookup: CommandLookup;
+  readonly reader: SourceReader;
+  readonly timer: PhaseTimer;
+  /**
+   * The options every command of the path accepts, and the values given to them.
+   */
+  readonly runOptions: readonly OptionDeclaration[];
+  readonly runValues: Map<OptionDeclaration, unknown>;
+  readonly errors: CommandUsageError[];
+  readonly names: string[];
+  readonly commands: [CommandDeclaration, ...CommandDeclaration[]];
+  scenario?: string | undefined;
+  describe?: FailureDescriber | undefined;
+}
+
+/**
+ * One command of the path, its layers loaded.
+ */
+interface Level {
+  readonly declaration: ParsingCommandDeclaration;
+  readonly path: CommandPath;
+  /**
+   * The path from the program's name.
+   */
+  readonly programPath: CommandPath;
+  readonly layers: Awaited<ReturnType<typeof loadCommandLayers>>;
+  readonly args: readonly string[];
+}
+
+/**
+ * What the tokens of a level yield, and the subcommand they route to.
+ */
+interface RoutedLevel {
+  readonly tokens: CommandTokens;
+  readonly route?: {
+    readonly command: CommandDeclaration;
+    readonly args: readonly string[];
+  };
+  /**
+   * Whether a name matched nothing after a loader failed.
+   */
+  readonly unresolved: boolean;
+}
+
+function readValues({
+  runOptions,
+  runValues,
+}: PathProgress): Pick<Resolution, "given" | "values"> {
+  return {
+    given: runValues,
+    values: recordValues(runOptions, runValues),
+  };
+}
+
+/**
+ * Ends the path at `invocation`, or at a failure when it is `undefined` or any
+ * usage error was found.
+ *
+ * @effectful
+ */
+function finish(
+  progress: PathProgress,
+  invocation:
+    | Pick<
+        Extract<Resolution, { kind: "invocation" }>,
+        "path" | "declaration" | "parameters"
+      >
+    | undefined,
+  unnamed = false,
+): Resolution {
+  const {
+    commands,
+    describe,
+    errors,
+    names,
+    runOptions,
+    runValues,
+    scenario,
+    timer,
+  } = progress;
+
+  timer.time(runPhases.validation, () => {
+    checkOptionValues(runOptions, runValues, errors);
+  });
+
+  if (invocation === undefined || errors.length > 0) {
+    return {
+      kind: "failure",
+      path: freeze([...names]),
+      errors: freeze(errors),
+      ...defined({ scenario }),
+      request: freeze({
+        path: freeze([...names]),
+        commands,
+        errors,
+        unnamed,
+      }),
+      ...readValues(progress),
+    };
+  }
+
+  return {
+    kind: "invocation",
+    ...invocation,
+    commands,
+    ...defined({ scenario, describe }),
+    ...readValues(progress),
+  };
+}
+
+/**
+ * Parses the tokens of a level and finds the subcommand they route to, adding
+ * its run options' values and its usage errors to the progress.
+ */
+async function routeLevel(
+  { declaration, programPath, layers, args }: Level,
+  { composed, errors, lookup, runOptions, runValues, timer }: PathProgress,
+): Promise<RoutedLevel> {
+  function parse(
+    routing: boolean,
+    values: Map<OptionDeclaration, unknown>,
+    found: CommandUsageError[],
+    tokens = args,
+  ): CommandTokens {
+    return timer.time(runPhases.routing, () => {
+      return parseCommandTokens(
+        declaration,
+        {
+          options: layers.options,
+          arguments: layers.arguments,
+          choices: layers.choices,
+          runOptions,
+          composed,
+          runValues: values,
+          routing,
+          path: programPath,
+        },
+        tokens,
+        found,
+      );
+    });
+  }
+
+  // @debt a group whose first positional names no subcommand parses its tokens twice, the first pass into scratch values, since routing awaits loaders while parsing stays synchronous
+  const routingValues = new Map(runValues);
+  const routingErrors: CommandUsageError[] = [];
+
+  const routed = parse(
+    declaration.subcommands.length > 0,
+    routingValues,
+    routingErrors,
   );
 
-  if (declaration.parse === undefined) {
-    return values;
+  const { candidate } = routed;
+
+  const match = candidate === undefined
+    ? undefined
+    : await lookup.find(declaration, programPath, candidate.name);
+
+  const command = match?.kind === "found" ? match.command : undefined;
+
+  if (candidate !== undefined && command === undefined) {
+    const unrouted = declaration.action === undefined;
+
+    return {
+      tokens: parse(
+        false,
+        runValues,
+        errors,
+        unrouted ? args.slice(0, args.length - candidate.args.length) : args,
+      ),
+      unresolved: match?.kind === "unresolved",
+    };
   }
 
-  try {
-    return declaration.parse(...values, {
+  for (const [option, value] of routingValues) {
+    runValues.set(option, value);
+  }
+
+  errors.push(...routingErrors);
+
+  if (candidate === undefined || command === undefined) {
+    return { tokens: routed, unresolved: false };
+  }
+
+  errors.push(...describeSkipped(routed.given, programPath, command.name));
+
+  return {
+    tokens: routed,
+    route: { command, args: candidate.args },
+    unresolved: false,
+  };
+}
+
+/**
+ * Ends the path at a command its tokens name no subcommand of, though it
+ * cannot run alone.
+ */
+async function finishUnrouted(
+  { declaration, programPath }: Level,
+  { blocked, positionals: [name] }: CommandTokens,
+  progress: PathProgress,
+): Promise<Resolution> {
+  const { errors, lookup } = progress;
+
+  if (blocked) {
+    return finish(progress, undefined);
+  }
+
+  if (name === undefined) {
+    errors.push(new CommandUsageError("no command given"));
+
+    return finish(progress, undefined, true);
+  }
+
+  errors.push(
+    await rejectCommand(lookup, declaration, name, { path: programPath }),
+  );
+
+  return finish(progress, undefined);
+}
+
+/**
+ * Ends the path at the command to run, reading its parameters.
+ *
+ * @effectful
+ */
+function finishCommand(
+  { declaration, path, layers }: Level,
+  tokens: CommandTokens,
+  progress: PathProgress,
+): Resolution {
+  const { errors, timer } = progress;
+
+  const parameters = timer.time(runPhases.validation, () => {
+    return readCommandParameters(
+      declaration,
+      {
+        path,
+        layers,
+        given: tokens.given,
+        positionals: tokens.positionals,
+      },
+      errors,
+    );
+  });
+
+  if (errors.length > 0) {
+    errors.push(...describeSpilledValues(tokens.spilled));
+  }
+
+  return finish(
+    progress,
+    parameters && {
       path,
-      options: recordValues(options, given),
-    });
-  } catch (error) {
-    if (isCommandUsageError(error)) {
-      errors.push(error);
+      declaration,
+      parameters: freeze([...parameters]),
+    },
+  );
+}
 
-      return values;
-    }
+async function startPath(
+  program: ProgramDeclaration,
+  settings: ResolutionSettings,
+  timer: PhaseTimer,
+): Promise<PathProgress> {
+  const memory = readCommandMemory();
 
-    throw error;
-  }
+  const composed = await composeProgram(program, settings, memory);
+
+  return {
+    composed,
+    lookup: createCommandLookup(memory, (load) => {
+      return timer.timeAsync(runPhases.sources, load);
+    }),
+    reader: memory.reader,
+    timer,
+    runOptions: [...composed.options.keys()],
+    runValues: new Map(),
+    errors: [],
+    names: [],
+    commands: [composed.root],
+  };
 }
 
 async function resolvePath(
@@ -83,79 +338,18 @@ async function resolvePath(
   settings: ResolutionSettings,
   timer: PhaseTimer,
 ): Promise<Resolution> {
-  const memory = readCommandMemory();
+  const progress = await startPath(program, settings, timer);
 
-  const composed = await composeProgram(program, settings, memory);
+  const { commands, composed, errors, names, reader } = progress;
 
-  const { root } = composed;
-  const runOptions = [...composed.options.keys()];
-  const runValues = new Map<OptionDeclaration, unknown>();
-  const errors: CommandUsageError[] = [];
-  const names: string[] = [];
-
-  let scenario: string | undefined;
-  let describe: FailureDescriber | undefined;
-
-  const commands: [CommandDeclaration, ...CommandDeclaration[]] = [root];
-
-  const lookup = createCommandLookup(memory, (load) => {
-    return timer.timeAsync(runPhases.sources, load);
-  });
-
-  function readValues(): Pick<Resolution, "given" | "values"> {
-    return {
-      given: runValues,
-      values: recordValues(runOptions, runValues),
-    };
-  }
-
-  function finish(
-    invocation:
-      | Omit<
-          Extract<Resolution, { kind: "invocation" }>,
-          "kind" | "commands" | "given" | "values"
-        >
-      | undefined,
-    unnamed = false,
-  ): Resolution {
-    timer.time(runPhases.validation, () => {
-      checkOptionValues(runOptions, runValues, errors);
-    });
-
-    if (invocation === undefined || errors.length > 0) {
-      return {
-        kind: "failure",
-        path: freeze([...names]),
-        errors: freeze(errors),
-        ...defined({ scenario }),
-        request: freeze({
-          path: freeze([...names]),
-          commands,
-          errors,
-          unnamed,
-        }),
-        ...readValues(),
-      };
-    }
-
-    return {
-      kind: "invocation",
-      ...invocation,
-      commands,
-      ...defined({ scenario, describe }),
-      ...readValues(),
-    };
-  }
-
-  let declaration: CommandDeclaration = root;
+  let declaration = composed.root;
   let rest = args;
 
   for (;;) {
     const path = freeze([...names]);
-    const programPath = [root.name, ...path];
 
     if (declaration.kind === "forwarding") {
-      return finish({
+      return finish(progress, {
         path,
         declaration,
         parameters: freeze([freeze([...rest])]),
@@ -164,81 +358,24 @@ async function resolvePath(
 
     const current = declaration;
 
-    scenario = current.scenario ?? scenario;
-
-    describe = current.describe ?? describe;
+    progress.scenario = current.scenario ?? progress.scenario;
+    progress.describe = current.describe ?? progress.describe;
 
     const layers = await timer.timeAsync(runPhases.layers, () => {
-      return loadCommandLayers(current, path, memory.reader);
+      return loadCommandLayers(current, path, reader);
     });
 
-    function parse(
-      routing: boolean,
-      values: Map<OptionDeclaration, unknown>,
-      found: CommandUsageError[],
-      tokens = rest,
-    ): CommandTokens {
-      return timer.time(runPhases.routing, () => {
-        return parseCommandTokens(
-          current,
-          {
-            options: layers.options,
-            arguments: layers.arguments,
-            choices: layers.choices,
-            runOptions,
-            composed,
-            runValues: values,
-            routing,
-            path: programPath,
-          },
-          tokens,
-          found,
-        );
-      });
-    }
+    const level: Level = {
+      declaration: current,
+      path,
+      programPath: [composed.root.name, ...path],
+      layers,
+      args: rest,
+    };
 
-    // @debt a group whose first positional names no subcommand parses its tokens twice, the first pass into scratch values, since routing awaits loaders while parsing stays synchronous
-    const routingValues = new Map(runValues);
-    const routingErrors: CommandUsageError[] = [];
+    const { tokens, route, unresolved } = await routeLevel(level, progress);
 
-    const routed = parse(
-      current.subcommands.length > 0,
-      routingValues,
-      routingErrors,
-    );
-
-    const { candidate } = routed;
-
-    const match = candidate === undefined
-      ? undefined
-      : await lookup.find(current, programPath, candidate.name);
-
-    const route = match?.kind === "found" ? match.command : undefined;
-
-    let level = routed;
-
-    if (candidate === undefined || route !== undefined) {
-      for (const [option, value] of routingValues) {
-        runValues.set(option, value);
-      }
-
-      errors.push(...routingErrors);
-
-      if (route !== undefined) {
-        errors.push(...describeSkipped(routed.given, programPath, route.name));
-      }
-    } else {
-      const unrouted = declaration.action === undefined;
-
-      level = parse(
-        false,
-        runValues,
-        errors,
-        unrouted ? rest.slice(0, rest.length - candidate.args.length) : rest,
-      );
-    }
-
-    const extension = level.request && composed.options.get(level.request);
+    const extension = tokens.request && composed.options.get(tokens.request);
 
     if (extension !== undefined) {
       return {
@@ -251,7 +388,7 @@ async function resolvePath(
           errors: freeze([]),
           unnamed: false,
         }),
-        ...readValues(),
+        ...readValues(progress),
       };
     }
 
@@ -260,74 +397,21 @@ async function resolvePath(
     }
 
     timer.time(runPhases.validation, () => {
-      checkOptionValues(layers.options, level.given, errors);
+      checkOptionValues(layers.options, tokens.given, errors);
     });
 
-    if (route !== undefined && candidate !== undefined) {
-      names.push(route.name);
-
-      commands.push(route);
-
-      declaration = route;
-      rest = candidate.args;
-
-      continue;
+    if (route === undefined) {
+      return current.action === undefined || unresolved
+        ? finishUnrouted(level, tokens, progress)
+        : finishCommand(level, tokens, progress);
     }
 
-    if (declaration.action === undefined || match?.kind === "unresolved") {
-      const [name] = level.positionals;
+    names.push(route.command.name);
 
-      if (level.blocked) {
-        return finish(undefined);
-      }
+    commands.push(route.command);
 
-      if (name === undefined) {
-        errors.push(new CommandUsageError("no command given"));
-
-        return finish(undefined, true);
-      }
-
-      errors.push(
-        await rejectCommand(lookup, current, name, { path: programPath }),
-      );
-
-      return finish(undefined);
-    }
-
-    const parameters = timer.time(runPhases.validation, () => {
-      const argumentValues = readCommandArguments(
-        current,
-        path,
-        layers,
-        level.positionals,
-        errors,
-      );
-
-      return errors.length > 0
-        ? undefined
-        : createParameters(
-            current,
-            path,
-            layers.options,
-            level.given,
-            argumentValues,
-            errors,
-          );
-    });
-
-    if (errors.length > 0) {
-      errors.push(...describeSpilledValues(level.spilled));
-    }
-
-    if (parameters === undefined) {
-      return finish(undefined);
-    }
-
-    return finish({
-      path,
-      declaration,
-      parameters: freeze([...parameters]),
-    });
+    declaration = route.command;
+    rest = route.args;
   }
 }
 

@@ -87,6 +87,37 @@ function checkTriggers(
   }
 }
 
+/**
+ * Records `declared`, the options of `extension`, by what each one does.
+ *
+ * @confined
+ */
+function recordOptions(
+  extension: ExtensionDeclaration,
+  declared: readonly OptionDeclaration[],
+  {
+    options,
+    triggers,
+    separators,
+  }: {
+    options: Map<OptionDeclaration, ExtensionDeclaration>;
+    triggers: Set<OptionDeclaration>;
+    separators: Map<OptionDeclaration, ExtensionSplit>;
+  },
+): void {
+  for (const option of declared) {
+    options.set(option, extension);
+
+    if (extension.takeOver?.options.includes(option.name)) {
+      triggers.add(option);
+    }
+
+    if (extension.split?.option === option.name) {
+      separators.set(option, extension.split);
+    }
+  }
+}
+
 async function compose(
   program: ProgramDeclaration,
   { output, extensions = [] }: ResolutionSettings,
@@ -114,17 +145,11 @@ async function compose(
 
     checkTriggers(extension, loaded.options);
 
-    for (const option of loaded.options) {
-      options.set(option, extension);
-
-      if (extension.takeOver?.options.includes(option.name)) {
-        triggers.add(option);
-      }
-
-      if (extension.split?.option === option.name) {
-        separators.set(option, extension.split);
-      }
-    }
+    recordOptions(extension, loaded.options, {
+      options,
+      triggers,
+      separators,
+    });
 
     if (group.subcommands.length === 0) {
       continue;

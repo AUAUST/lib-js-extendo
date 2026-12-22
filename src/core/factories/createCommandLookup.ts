@@ -29,6 +29,8 @@ type DeclaredEntry =
   | { readonly kind: "available"; readonly command: CommandDeclaration }
   | { readonly kind: "unavailable"; readonly command: UnavailableCommand };
 
+type Track = <Loaded>(load: () => Promise<Loaded>) => Promise<Loaded>;
+
 function describeEntry({ name }: CommandEntry, path: CommandPath) {
   return `The '${name}' command of '${join(path, " ")}'`;
 }
@@ -114,20 +116,15 @@ function provideSteps(steps: readonly Step[]): ProvidedSource[] {
 }
 
 /**
- * Creates a lookup of the subcommands groups provide, reading each source
- * and loading each mount once for as long as `memory` lives, through
- * `track` when given.
+ * Creates what tells whether an entry is available, checking and loading each
+ * mount once for as long as the memory given lives, through `track`.
  *
  * @pure
  */
-export function createCommandLookup(
-  { reader, checked, mounted, found }: CommandMemory,
-  track: <Loaded>(load: () => Promise<Loaded>) => Promise<Loaded> = (load) => {
-    return load();
-  },
-): CommandLookup {
-  const { locate, listSteps } = createStepReader({ reader, found }, track);
-
+function createEntryInspector(
+  { checked, mounted }: Pick<CommandMemory, "checked" | "mounted">,
+  track: Track,
+): (entry: CommandEntry, path: CommandPath) => Promise<DeclaredEntry> {
   /**
    * The reason `mount` is unavailable, or `undefined` when it is available.
    *
@@ -190,6 +187,25 @@ export function createCommandLookup(
 
     return { kind: "available", command: await pending };
   }
+
+  return inspect;
+}
+
+/**
+ * Creates a lookup of the subcommands groups provide, reading each source
+ * and loading each mount once for as long as `memory` lives, through
+ * `track` when given.
+ *
+ * @pure
+ */
+export function createCommandLookup(
+  { reader, checked, mounted, found }: CommandMemory,
+  track: Track = (load) => {
+    return load();
+  },
+): CommandLookup {
+  const { locate, listSteps } = createStepReader({ reader, found }, track);
+  const inspect = createEntryInspector({ checked, mounted }, track);
 
   /**
    * @throws {Error} When `entry` is an unavailable mount, naming its reason;

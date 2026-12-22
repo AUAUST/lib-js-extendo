@@ -10,6 +10,7 @@ import { describeOptionFlags } from "#core/operations/describeOptionFlags.ts";
 import { parseUsageValue } from "#core/operations/parseUsageValue.ts";
 import { agreesInRun } from "#core/utils/agreesInRun.ts";
 import { disagreeingRunOption } from "#core/utils/disagreeingRunOption.ts";
+import { indexOptions } from "#core/utils/indexOptions.ts";
 import { suggestName } from "#core/utils/suggestName.ts";
 import type {
   ArgumentDeclaration,
@@ -23,43 +24,9 @@ import type {
 
 const negativeNumber = /^-(?:\d+|\d*\.\d+)(?:e[+-]?\d+)?$/u;
 
-/** @confined */
-function indexOptions(
-  declaration: ParsingCommandDeclaration,
-  options: readonly OptionDeclaration[],
-  owners: ComposedProgram["options"],
-): ReadonlyMap<string, OptionDeclaration> {
-  const known = new Map<string, OptionDeclaration>();
-
-  for (const option of options) {
-    const earlier = known.get(option.name);
-
-    if (earlier !== undefined) {
-      const owner = owners.get(option);
-      const other = owners.get(earlier);
-
-      if (owner !== undefined) {
-        const declarer = other === undefined
-          ? `${declaration.name} command`
-          : `${other.name} extension`;
-
-        throw new TypeError(
-          `The ${declarer} and the ${owner.name} extension both declare the --${option.name} option`,
-        );
-      }
-
-      throw new TypeError(
-        `The ${declaration.name} command declares the --${option.name} option twice`,
-      );
-    }
-
-    known.set(option.name, option);
-  }
-
-  return known;
-}
-
 type ParseToken = NonNullable<ReturnType<typeof parseArgs>["tokens"]>[number];
+
+type OptionToken = Extract<ParseToken, { kind: "option" }>;
 
 function findNegativeArguments(
   args: readonly string[],
@@ -83,7 +50,7 @@ function findNegativeArguments(
 
 function isDeclaredFlag(
   option: OptionDeclaration | undefined,
-  token: Extract<ParseToken, { kind: "option" }>,
+  token: OptionToken,
 ): boolean {
   return (
     option !== undefined &&
@@ -116,18 +83,9 @@ function suggestOption(
 }
 
 function describeUnknownOption(
-  token: Extract<ParseToken, { kind: "option" }>,
+  token: OptionToken,
   raw: string,
-  declaration: ParsingCommandDeclaration,
-  {
-    declared,
-    known,
-    path,
-  }: {
-    declared: readonly ArgumentDeclaration[];
-    known: ReadonlyMap<string, OptionDeclaration>;
-    path: CommandPath;
-  },
+  { declaration, declared, known, path }: TokenContext,
 ): string {
   const named = token.rawName.startsWith("--")
     ? declared.find((argument) => {
@@ -142,6 +100,205 @@ function describeUnknownOption(
   return token.inlineValue === true
     ? `unknown option '${raw}'`
     : `unknown option '${token.rawName}'${suggestOption(token.rawName, known)}`;
+}
+
+/**
+ * What reading a command's tokens rests on.
+ */
+interface TokenContext {
+  readonly declaration: ParsingCommandDeclaration;
+  readonly declared: readonly ArgumentDeclaration[];
+  readonly choices: LoadedChoices;
+  readonly composed: Pick<ComposedProgram, "triggers" | "separators">;
+  readonly path: CommandPath;
+  readonly args: readonly string[];
+  readonly known: ReadonlyMap<string, OptionDeclaration>;
+  readonly runs: ReadonlySet<OptionDeclaration>;
+  /**
+   * The indexes of the arguments that are negative numbers.
+   */
+  readonly numbers: ReadonlySet<number>;
+}
+
+/**
+ * What the tokens read so far yield.
+ */
+interface TokenReading {
+  readonly given: Map<OptionDeclaration, unknown>;
+  readonly runValues: Map<OptionDeclaration, unknown>;
+  readonly positionals: string[];
+  readonly spilled: { value: string; option: OptionDeclaration }[];
+  readonly errors: CommandUsageError[];
+  blocked: boolean;
+  request?: OptionDeclaration;
+  /**
+   * The list option whose separate value, or a positional following it, was
+   * read last, at `index`.
+   */
+  listed?: { option: OptionDeclaration; index: number } | undefined;
+  lastNumber?: number;
+}
+
+/** @confined */
+function readPositional(
+  { value, index }: Extract<ParseToken, { kind: "positional" }>,
+  reading: TokenReading,
+): void {
+  const { listed } = reading;
+
+  reading.positionals.push(value);
+
+  if (listed?.index !== index - 1) {
+    return;
+  }
+
+  reading.spilled.push({ value, option: listed.option });
+
+  reading.listed = { option: listed.option, index };
+}
+
+/** @confined */
+function readOptionValue(
+  option: OptionDeclaration,
+  token: OptionToken,
+  { choices, composed }: TokenContext,
+  reading: TokenReading,
+  target: Map<OptionDeclaration, unknown>,
+): void {
+  const { errors } = reading;
+
+  if (option.type === "boolean") {
+    return void target.set(option, true);
+  }
+
+  const flags = describeOptionFlags(option);
+
+  if (token.value === undefined) {
+    return void errors.push(
+      new CommandUsageError(`option '${flags}' argument missing`),
+    );
+  }
+
+  const items = parseUsageValue(
+    {
+      invalid(item) {
+        return `option '${flags}' argument '${item}' is invalid.`;
+      },
+      separator: option.separator,
+      choices: (
+        choices.get(option) ??
+        (isArray(option.choices) ? option.choices : undefined)
+      ),
+      parse: option.parse,
+    },
+    token.value,
+    errors,
+  );
+
+  if (items === undefined) {
+    return;
+  }
+
+  const previous = target.get(option);
+
+  if (option.list && !token.inlineValue) {
+    reading.listed = { option, index: token.index + 1 };
+  }
+
+  const value = option.list
+    ? assemble(option.multiple && isArray(previous) && previous, items)
+    : items[0];
+
+  if (
+    target === reading.runValues &&
+    !option.multiple &&
+    target.has(option) &&
+    !agreesInRun(value, previous)
+  ) {
+    return void errors.push(disagreeingRunOption(flags, value, previous));
+  }
+
+  target.set(option, value);
+
+  if (composed.triggers.has(option)) {
+    reading.request ??= option;
+  }
+}
+
+/** @confined */
+function readOption(
+  token: OptionToken,
+  context: TokenContext,
+  reading: TokenReading,
+): void {
+  const {
+    declaration,
+    composed: { triggers, separators },
+    args,
+    known,
+  } = context;
+
+  const isGroup = declaration.subcommands.length > 0;
+  const option = known.get(token.name);
+  const raw = args[token.index] ?? token.rawName;
+
+  reading.listed = undefined;
+
+  if (context.numbers.has(token.index)) {
+    if (reading.lastNumber !== token.index) {
+      reading.lastNumber = token.index;
+      reading.positionals.push(raw);
+    }
+
+    return;
+  }
+
+  if (option !== undefined && separators.has(option)) {
+    reading.errors.push(
+      new CommandUsageError(
+        `option '${token.rawName}' separates invocations, which resolve apart`,
+      ),
+    );
+
+    reading.blocked = isGroup;
+
+    return;
+  }
+
+  if (option?.type === "boolean" && triggers.has(option)) {
+    reading.request ??= option;
+    reading.runValues.set(option, true);
+
+    return;
+  }
+
+  if (option === undefined || !isDeclaredFlag(option, token)) {
+    reading.errors.push(
+      new CommandUsageError(describeUnknownOption(token, raw, context)),
+    );
+
+    // @debt `CommandTokens.blocked` states an unknown option before any command name, yet a group's unknown option after its first positional sets it too
+    reading.blocked = isGroup;
+
+    return;
+  }
+
+  readOptionValue(
+    option,
+    token,
+    context,
+    reading,
+    context.runs.has(option) ? reading.runValues : reading.given,
+  );
+}
+
+function isRunOption(
+  token: ParseToken,
+  { known, runs }: TokenContext,
+): boolean {
+  const option = token.kind === "option" ? known.get(token.name) : undefined;
+
+  return option !== undefined && runs.has(option);
 }
 
 /**
@@ -160,7 +317,7 @@ export function parseCommandTokens(
     arguments: declared,
     choices,
     runOptions,
-    composed: { options: owners, triggers, separators },
+    composed,
     runValues,
     routing,
     path,
@@ -200,16 +357,11 @@ export function parseCommandTokens(
   args: readonly string[],
   errors: CommandUsageError[],
 ): CommandTokens {
-  const runs = new Set(runOptions);
-  const known = indexOptions(declaration, [...options, ...runOptions], owners);
-  const isGroup = declaration.subcommands.length > 0;
-  const given = new Map<OptionDeclaration, unknown>();
-  const positionals: string[] = [];
-  const spilled: { value: string; option: OptionDeclaration }[] = [];
-
-  let blocked = false;
-  let request: CommandTokens["request"];
-  let listed: { option: OptionDeclaration; index: number } | undefined;
+  const known = indexOptions(
+    declaration,
+    [...options, ...runOptions],
+    composed.options,
+  );
 
   const { tokens } = parseArgs({
     args: [...args],
@@ -219,166 +371,66 @@ export function parseCommandTokens(
     tokens: true,
   });
 
-  const numbers = isGroup
-    ? new Set<number>()
-    : findNegativeArguments(args, tokens, known);
+  const context: TokenContext = {
+    declaration,
+    declared,
+    choices,
+    composed,
+    path,
+    args,
+    known,
+    runs: new Set(runOptions),
+    numbers: declaration.subcommands.length > 0
+      ? new Set()
+      : findNegativeArguments(args, tokens, known),
+  };
 
-  let lastNumber: number | undefined;
+  const reading: TokenReading = {
+    given: new Map(),
+    runValues,
+    positionals: [],
+    spilled: [],
+    errors,
+    blocked: false,
+  };
+
+  const { given, positionals, spilled } = reading;
 
   for (const token of tokens) {
-    if (token.kind === "option-terminator") {
-      continue;
-    }
-
-    const option = token.kind === "option" ? known.get(token.name) : undefined;
-
-    if (request !== undefined && (option === undefined || !runs.has(option))) {
-      continue;
-    }
-
-    if (token.kind === "positional") {
-      if (routing && !blocked && positionals.length === 0) {
-        return {
-          candidate: {
-            name: token.value,
-            args: args.slice(token.index + 1),
-          },
-          given,
-          positionals,
-          spilled,
-          blocked,
-        };
-      }
-
-      positionals.push(token.value);
-
-      if (listed?.index === token.index - 1) {
-        spilled.push({ value: token.value, option: listed.option });
-
-        listed = { option: listed.option, index: token.index };
-      }
-
-      continue;
-    }
-
-    listed = undefined;
-
-    if (numbers.has(token.index)) {
-      if (lastNumber !== token.index) {
-        lastNumber = token.index;
-        positionals.push(args[token.index] ?? token.rawName);
-      }
-
-      continue;
-    }
-
-    if (option !== undefined && separators.has(option)) {
-      errors.push(
-        new CommandUsageError(
-          `option '${token.rawName}' separates invocations, which resolve apart`,
-        ),
-      );
-
-      blocked = isGroup;
-
-      continue;
-    }
-
-    if (option?.type === "boolean" && triggers.has(option)) {
-      request ??= option;
-      runValues.set(option, true);
-
-      continue;
-    }
-
-    if (option === undefined || !isDeclaredFlag(option, token)) {
-      const raw = args[token.index] ?? token.rawName;
-
-      errors.push(
-        new CommandUsageError(
-          describeUnknownOption(token, raw, declaration, {
-            declared,
-            known,
-            path,
-          }),
-        ),
-      );
-
-      // @debt `CommandTokens.blocked` states an unknown option before any command name, yet a group's unknown option after its first positional sets it too
-      blocked = isGroup;
-
-      continue;
-    }
-
-    const target = runs.has(option) ? runValues : given;
-
-    if (option.type === "boolean") {
-      target.set(option, true);
-
-      continue;
-    }
-
-    const flags = describeOptionFlags(option);
-
-    if (token.value === undefined) {
-      errors.push(new CommandUsageError(`option '${flags}' argument missing`));
-
-      continue;
-    }
-
-    const items = parseUsageValue(
-      {
-        invalid(item) {
-          return `option '${flags}' argument '${item}' is invalid.`;
-        },
-        separator: option.separator,
-        choices: (
-          choices.get(option) ??
-          (isArray(option.choices) ? option.choices : undefined)
-        ),
-        parse: option.parse,
-      },
-      token.value,
-      errors,
-    );
-
-    if (items === undefined) {
-      continue;
-    }
-
-    const previous = target.get(option);
-
-    if (option.list && !token.inlineValue) {
-      listed = { option, index: token.index + 1 };
-    }
-
-    const value = option.list
-      ? assemble(option.multiple && isArray(previous) && previous, items)
-      : items[0];
-
     if (
-      target === runValues &&
-      !option.multiple &&
-      target.has(option) &&
-      !agreesInRun(value, previous)
+      token.kind === "option-terminator" ||
+      (reading.request !== undefined && !isRunOption(token, context))
     ) {
-      errors.push(disagreeingRunOption(flags, value, previous));
+      continue;
+    }
+
+    if (token.kind === "option") {
+      readOption(token, context, reading);
 
       continue;
     }
 
-    target.set(option, value);
-
-    if (triggers.has(option)) {
-      request ??= option;
+    if (routing && !reading.blocked && positionals.length === 0) {
+      return {
+        candidate: {
+          name: token.value,
+          args: args.slice(token.index + 1),
+        },
+        given,
+        positionals,
+        spilled,
+        blocked: false,
+      };
     }
+
+    readPositional(token, reading);
   }
 
   return defined({
-    request,
+    request: reading.request,
     given,
     positionals,
     spilled,
-    blocked,
+    blocked: reading.blocked,
   });
 }

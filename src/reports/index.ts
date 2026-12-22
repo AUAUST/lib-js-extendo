@@ -16,6 +16,7 @@ export { filterReports } from "#reports/operations/filterReports.ts";
 // @barrel utils
 export { formatReportTime } from "#reports/utils/formatReportTime.ts";
 export { isReportShown } from "#reports/utils/isReportShown.ts";
+export { layoutNodeBody } from "#reports/utils/layoutNodeBody.ts";
 export { listChildNodes } from "#reports/utils/listChildNodes.ts";
 export { listSpans } from "#reports/utils/listSpans.ts";
 export { readReportText } from "#reports/utils/readReportText.ts";
@@ -26,6 +27,7 @@ export { splitCodeSpans } from "#reports/utils/splitCodeSpans.ts";
 export { wrapReportText } from "#reports/utils/wrapReportText.ts";
 export type * from "#reports/utils/formatReportTime.ts";
 export type * from "#reports/utils/isReportShown.ts";
+export type * from "#reports/utils/layoutNodeBody.ts";
 export type * from "#reports/utils/listChildNodes.ts";
 export type * from "#reports/utils/listSpans.ts";
 export type * from "#reports/utils/readReportText.ts";
