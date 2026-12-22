@@ -18,7 +18,7 @@
     "ci": "pnpm run ci:check && pnpm run ci:build",
     "ci:build": "pnpm run build",
     "ci:check": "engrenage gate --all",
-    "ci:publish": "echo \"Publishing is off: to release, remove ci:publish from packageScripts.exclude in engrenage.config.ts and run pnpm engrenage sync\"",
+    "ci:publish": "changeset publish",
     "coverage": "engrenage vitest:coverage",
     "format": "engrenage prettier",
     "lint": "engrenage eslint",

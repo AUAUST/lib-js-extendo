@@ -36,9 +36,6 @@ export default defineConfig({
   format: {
     maxCognitiveComplexity: 15,
   },
-  packageScripts: {
-    exclude: ["ci:publish"],
-  },
   environments: {
     src: {
       execution: { globals: "node", syntax: 24 },
