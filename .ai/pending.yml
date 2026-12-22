@@ -29,12 +29,6 @@ entries:
     why: "indexOptions compares names and shorts, never key; one value is lost silently; dispatch once #16 is committed"
     owner: "#10"
     created: 2026-12-22T21:38:33Z
-  - id: PD-7cb8a2
-    subject: 0.1.0 changelog gaps
-    what: "migrations for: inline action not called on an already aborted run; FailureDescriber returning ReportText; directorySource start failure being an ExecutableError with code on its cause. State that styled descriptions need a 0.1.0 runner"
-    why: "found by the release check; dispatch once #16 is committed"
-    owner: "#14"
-    created: 2026-12-22T21:38:35Z
   - id: PD-ed0644
     subject: unused /reports exports
     what: "settle createConsoleReporter and listEntry against the Done when of #10"
