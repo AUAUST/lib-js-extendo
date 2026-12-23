@@ -6,12 +6,15 @@ import {
   getRunContext,
   option,
   program,
+  runProgram,
   type CommandDeclaration,
   type CommandPath,
   type ProgramDeclaration,
 } from "@auaust/extendo";
 import { chainNotes } from "@auaust/extendo/chain";
+import { createReporter } from "@auaust/extendo/reports";
 import { captureProgram } from "@auaust/extendo/testing";
+import { noop } from "@auaust/toolkit";
 
 function run(program: ProgramDeclaration, ...args: string[]) {
   return captureProgram(program, args);
@@ -129,6 +132,52 @@ describe("chaining", () => {
         entry: { kind: "completion", text: "2 invocations completed" },
       },
     ]);
+  });
+
+  test("ends an invocation's progress before the next one runs", async () => {
+    const statuses: (string | undefined)[] = [];
+
+    const reporter = createReporter({
+      print: noop,
+      status(progress) {
+        statuses.push(progress === null ? undefined : String(progress.text));
+      },
+    });
+
+    const { declared } = createChainProgram((note: string) => {
+      if (note === "a") {
+        getRunContext().reporter.progress?.("Uploading");
+      } else {
+        statuses.push(note);
+      }
+    });
+
+    await runProgram(declared, {
+      argv: [
+        "node",
+        "program",
+        "add",
+        "--text",
+        "a",
+        "--next",
+        "add",
+        "--text",
+        "b",
+      ],
+      output: {
+        scenarios: [],
+        open() {
+          return Promise.resolve({
+            reporter,
+            print: noop,
+            fork: () => reporter,
+            finish: noop,
+          });
+        },
+      },
+    });
+
+    expect(statuses.slice(0, 3)).toEqual(["Uploading", undefined, "b"]);
   });
 
   test("stops at an invocation leaving a failing exit code", async () => {

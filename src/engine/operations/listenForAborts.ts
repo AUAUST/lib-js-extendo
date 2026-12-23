@@ -4,15 +4,22 @@ const abortingSignals = ["SIGHUP", "SIGINT", "SIGTERM"] as const;
 
 // @debt two runs sharing a process each raise the signal they received, so the first one ended cuts short what the other still awaits
 /**
- * Listens for the signals ending the process: the first one received aborts the
- * `signal` returned, as the one given does, awaits `end`, then ends the process
- * as it would unheard; a second one, unless a copy of the first, ends it at once.
+ * Listens for the signals ending the process: the first one received aborts
+ * the `signal` returned, as the one given does, awaits `end`, then ends the
+ * process as it would unheard; a second one, unless a copy of the first, calls
+ * `endAtOnce`, then ends it, awaiting nothing.
  *
  * @effectful
  */
 export function listenForAborts(
   given: AbortSignal | undefined,
-  end: () => Promise<void>,
+  {
+    end,
+    endAtOnce,
+  }: {
+    end(): Promise<void>;
+    endAtOnce(): void;
+  },
 ): {
   signal: AbortSignal;
   /**
@@ -45,6 +52,14 @@ export function listenForAborts(
     }
   }
 
+  function endAtOnceBy(received: NodeJS.Signals) {
+    try {
+      endAtOnce();
+    } finally {
+      raise(received);
+    }
+  }
+
   function endAtOnceAfterCopies() {
     setTimeout(() => {
       setImmediate(() => {
@@ -55,7 +70,7 @@ export function listenForAborts(
 
   function receive(received: NodeJS.Signals) {
     if (isEndingAtOnce) {
-      return void raise(received);
+      return void endAtOnceBy(received);
     }
 
     if (ending !== undefined) {

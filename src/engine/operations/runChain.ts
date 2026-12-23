@@ -22,7 +22,8 @@ function describeStop(position: number, total: number): string {
 
 /**
  * Runs `invocations` in order, each within its own run context over `context`,
- * the first aborted, or failing by an error or its exit code, stopping the rest.
+ * its progress ending with it, the first aborted, or failing by an error or its
+ * exit code, stopping the rest.
  *
  * @throws {unknown} What the failing invocation throws, or the abort's reason.
  */
@@ -77,6 +78,8 @@ export async function runChain(
     if (isFailingExitCode(process.exitCode)) {
       return void runReporter.warn(describeStop(position, total));
     }
+
+    reporter.progress?.(null);
   }
 
   runReporter.complete(`${total} invocations completed`);

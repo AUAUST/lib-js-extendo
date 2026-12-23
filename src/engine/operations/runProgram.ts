@@ -70,8 +70,11 @@ export async function runProgram(
 
   const deferrals = createDeferrals();
 
-  const { signal, stopListening } = listenForAborts(given, () => {
-    return deferrals.settle().finally(runOutput.finish);
+  const { signal, stopListening } = listenForAborts(given, {
+    end() {
+      return deferrals.settle().finally(runOutput.finish);
+    },
+    endAtOnce: runOutput.finishAtOnce,
   });
 
   const { run, setProgram } = createRun({

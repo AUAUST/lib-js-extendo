@@ -37,6 +37,12 @@ function createOutput(reporter: Reporter, finish: () => void) {
   };
 }
 
+function findReceiver(before: readonly NodeJS.SignalsListener[]) {
+  return process
+    .listeners("SIGTERM")
+    .find((listener) => !before.includes(listener));
+}
+
 describe("defer", () => {
   test("runs what a succeeding action deferred, last first, awaiting each", async () => {
     const { output, exitCode } = await captureAction(() => {
@@ -264,11 +270,7 @@ describe("defer", () => {
             async action() {
               deferReport("cleaned", cleanup);
 
-              const [receive] = process
-                .listeners("SIGTERM")
-                .filter((listener) => !listeners.includes(listener));
-
-              receive?.("SIGTERM");
+              findReceiver(listeners)?.("SIGTERM");
 
               await interrupted.promise;
             },
@@ -293,6 +295,71 @@ describe("defer", () => {
       expect(process.listeners("SIGTERM")).toEqual(listeners);
     },
   );
+
+  test("ends its output before a second signal ends the process, awaiting no cleanup", async () => {
+    const events: string[] = [];
+    const hanging = Promise.withResolvers<undefined>();
+    const started = Promise.withResolvers<undefined>();
+    const listeners = process.listeners("SIGTERM");
+
+    const kill = vi
+      .spyOn(process, "kill")
+      .mockImplementation((_pid, signal) => {
+        events.push(String(signal));
+
+        return true;
+      });
+
+    vi.useFakeTimers();
+
+    onTestFinished(() => {
+      process.exitCode = undefined;
+
+      vi.useRealTimers();
+      kill.mockRestore();
+    });
+
+    const running = runProgram(
+      program({
+        root: command({
+          name: "program",
+          async action() {
+            defer(() => hanging.promise);
+
+            started.resolve(undefined);
+
+            await hanging.promise;
+          },
+        }),
+      }),
+      {
+        argv: ["node", "program"],
+        extensions: [],
+        output: createOutput(createReporter({ print: noop }), () => {
+          events.push("finished");
+        }),
+      },
+    );
+
+    await started.promise;
+
+    const receive = findReceiver(listeners);
+
+    receive?.("SIGINT");
+    vi.advanceTimersByTime(1000);
+
+    expect(events).toEqual([]);
+
+    receive?.("SIGTERM");
+
+    expect(events).toEqual(["finished", "SIGTERM"]);
+
+    hanging.resolve(undefined);
+
+    await running;
+
+    expect(events.filter((event) => event === "finished")).toHaveLength(1);
+  });
 
   test("ends its output when the failure handler throws", async () => {
     const finish = vi.fn();

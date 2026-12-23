@@ -179,3 +179,8 @@ entries:
     tried: cutting a status line at the index it returns
     stopped: index too far when "ー" sits in a CJK run, so the line wrapped; cut by grapheme using only its widths, src/reports/utils/fitColumns.ts
     created: 2026-12-23T14:08:30Z
+  - id: FR-34e058
+    subject: extendo run options after the command path
+    tried: ran a test program with only the chain extension and --output human
+    stopped: unknown option --output, as naming extensions drops the default ones; removed the option
+    created: 2026-12-23T14:22:58Z

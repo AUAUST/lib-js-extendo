@@ -117,7 +117,7 @@ export async function uploadPhotos(
 
 A line's facts go beside its text: `subject`, what it is about, `detail`, what qualifies it, `source`, the file or option at fault, and `fix`, what resolves the problem. Each printer lays them out: a person reads the subject coloured, the text, then the detail dimmed; an agent reads the same words plain; JSON holds each as its own field. An older copy of the library running the command prints the text without `subject` and `detail`. `getReporter()` gives the current run's reporter, `getRunContext()` the rest of its context.
 
-`progress` states what the run is doing now, each call replacing the last. By default, a person at a terminal sees it as one line updated in place, with its count and running time, erased by the next report and as the run ends; an agent, a pipe and JSON get none. `--verbose` prints each new text as a line instead, beside what `info` reports: the details of each item. An older copy of the library may run a command and lack `progress`, hence `?.`.
+`progress` states what the run is doing now, each call replacing the last. By default, a person at a terminal sees it as one line updated in place, with its count and running time, erased by the next report, as the next chained command starts and as the run ends; an agent, a pipe and JSON get none. `--verbose` prints each new text as a line instead, beside what `info` reports: the details of each item. An older copy of the library may run a command and lack `progress`, hence `?.`.
 
 Call `progress?.(null)` before a question, or before running a program that writes to the terminal: the line refreshes each second and would write over them.
 

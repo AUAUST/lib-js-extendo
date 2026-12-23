@@ -20,13 +20,3 @@ entries:
       - "Engrenage: `progress(null)` before tools sharing the terminal, and `defer` for its gate lock"
     done: "Both repositories hold issues for it, once a release carries #9, #17 and #18"
     created: 2026-12-23T13:03:26Z
-  - id: BL-9d4c84
-    title: A second signal or the next chained command leaves an ended progress line on the terminal
-    sites:
-      - src/engine/operations/listenForAborts.ts
-      - src/engine/operations/runChain.ts
-    why: Raising the signal skips the exit listener erasing the line; a chained command reporting nothing keeps the last one ticking
-    want: The line ends with the command that stated it, and on any end of the process
-    leads:
-      - Read in listenForAborts.ts, createStatusLine.ts and runChain.ts, never run (2026-12-23)
-    created: 2026-12-23T14:18:24Z

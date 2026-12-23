@@ -28,4 +28,8 @@ export interface RunOutput {
    * Ends the output once, when it opened, opening it first for reports still held.
    */
   finish(): Promise<void>;
+  /**
+   * Ends the output once, when it opened, dropping the reports still held.
+   */
+  finishAtOnce(): void;
 }

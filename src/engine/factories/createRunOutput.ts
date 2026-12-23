@@ -58,11 +58,7 @@ export function createRunOutput(
   }
 
   /** @effectful */
-  async function finish() {
-    if (isHolding()) {
-      await ensureOpen();
-    }
-
+  function finishAtOnce() {
     if (finished) {
       return;
     }
@@ -72,11 +68,21 @@ export function createRunOutput(
     opened?.finish();
   }
 
+  /** @effectful */
+  async function finish() {
+    if (isHolding()) {
+      await ensureOpen();
+    }
+
+    finishAtOnce();
+  }
+
   return {
     reporter,
     open,
     ensureOpen,
     print,
     finish,
+    finishAtOnce,
   };
 }
