@@ -102,7 +102,7 @@ describe("extension", () => {
           options: ["loud"],
           engine({ setVerbosity }) {
             loadSet();
-            setVerbosity("info");
+            setVerbosity("verbose");
           },
         },
         wrap: {

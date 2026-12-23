@@ -164,7 +164,7 @@ describe("captureAction", () => {
     const [plain, verbose, given] = await Promise.all([
       captureAction(action),
       captureAction(action, ["--verbose"]),
-      captureAction(action, [], { verbosity: "info" }),
+      captureAction(action, [], { verbosity: "verbose" }),
     ]);
 
     expect(plain.output).toBe("");

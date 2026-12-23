@@ -165,3 +165,8 @@ entries:
     tried: counting flags with git grep -E and a word boundary
     stopped: it matched nothing silently; used git grep -P
     created: 2026-12-23T13:03:29Z
+  - id: FR-a4eccf
+    subject: unquoted glob in zsh
+    tried: grep --include=*.ts across repositories
+    stopped: zsh found no match and skipped the search; quoted the pattern and reran
+    created: 2026-12-23T13:50:22Z

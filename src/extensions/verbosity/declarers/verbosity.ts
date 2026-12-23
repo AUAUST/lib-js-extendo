@@ -4,23 +4,11 @@ import { extension, option } from "#declarations";
 import type { Verbosity } from "#reports";
 
 const flags = {
-  silent: {
-    verbosity: "silent",
-    description: "print nothing; the exit code carries the outcome",
-  },
-  quiet: {
-    verbosity: "important",
-    description: "print only errors, warnings and the completion line",
-  },
-  verbose: {
-    verbosity: "info",
-    description: "also print progress and details",
-  },
-  debug: {
-    verbosity: "debug",
-    description: "also print debugging details, stack traces included",
-  },
-} as const satisfies Record<string, { verbosity: Verbosity; description: string }>;
+  silent: "print nothing; the exit code carries the outcome",
+  quiet: "print only errors, warnings and the completion line",
+  verbose: "also print progress and details",
+  debug: "also print debugging details, stack traces included",
+} as const satisfies Partial<Record<Verbosity, string>>;
 
 /**
  * The extension setting a run's verbosity on `--silent`, `--quiet`, `--verbose`
@@ -28,7 +16,7 @@ const flags = {
  */
 export const verbosity = extension({
   name: "verbosity",
-  options: entries(flags).map(([name, { description }]) => {
+  options: entries(flags).map(([name, description]) => {
     return option({
       name,
       type: "boolean",
@@ -41,9 +29,9 @@ export const verbosity = extension({
     debugOption: "debug",
     /** @confined */
     engine({ values, setVerbosity }) {
-      for (const [name, { verbosity: level }] of entries(flags)) {
+      for (const name of keys(flags)) {
         if (values[name] === true) {
-          setVerbosity(level);
+          setVerbosity(name);
         }
       }
     },

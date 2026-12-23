@@ -3,17 +3,17 @@ import type { ReportLevel } from "#reports/types";
 
 export const verbosityLevels = [
   "silent",
-  "important",
+  "quiet",
   "default",
-  "info",
+  "verbose",
   "debug",
 ] as const;
 
 export const reportLevels = {
-  error: "important",
-  warn: "important",
-  complete: "important",
+  error: "quiet",
+  warn: "quiet",
+  complete: "quiet",
   log: "default",
-  info: "info",
+  info: "verbose",
   debug: "debug",
 } as const satisfies Record<keyof Reporter, ReportLevel>;
