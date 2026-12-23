@@ -33,6 +33,7 @@ entries:
     sites:
       - src/reports/utils/wrapReportText.ts
     why: Wrapping breaks only at spaces, so the terminal breaks such a line itself, losing its indent
+    want: "Lines break between two wide characters too, never inside a word of narrow ones: a path or an address stays whole to copy"
     leads:
       - Read in src, not run (2026-12-23)
     created: 2026-12-23T16:28:50Z

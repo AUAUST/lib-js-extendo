@@ -14,8 +14,14 @@ import { defaultExtensions } from "@auaust/extendo/extensions";
 import { captureProgram } from "@auaust/extendo/testing";
 import { noop } from "@auaust/toolkit";
 
+import { captureStreams } from "#tests/helpers/captureStreams.ts";
+
 function fail(): never {
   throw new Error("declaration failed");
+}
+
+function reject(): Promise<never> {
+  return Promise.reject(new Error("declaration failed"));
 }
 
 const leaf = command({ name: "leaf", action: noop });
@@ -27,12 +33,12 @@ const broken = program({
       leaf,
       command({
         name: "options",
-        options: [() => Promise.reject(new Error("declaration failed"))],
+        options: [reject],
         action: noop,
       }),
       command({
         name: "group",
-        options: [() => Promise.reject(new Error("declaration failed"))],
+        options: [reject],
         subcommands: [leaf],
       }),
       command({
@@ -50,7 +56,7 @@ const broken = program({
       commandMount({
         name: "mount",
         origin: "mount.ts",
-        load: () => Promise.reject(new Error("declaration failed")),
+        load: reject,
       }),
       commandSource({
         commands: fail,
@@ -72,7 +78,6 @@ const paths = [
 ];
 
 afterEach(() => {
-  vi.restoreAllMocks();
   process.exitCode = undefined;
 });
 
@@ -90,19 +95,13 @@ describe.each(paths)("a run of %s failing to load", (path) => {
   });
 
   test("prints JSON under --output json", async () => {
-    const written: string[] = [];
-
-    vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
-      written.push(String(chunk));
-
-      return true;
-    });
+    const { stderr } = captureStreams();
 
     await runProgram(broken, {
       argv: ["node", "demo", ...args, "--output", "json"],
     });
 
-    expect(JSON.parse(written[0] ?? "")).toMatchObject({ report: "error" });
+    expect(JSON.parse(stderr())).toMatchObject({ report: "error" });
   });
 });
 
@@ -120,27 +119,21 @@ function flag(name: string) {
 
 const unloaded = extension({
   name: "unloaded",
-  options: [() => Promise.reject(new Error("declaration failed"))],
+  options: [reject],
 });
 
 async function runWith(
   extensions: readonly ExtensionDeclaration[],
   args: readonly string[],
 ) {
-  const written: string[] = [];
-
-  vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
-    written.push(String(chunk));
-
-    return true;
-  });
+  const { stderr } = captureStreams();
 
   await runProgram(sound, {
     argv: ["node", "demo", "leaf", ...args],
     extensions,
   });
 
-  return written;
+  return stderr();
 }
 
 describe.each([
@@ -170,12 +163,10 @@ describe.each([
     async ({ extensions }) => {
       const silent = await runWith(extensions, [...args, "--silent"]);
 
-      expect(silent).toEqual([]);
+      expect(silent).toBe("");
       expect(process.exitCode).toBe(1);
 
-      const [
-        json = "",
-      ] = await runWith(extensions, [...args, "--output", "json"]);
+      const json = await runWith(extensions, [...args, "--output", "json"]);
 
       expect(JSON.parse(json)).toMatchObject({ report: "error" });
     },
@@ -189,8 +180,8 @@ test("a value given as an extension that is none fails alone", async () => {
     [],
   );
 
-  expect(written.join("")).toContain("is no extension: undefined");
-  expect(written.join("")).not.toContain("destructure");
+  expect(written).toContain("is no extension: undefined");
+  expect(written).not.toContain("destructure");
 });
 
 test("an extension failing to report on the run keeps no other from it", async () => {
@@ -218,5 +209,5 @@ test("an extension failing to report on the run keeps no other from it", async (
   );
 
   expect(wrapped).toHaveBeenCalledOnce();
-  expect(written.join("")).toContain("declaration failed");
+  expect(written).toContain("declaration failed");
 });

@@ -1,44 +1,22 @@
-import { execFile } from "node:child_process";
-
 import { describe, expect, test } from "vitest";
 
 import { binaryTimeout } from "#tests/helpers/binaryTimeout.ts";
-import { createTemporaryProject } from "#tests/helpers/createTemporaryProject.ts";
+import { runScript } from "#tests/helpers/runScript.ts";
 
 function runAction(
   resolveEntry: (specifier: string) => string,
   action: string,
-): Promise<{
-  code: unknown;
-  signal: unknown;
-  stdout: string;
-  stderr: string;
-}> {
-  const project = createTemporaryProject({
-    "cli.mjs": `import { command, defer, getRunContext, option, program, runProgram } from ${JSON.stringify(resolveEntry("@auaust/extendo"))};
+) {
+  return runScript(
+    `import { command, defer, getRunContext, option, program, runProgram } from ${JSON.stringify(resolveEntry("@auaust/extendo"))};
 
 const never = () => new Promise(() => {});
 const say = (text) => getRunContext().reporter.log(text);
 
 runProgram(program({ root: command({ name: "cli", ${action} }) }));
 `,
-  });
-
-  return new Promise((resolve) => {
-    execFile(
-      process.execPath,
-      [project.resolve("cli.mjs"), "--output", "json"],
-      { timeout: binaryTimeout / 2 },
-      (error, stdout, stderr) => {
-        resolve({
-          code: error?.code ?? 0,
-          signal: error?.signal,
-          stdout,
-          stderr,
-        });
-      },
-    );
-  });
+    ["--output", "json"],
+  );
 }
 
 export function describeCrashes(

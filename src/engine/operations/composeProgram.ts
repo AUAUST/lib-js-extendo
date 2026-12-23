@@ -1,6 +1,6 @@
 import { isFunction } from "@auaust/toolkit";
 import { assemble } from "@auaust/toolkit/array";
-import { freeze, get } from "@auaust/toolkit/object";
+import { defined, freeze, get } from "@auaust/toolkit/object";
 
 import {
   commandSource,
@@ -199,7 +199,7 @@ export async function composeProgram(
     owners: new Map(),
   };
 
-  const failures: unknown[] = [];
+  let failure: ComposedProgram["failure"];
 
   if (root.kind === "parsing") {
     claimNames(composition.owners, root.subcommands, `${root.name} program`);
@@ -211,7 +211,7 @@ export async function composeProgram(
 
       await composeExtension(extension, composition, output, reader);
     } catch (error) {
-      failures.push(error);
+      failure ??= { error };
     }
   }
 
@@ -230,8 +230,6 @@ export async function composeProgram(
     options,
     triggers,
     separators,
-    ...(failures.length > 0 && {
-      failure: { error: failures[0] },
-    }),
+    ...defined({ failure }),
   };
 }

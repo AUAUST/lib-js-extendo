@@ -1,7 +1,5 @@
-import { execFile } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 
 import { describe, expect, test } from "vitest";
 
@@ -9,13 +7,11 @@ import { includes } from "@auaust/toolkit/array";
 import { keys } from "@auaust/toolkit/object";
 
 import { binaryTimeout } from "#tests/helpers/binaryTimeout.ts";
-import { createTemporaryProject } from "#tests/helpers/createTemporaryProject.ts";
+import { runScript } from "#tests/helpers/runScript.ts";
 
 import manifest from "../../package.json" with { type: "json" };
 
 type ResolveEntry = (specifier: string) => string;
-
-const run = promisify(execFile);
 
 function readSources(url: string): readonly string[] {
   const map = new URL(`${url}.map`);
@@ -36,8 +32,10 @@ function readSources(url: string): readonly string[] {
 }
 
 async function listLoaded(script: string): Promise<string> {
-  const project = createTemporaryProject({
-    "loading.mjs": String.raw`import { registerHooks } from "node:module";
+  const {
+    code,
+    stderr,
+  } = await runScript(String.raw`import { registerHooks } from "node:module";
 
 const loaded = [];
 
@@ -56,12 +54,9 @@ const builtins = process.moduleLoadList
   .map((name) => name.replace("NativeModule ", "node:"));
 
 process.stderr.write([...loaded, ...builtins].join("\n"));
-`,
-  });
+`);
 
-  const {
-    stderr,
-  } = await run(process.execPath, [project.resolve("loading.mjs")]);
+  expect(code, stderr).toBe(0);
 
   return stderr
     .split("\n")

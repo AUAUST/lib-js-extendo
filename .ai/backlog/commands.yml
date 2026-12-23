@@ -154,17 +154,6 @@ entries:
     facts:
       - With default extensions, a --next b failed as unchainable; without them it reached the action (dist probe, 2026-12-23).
     created: 2026-12-23T14:41:43Z
-  - id: BL-a5d4a4
-    title: Tests of discovery, extensions, launch and reports were never reviewed for duplication
-    sites:
-      - tests/src/discovery
-      - tests/src/extensions
-      - tests/src/launch
-      - tests/src/reports
-    want: Each file read and each clone merged or dismissed, the unread files under tests/src/declarations and tests/fixtures included
-    leads:
-      - About 2,200 lines; jscpd at 25 tokens lists 186 cloned lines across the project (merger run, 2026-12-23).
-    created: 2026-12-23T14:50:50Z
   - id: BL-7dcd63
     title: Terminal resizing and two splitting extensions were never tried
     sites:

@@ -6,11 +6,10 @@ import {
   getRunContext,
   option,
   program,
-  type ProgramDeclaration,
 } from "@auaust/extendo";
-import { captureProgram } from "@auaust/extendo/testing";
 
 import { createFailingProgram } from "#tests/helpers/createFailingProgram.ts";
+import { runLine } from "#tests/helpers/runLine.ts";
 
 function createGroupProgram(name: string, action: () => void) {
   return program({
@@ -31,39 +30,35 @@ function createStepProgram(action: (step: string) => void) {
   });
 }
 
-function run(program: ProgramDeclaration, ...args: string[]) {
-  return captureProgram(program, args);
-}
-
 describe("verbosity", () => {
-  test.each([
-    ["--debug", "failing"],
-    ["failing", "--debug"],
-  ])("prints the stack with the flag (%s %s)", async (...argv) => {
-    const { output } = await run(createFailingProgram(), ...argv);
+  test.each(["--debug failing", "failing --debug"])(
+    "prints the stack with the flag (%s)",
+    async (line) => {
+      const { output } = await runLine(createFailingProgram(), line);
 
-    expect(output).toContain("    at ");
-  });
+      expect(output).toContain("    at ");
+    },
+  );
 
   test("prints nothing for a failing command under --silent", async () => {
     const {
       reports,
       exitCode,
-    } = await run(createFailingProgram(), "failing", "--silent");
+    } = await runLine(createFailingProgram(), "failing --silent");
 
     expect(reports).toEqual([]);
     expect(exitCode).toBe(1);
   });
 
   test.each([
-    [["nope", "--silent"]],
-    [["nope", "extra", "--text", "--silent"]],
-    [["nope", "--config", "--silent"]],
-    [["program", "nope", "--silent"]],
-    [["program", "failing", "--next", "program", "nope", "--silent"]],
+    "nope --silent",
+    "nope extra --text --silent",
+    "nope --config --silent",
+    "program nope --silent",
+    "program failing --next program nope --silent",
   ])(
-    "prints nothing for an unknown command under --silent (%j)",
-    async (argv) => {
+    "prints nothing for an unknown command under --silent (%s)",
+    async (line) => {
       const { root } = createFailingProgram();
 
       const declared = program({
@@ -74,7 +69,7 @@ describe("verbosity", () => {
         }),
       });
 
-      const { reports, exitCode } = await run(declared, ...argv);
+      const { reports, exitCode } = await runLine(declared, line);
 
       expect(reports).toEqual([]);
       expect(exitCode).toBe(1);
@@ -87,7 +82,7 @@ describe("verbosity", () => {
       getRunContext().reporter.log("result");
     });
 
-    const { reports } = await run(declared, "reporting", "--quiet");
+    const { reports } = await runLine(declared, "reporting --quiet");
 
     expect(reports.map(({ text }) => text)).toEqual(["warning"]);
   });
@@ -98,7 +93,7 @@ describe("verbosity", () => {
       getRunContext().reporter.complete("done");
     });
 
-    const { reports } = await run(declared, "completing", "--quiet");
+    const { reports } = await runLine(declared, "completing --quiet");
 
     expect(reports).toMatchObject([
       {
@@ -107,16 +102,16 @@ describe("verbosity", () => {
     ]);
   });
 
-  test.each([
-    ["--quiet", "failing", "--verbose"],
-    ["--silent", "failing", "--debug"],
-  ])("rejects two verbosity flags (%s %s %s)", async (...argv) => {
-    const { output, exitCode } = await run(createFailingProgram(), ...argv);
+  test.each(["--quiet failing --verbose", "--silent failing --debug"])(
+    "rejects two verbosity flags (%s)",
+    async (line) => {
+      const { output, exitCode } = await runLine(createFailingProgram(), line);
 
-    expect(output).toContain("cannot be used with option");
-    expect(output).not.toContain("outer");
-    expect(exitCode).toBe(1);
-  });
+      expect(output).toContain("cannot be used with option");
+      expect(output).not.toContain("outer");
+      expect(exitCode).toBe(1);
+    },
+  );
 
   test("prints details and progress only with --verbose", async () => {
     const declared = createGroupProgram("progress", () => {
@@ -124,9 +119,9 @@ describe("verbosity", () => {
       getRunContext().reporter.info("detail");
     });
 
-    const plain = await run(declared, "progress");
+    const plain = await runLine(declared, "progress");
 
-    const verbose = await run(declared, "progress", "--verbose");
+    const verbose = await runLine(declared, "progress --verbose");
 
     expect(plain.output).toBe("");
     expect(verbose.output).toBe("progressing\ndetail\n");
@@ -137,7 +132,7 @@ describe("verbosity", () => {
       getRunContext().reporter.info(`progressing ${step}`);
     });
 
-    const { output } = await run(declared, "a", "--verbose", "--next", "b");
+    const { output } = await runLine(declared, "a --verbose --next b");
 
     expect(output).toMatch(/progressing a\n.*progressing b/su);
   });
@@ -147,9 +142,7 @@ describe("verbosity", () => {
 
     const declared = createStepProgram(action);
 
-    const {
-      output,
-    } = await run(declared, "a", "--quiet", "--next", "b", "--verbose");
+    const { output } = await runLine(declared, "a --quiet --next b --verbose");
 
     expect(output).toBe(
       "invocation 2: option '--verbose' cannot be used with option '--quiet'\n",

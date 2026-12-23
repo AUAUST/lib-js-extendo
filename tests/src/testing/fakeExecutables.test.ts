@@ -13,6 +13,15 @@ const second = await import("@auaust/extendo/executables");
 
 const missing = createExecutable("extendo-missing", { args: ["first"] });
 
+function runAnswered(answer: unknown) {
+  return fakeExecutables(
+    () => {
+      return answer as ExecutableAnswer;
+    },
+    () => missing(),
+  );
+}
+
 test("answers for a program without starting it, given its whole call", async () => {
   const respond = vi.fn(() => {
     return { stdout: "answered" };
@@ -37,18 +46,13 @@ test("answers for a program without starting it, given its whole call", async ()
 
 test("takes an answer's undefined members as absent", async () => {
   await expect(
-    fakeExecutables(
-      () => {
-        return {
-          exitCode: undefined,
-          signal: undefined,
-          stdout: undefined,
-          stderr: undefined,
-          unstarted: undefined,
-        };
-      },
-      () => missing(),
-    ),
+    runAnswered({
+      exitCode: undefined,
+      signal: undefined,
+      stdout: undefined,
+      stderr: undefined,
+      unstarted: undefined,
+    }),
   ).resolves.toStrictEqual({
     exitCode: 0,
     stdout: "",
@@ -115,12 +119,10 @@ test.each([
 ] as const)(
   "fails the caller as $expected.reason",
   async ({ answer, expected }) => {
-    await expect(
-      fakeExecutables(
-        () => answer,
-        () => missing(),
-      ),
-    ).rejects.toMatchObject({ name: "ExecutableError", ...expected });
+    await expect(runAnswered(answer)).rejects.toMatchObject({
+      name: "ExecutableError",
+      ...expected,
+    });
   },
 );
 
@@ -151,15 +153,6 @@ test("rejects with the reason of an abort during an answer", async () => {
   ).rejects.toBe(reason);
 });
 
-test("fails on a program left without an answer, even when its caller hides it", async () => {
-  await expect(
-    fakeExecutables(
-      () => {},
-      () => missing().catch(() => "hidden"),
-    ),
-  ).rejects.toThrow("No answer given for extendo-missing first");
-});
-
 test("answers for a program another copy of the library runs", async () => {
   expect(second.createExecutable).not.toBe(createExecutable);
 
@@ -175,18 +168,8 @@ test("answers for a program another copy of the library runs", async () => {
 
 test("answers only within its own run", async () => {
   const [one, other] = await Promise.all([
-    fakeExecutables(
-      () => {
-        return { stdout: "one" };
-      },
-      () => missing(),
-    ),
-    fakeExecutables(
-      () => {
-        return { stdout: "other" };
-      },
-      () => missing(),
-    ),
+    runAnswered({ stdout: "one" }),
+    runAnswered({ stdout: "other" }),
   ]);
 
   expect([one.stdout, other.stdout]).toEqual(["one", "other"]);
@@ -201,28 +184,34 @@ test.each([
   ["an exit code of null", { exitCode: null }],
   ["bytes", { stdout: Buffer.from("out") }],
 ])("refuses %s as an answer, naming the program", async (_kind, answer) => {
-  await expect(
-    fakeExecutables(
-      () => {
-        return answer as unknown as ExecutableAnswer;
-      },
-      () => missing(),
-    ),
-  ).rejects.toThrow("The answer for extendo-missing first ");
+  await expect(runAnswered(answer)).rejects.toThrow(
+    "The answer for extendo-missing first ",
+  );
 });
 
 test.each([
-  { name: "missing", answer: undefined },
-  { name: "wrongly shaped", answer: "text" },
-])("fails on a $name answer the tested code catches", async ({ answer }) => {
-  await expect(
-    fakeExecutables(
-      () => {
-        return answer as unknown as ExecutableAnswer;
-      },
-      async () => {
-        await missing().catch(() => "caught");
-      },
-    ),
-  ).rejects.toThrow(/answer.*extendo-missing/iu);
-});
+  {
+    name: "missing",
+    answer: undefined,
+    message: "No answer given for extendo-missing first",
+  },
+  {
+    name: "wrongly shaped",
+    answer: "text",
+    message: "The answer for extendo-missing first ",
+  },
+])(
+  "fails on a $name answer the tested code catches",
+  async ({ answer, message }) => {
+    await expect(
+      fakeExecutables(
+        () => {
+          return answer as unknown as ExecutableAnswer;
+        },
+        async () => {
+          await missing().catch(() => "caught");
+        },
+      ),
+    ).rejects.toThrow(message);
+  },
+);

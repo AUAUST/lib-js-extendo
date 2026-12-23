@@ -1,8 +1,8 @@
 entries:
   - id: PD-8297bb
     subject: consumers adopting extendo 0.1.0
-    what: "file issues: engrenage on ^0.1.0 and released, then Interscript dropping scripts/processes and admin-bureau building its print through the entry"
-    why: waits for publication
+    what: "once engrenage releases on ^0.1.0: file the issues for Interscript dropping scripts/processes and admin-bureau building its print through the entry"
+    why: engrenage 0.31.1 on npm still depends on ^0.0.1, its main on ^0.1.0 unreleased; Interscript main and admin-bureau on ^0.0.1 (2026-12-23)
     owner: AUAUST/lib-js-extendo#14
     created: 2026-12-22T19:56:52Z
   - id: PD-afde88
@@ -13,8 +13,8 @@ entries:
     created: 2026-12-22T20:04:02Z
   - id: PD-9fd30d
     subject: engrenage adopting /executables from a linked checkout
-    what: before 0.1.0 is published; a signal-killed child throws even with passing "any", so the gate and claude dispatch must catch it; Interscript attach returns nothing, its font engine reading stdout
-    why: changing the contract is free only until publication
+    what: 'when engrenage is free: check its gate and claude dispatch catch a signal-killed child, which throws even with passing "any"; Interscript attach returns nothing, its font engine reading stdout'
+    why: engrenage was busy; 0.1.0 is published, so a contract change now is a release
     owner: AUAUST/lib-js-extendo#14
     created: 2026-12-22T20:11:59Z
   - id: PD-6d1e31

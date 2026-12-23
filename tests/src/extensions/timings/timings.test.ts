@@ -1,16 +1,9 @@
 import { describe, expect, test } from "vitest";
 
-import {
-  argument,
-  command,
-  program,
-  type ProgramDeclaration,
-} from "@auaust/extendo";
-import { captureProgram, type CapturedRun } from "@auaust/extendo/testing";
+import { argument, command, program } from "@auaust/extendo";
+import type { CapturedRun } from "@auaust/extendo/testing";
 
-function run(program: ProgramDeclaration, ...args: string[]) {
-  return captureProgram(program, args);
-}
+import { runLine } from "#tests/helpers/runLine.ts";
 
 describe("timings", () => {
   function createTimedProgram() {
@@ -42,7 +35,7 @@ describe("timings", () => {
 
   test("prints each phase and the action's own measures under --quiet with --timings", async () => {
     const timings = readTimings(
-      await run(createTimedProgram(), "timed", "--quiet", "--timings"),
+      await runLine(createTimedProgram(), "timed --quiet --timings"),
     );
 
     expect(timings.map((row) => row.trim().split(/\s{2,}/u)[0])).toEqual([
@@ -61,15 +54,13 @@ describe("timings", () => {
   });
 
   test("prints them at debug alone, and never under --silent", async () => {
-    const plain = await run(createTimedProgram(), "timed");
+    const plain = await runLine(createTimedProgram(), "timed");
 
-    const debug = await run(createTimedProgram(), "timed", "--debug");
+    const debug = await runLine(createTimedProgram(), "timed --debug");
 
-    const silent = await run(
+    const silent = await runLine(
       createTimedProgram(),
-      "timed",
-      "--silent",
-      "--timings",
+      "timed --silent --timings",
     );
 
     expect(readTimings(plain)).toEqual([]);
@@ -93,7 +84,7 @@ describe("timings", () => {
       }),
     });
 
-    const { output } = await run(declared, "a", "--timings", "--next", "b");
+    const { output } = await runLine(declared, "a --timings --next b");
 
     expect(output).toMatch(
       /^ {2}invocation 2 .*\n {4}layer loading .*\n {4}routing /mu,

@@ -10,17 +10,13 @@ import {
   runProgram,
   type CommandDeclaration,
   type CommandPath,
-  type ProgramDeclaration,
 } from "@auaust/extendo";
 import { chain, chainNotes } from "@auaust/extendo/chain";
 import { captureProgram } from "@auaust/extendo/testing";
 import { noop } from "@auaust/toolkit";
 
 import { createPrinterOutput } from "#tests/helpers/createPrinterOutput.ts";
-
-function run(program: ProgramDeclaration, ...args: string[]) {
-  return captureProgram(program, args);
-}
+import { runLine } from "#tests/helpers/runLine.ts";
 
 describe("chaining", () => {
   function createChainProgram(action: (note: string) => unknown) {
@@ -82,19 +78,9 @@ describe("chaining", () => {
 
     const { declared } = createChainProgram(action);
 
-    const { output, exitCode } = await run(
+    const { output, exitCode } = await runLine(
       declared,
-      "add",
-      "--text",
-      "a",
-      "--next",
-      "add",
-      "--text",
-      "b",
-      "--next",
-      "add",
-      "--text",
-      "c",
+      "add --text a --next add --text b --next add --text c",
     );
 
     expect(action.mock.calls).toEqual([["a"], ["b"]]);
@@ -112,16 +98,9 @@ describe("chaining", () => {
       getRunContext().reporter.complete(note);
     });
 
-    const { reports } = await run(
-      declared,
-      "add",
-      "--text",
-      "a",
-      "--next",
-      "add",
-      "--text",
-      "b",
-    );
+    const {
+      reports,
+    } = await runLine(declared, "add --text a --next add --text b");
 
     expect(reports).toMatchObject([
       {
@@ -177,18 +156,10 @@ describe("chaining", () => {
 
     const { declared } = createChainProgram(action);
 
-    const { output, exitCode } = await run(
-      declared,
-      "fail",
-      "--next",
-      "add",
-      "--text",
-      "a",
-      "--next",
-      "add",
-      "--text",
-      "b",
-    );
+    const {
+      output,
+      exitCode,
+    } = await runLine(declared, "fail --next add --text a --next add --text b");
 
     expect(action).not.toHaveBeenCalled();
 
@@ -225,7 +196,7 @@ describe("chaining", () => {
     const {
       output,
       exitCode,
-    } = await run(declared, "add", "--text", "a", "--next", "add", "--nope");
+    } = await runLine(declared, "add --text a --next add --nope");
 
     expect(output).toBe(
       "invocation 2: unknown option '--nope'\ninvocation 2: required option '--text <value>' not specified\n",
@@ -240,7 +211,7 @@ describe("chaining", () => {
 
     const { declared } = createChainProgram(action);
 
-    await run(declared, "add", "--text=--next", "--next", "add", "--text", "b");
+    await runLine(declared, "add --text=--next --next add --text b");
 
     expect(action.mock.calls).toEqual([["--next"], ["b"]]);
   });
@@ -248,19 +219,9 @@ describe("chaining", () => {
   test("rejects an invocation naming no command path or an unchainable one", async () => {
     const { declared, load, event } = createChainProgram(vi.fn());
 
-    const { output } = await run(
+    const { output } = await runLine(
       declared,
-      "add",
-      "--text",
-      "a",
-      "--next",
-      "--text",
-      "b",
-      "--next",
-      "hook",
-      "event",
-      "--next",
-      "--help",
+      "add --text a --next --text b --next hook event --next --help",
     );
 
     expect(output).toContain("invocation 4: help cannot be chained");
@@ -278,22 +239,22 @@ describe("chaining", () => {
   test.each([
     [
       "quiet",
-      ["strict", "--exact", "--next", "strict", "--quiet"],
+      "strict --exact --next strict --quiet",
       "invocation 1: option '--exact' cannot be used with option '--quiet'\n",
     ],
     [
       "quiet",
-      ["strict", "--quiet", "--next", "strict", "--exact"],
+      "strict --quiet --next strict --exact",
       "invocation 2: option '--exact' cannot be used with option '--quiet'\n",
     ],
     [
       "next",
-      ["strict", "--next", "strict", "--exact"],
+      "strict --next strict --exact",
       "invocation 2: option '--exact' cannot be used with option '--next'\n",
     ],
   ])(
-    "rejects a command's option conflicting with the run's --%s (%j)",
-    async (name, args, message) => {
+    "rejects a command's option conflicting with the run's --%s (%s)",
+    async (name, line, message) => {
       const action = vi.fn();
 
       const declared = program({
@@ -315,7 +276,7 @@ describe("chaining", () => {
         }),
       });
 
-      const { output, exitCode } = await run(declared, ...args);
+      const { output, exitCode } = await runLine(declared, line);
 
       expect(output).toBe(message);
       expect(exitCode).toBe(1);
@@ -419,19 +380,9 @@ describe("chaining", () => {
   test("keeps --next after -- in the last invocation", async () => {
     const action = vi.fn();
 
-    await run(
+    await runLine(
       createLeafProgram(declareChain(action)),
-      "leaf",
-      "a",
-      "--note",
-      "x",
-      "--next",
-      "leaf",
-      "b",
-      "--note",
-      "y",
-      "--",
-      "--next",
+      "leaf a --note x --next leaf b --note y -- --next",
     );
 
     expect(action.mock.calls).toEqual([
@@ -443,7 +394,7 @@ describe("chaining", () => {
   test("runs every invocation, each argument split", async () => {
     const action = vi.fn<(ids: string[], path: CommandPath) => void>();
 
-    await run(
+    await runLine(
       createLeafProgram(
         command({
           name: "leaf",
@@ -460,12 +411,7 @@ describe("chaining", () => {
           },
         }),
       ),
-      "leaf",
-      "a,b",
-      "c",
-      "--next",
-      "leaf",
-      "d",
+      "leaf a,b c --next leaf d",
     );
 
     expect(action.mock.calls).toEqual([

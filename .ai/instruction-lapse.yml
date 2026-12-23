@@ -74,3 +74,8 @@ entries:
     happened: handoff and debugger recorded extendo as never run on Linux
     expected: "CI workflows checked first: the suite passes on ubuntu"
     created: 2026-12-23T16:06:51Z
+  - id: IL-4d9449
+    subject: unquoted shell pattern
+    happened: grep --include=*.ts left unquoted, zsh refused it and the search ran again
+    expected: literal arguments single-quoted
+    created: 2026-12-23T16:36:35Z
