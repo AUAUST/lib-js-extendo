@@ -1,5 +1,66 @@
 # @auaust/extendo
 
+## 0.2.0
+
+### Minor Changes
+
+- Change startup to load less, taking a sixth to a quarter off what a run adds to Node's own start (7dfb47d0c)
+- Change `ScenarioDetector` to allow a promise of the scenario it names (7dfb47d0c)
+- Change! The first of `defaultDetectors` returns a promise, loading std-env only for a terminal (7dfb47d0c)
+  - Migrate: Await what a detector of `defaultDetectors` returns when calling it yourself.
+- Change! commands to fail when a required argument follows an optional one, or any follows a variadic one, naming the command (c74a0f4a5)
+  - Migrate: make each argument after an optional one optional, and declare a variadic argument last.
+- Change! `option`, `command`, `commandMount` and `forwardingCommand` to throw on a name, alias, short flag or type no argument could match, and `option` on one conflicting with itself (c74a0f4a5)
+  - Migrate: declare names without leading dashes, option names also without spaces or `=`, and short flags as one character.
+- Fix a reporter given an error printing an empty line, and given `undefined` failing on an operator: it throws an error naming what it was given, an error kept as the cause (c74a0f4a5)
+- Fix a program whose working directory is missing being reported as missing itself: the cause of the `ExecutableError` names the directory (c74a0f4a5)
+- Change! `tableEntry` to throw on a row holding more cells than columns, naming the row, where printing it failed on "Invalid count value" (851471447)
+  - Migrate: declare one column per cell of the longest row.
+- Change! `fakeExecutables` to fail on an answer of the wrong shape, such as a text, an error or bytes as output, naming the program, where most passed for a success (851471447)
+  - Migrate: answer an object holding an integer `exitCode` and text for `stdout` and `stderr`; state a program that did not start as `unstarted`.
+- Fix a table past about 120,000 rows failing on "Maximum call stack size exceeded", and a line break in a cell breaking the table's lines: it prints as a space (851471447)
+- Fix `directorySource` and `listPrograms` given `directories` or `entry` of the wrong shape failing on an internal error, or finding nothing: the error names the setting (851471447)
+- Fix an interrupted run ending before the executable that `directorySource` runs has cleaned up (851471447)
+- Fix an extension's option conflicting with `--next` being accepted in a chain (851471447)
+- Change! the verbosity levels to carry the names of the flags setting them: `important` is now `quiet` and `info` is now `verbose` (d0e085576)
+  - Migrate: replace the levels `"important"` with `"quiet"` and `"info"` with `"verbose"` wherever a `Verbosity` is given or compared, such as `captureProgram`'s `verbosity` or `setVerbosity`; the reporter method `info` keeps its name.
+
+### Patch Changes
+
+- Fix the run options given being ignored when a command fails to load: `--silent` prints nothing, `--output json` prints JSON and `--timings` prints the timings there too (8a47e34ff)
+- Fix a wrongly shaped `fakeExecutables` answer passing unnoticed when the tested code catches its error (8a47e34ff)
+- Fix a command whose name starts with a dash failing to load without naming its file, as a subdirectory of `directorySource` may (8a47e34ff)
+- Fix a table cell holding a long run of spaces taking seconds to print (8a47e34ff)
+- Fix the misleading crash of a program whose root is no command, or of a run given an extension that is none: the error names the mistake (e9b7692c3)
+- Change a run to write its phases to Node's performance timeline only when `--timings`, debug verbosity or another extension reporting on the run reads them (e9b7692c3)
+- Add `defer(cleanup)`, for actions and extensions: the run awaits `cleanup` before it ends, on success, failure and a first SIGINT, SIGTERM or SIGHUP, and `await using` runs it earlier; it fails under an older copy of the package unable to defer (a4ee05125)
+- Change a run ended by a first SIGINT, SIGTERM or SIGHUP to end its printer's output before the process dies by that signal; a second signal ends the process at once, unless it is the copy a launcher such as `pnpm` sends (a4ee05125)
+- Fix a run crashing on its next report once its terminal closes (a4ee05125)
+- Fix a failure without a message, such as a refused connection, being reported as an empty line: state the errors it gathers, else its name (a0cbd6bc8)
+- Fix a failure being lost when the command's `describe` or the run's `explain` throws: report both (a0cbd6bc8)
+- Fix the misleading error of a command whose `parse` returns no list (a0cbd6bc8)
+- Fix a cleanup deferred once the run has ended being dropped in silence: `defer` throws (a0cbd6bc8)
+- Fix invalid JSON printed for data JSON has no form for: print `null` (a0cbd6bc8)
+- Fix a failure being lost when a signal interrupts the cleanups that follow it: the run reports it before ending (49cc0b6f3)
+- Add `subject` and `detail` to the data every reporter method and `lineEntry` take with a text: `reporter.log("removed", { subject, detail })` prints the subject as an identifier, the text, then the detail muted, plain for an agent, and each as its own field in JSON; an older copy of the package running the command prints the text alone, as does a printer of your own reading only a line's `text` until it reads them too (59ace33f7)
+- Add `getReporter()`, giving the current run's reporter (59ace33f7)
+- Fix a run leaving its printer's output open when its failure handler throws (87bfe632b)
+- Add the reporter method `progress(text, { settled, total })`, stating what a run is doing now: a person at a terminal sees it by default as one line updated in place with its count and running time, erased by the next report, by `progress(null)`, as the next chained command starts and as the run ends, on a second signal too; `--verbose` prints each new text as a line in every scenario; it is optional, so call it as `progress?.()`: under an older copy of the package it shows nothing (0284e271d)
+- Add an optional `status` method to `Printer`, which receives the current progress at the default verbosity; a printer without it shows none there, and any printer receives `progress` entries under `--verbose` (0284e271d)
+- Add `progress` to `ReportKind` and to the kinds of `ReportEntry`: a map or switch typed to cover every one needs it, while a printer or reporter double needs no change (0284e271d)
+- Add `progressEntry` (0284e271d)
+- Fix a shadowable source listing one command name twice, around another source it nests, dropping the second silently: listing the group now fails naming the source, as for any other repeated name (4ad46e44e)
+- Fix a run waiting on something that never settles, such as a lost promise in an action, an option source or a cleanup, passing for a success: it fails naming what never settled, runs its cleanups and exits 1 (87e7c4125)
+- Fix an error thrown outside the awaited action, by a timer or an unhandled rejection, bypassing the run: its signal aborts, its cleanups run and the failure is reported in the chosen output, exit code 1; a program's own `uncaughtException` handler meets the run's while it lasts (87e7c4125)
+- Fix a command source whose `find` fails being reported as an unknown command alone: the error states why, as it does when `find` answers another name or no command (87e7c4125)
+- Add `failure` to the `unresolved` result of a program inspector's `find`, which its `reject` accepts (87e7c4125)
+- Fix the run options given after an unknown command being ignored: `--silent` prints nothing and `--output json` prints JSON there too (c40ba60b9)
+- Fix tables, fields and wrapping out of line around text wider or narrower than its character count: CJK, decomposed Hangul included, emoji, escape sequences and the times shown to a person (4cadb4fbd)
+- Fix text wrapped to one word a line in a terminal stating no size (4cadb4fbd)
+- Fix an extension failing to load, compose, split or set the run being reported without the run options given, as `--silent` and `--output` (4cadb4fbd)
+- Fix an extension failing to set or report on a run keeping those after it from doing so (4cadb4fbd)
+- Fix a second, misleading error after a value given as an extension that is none (4cadb4fbd)
+
 ## 0.1.0
 
 ### Minor Changes
