@@ -3,7 +3,7 @@
  */
 export interface PhaseTimer {
   /**
-   * Adds the time since `start`, read from `performance.now()`, to `phase`.
+   * Adds the time since `start`, read from the run's clock, to `phase`.
    */
   add(phase: string, start: number): void;
   /**

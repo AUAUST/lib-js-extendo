@@ -1,6 +1,7 @@
 import { getRunContext, type Resolution } from "#declarations";
 import { runPhases } from "#engine/constants";
 import { callLazy } from "#engine/operations/callLazy.ts";
+import { readClock } from "#engine/operations/readClock.ts";
 import type { PhaseTimer } from "#engine/apis";
 
 /**
@@ -27,7 +28,7 @@ export async function runAction(
 
   signal.throwIfAborted();
 
-  const start = performance.now();
+  const start = readClock();
 
   let phase: string = runPhases.action;
   let run: Awaited<ReturnType<typeof callLazy>>;

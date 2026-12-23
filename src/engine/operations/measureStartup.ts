@@ -1,7 +1,10 @@
 import type { PerformanceEntry } from "node:perf_hooks";
 
 import { runPhases } from "#engine/constants";
+import { readClock } from "#engine/operations/readClock.ts";
+import { readClockOffset } from "#engine/operations/readClockOffset.ts";
 import { readHeldPhases } from "#engine/operations/readHeldPhases.ts";
+import { writePhase } from "#engine/operations/writePhase.ts";
 
 /**
  * Times a run's startup phase, from the process's start until now, returning
@@ -11,16 +14,19 @@ import { readHeldPhases } from "#engine/operations/readHeldPhases.ts";
  * @effectful
  */
 export function measureStartup(): () => PerformanceEntry[] {
-  const started = performance.now();
+  const reached = readClock();
 
   return () => {
+    const offset = readClockOffset();
+    const started = reached + offset;
+
     const startup = performance.measure(runPhases.startup, {
       start: 0,
       end: started,
     });
 
     for (const [name, span] of readHeldPhases()?.splice(0) ?? []) {
-      performance.measure(name, { ...span });
+      writePhase(name, span, offset);
     }
 
     const entries = [

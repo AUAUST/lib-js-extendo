@@ -292,7 +292,7 @@ function isRunOption(
  * Reads the run options in `args`, given to a command no declaration describes,
  * but those acting in place of a command.
  *
- * @observing
+ * @effectful
  */
 function readUndeclared(
   args: readonly string[],

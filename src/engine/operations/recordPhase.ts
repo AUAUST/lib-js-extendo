@@ -1,4 +1,6 @@
+import { readClockOffset } from "#engine/operations/readClockOffset.ts";
 import { readHeldPhases } from "#engine/operations/readHeldPhases.ts";
+import { writePhase } from "#engine/operations/writePhase.ts";
 import type { PhaseSpan } from "#engine/types";
 
 /**
@@ -11,7 +13,7 @@ export function recordPhase(name: string, span: PhaseSpan): void {
   const held = readHeldPhases();
 
   if (held === undefined) {
-    performance.measure(name, { ...span });
+    writePhase(name, span, readClockOffset());
   } else {
     held.push([name, span]);
   }

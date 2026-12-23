@@ -8,12 +8,12 @@ import type { ScenarioDetector, ScenarioPrinters } from "#scenarios/types";
  *
  * @throws {Error} When no detector names a scenario of `scenarios`.
  */
-export function detectScenario(
+export async function detectScenario(
   detectors: readonly ScenarioDetector[],
   scenarios: ScenarioPrinters,
-): string {
+): Promise<string> {
   for (const detect of detectors) {
-    const scenario = detect();
+    const scenario = await detect();
 
     if (scenario !== undefined && hasOwn(scenarios, scenario)) {
       return scenario;

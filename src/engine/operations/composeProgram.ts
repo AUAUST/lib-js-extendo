@@ -1,5 +1,3 @@
-import { inspect } from "node:util";
-
 import { isFunction } from "@auaust/toolkit";
 import { assemble } from "@auaust/toolkit/array";
 import { freeze, get } from "@auaust/toolkit/object";
@@ -75,11 +73,15 @@ function checkTriggers(
  * @throws {TypeError} When `extension`, given at `index`, is none.
  */
 function checkExtension(extension: unknown, index: number): void {
-  if (get(extension, "kind") !== "extension") {
-    throw new TypeError(
-      `The run's extension at position ${index + 1} is no extension: ${inspect(extension, { depth: 0 })}`,
-    );
+  if (get(extension, "kind") === "extension") {
+    return;
   }
+
+  const { inspect } = process.getBuiltinModule("node:util");
+
+  throw new TypeError(
+    `The run's extension at position ${index + 1} is no extension: ${inspect(extension, { depth: 0 })}`,
+  );
 }
 
 /**

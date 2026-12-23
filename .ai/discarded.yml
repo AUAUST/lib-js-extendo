@@ -47,3 +47,15 @@ entries:
     facts:
       - auaust/import-effects refused getReporter in declarers/version.ts (2026-12-23).
     created: 2026-12-23T15:17:18Z
+  - id: DS-76f4ce
+    subject: std-env inlined in the build
+    need: a start without resolving and reading std-env
+    reason: its agent list would then update only with extendo releases; loading it for terminals alone spares every other run
+    leads:
+      - Removing std-env entirely saved about 1 ms of median start (piped spawns, 2026-12-23).
+    created: 2026-12-23T15:41:57Z
+  - id: DS-a246a8
+    subject: one chunk for all extensions
+    need: fewer files read on a default start
+    reason: each extension entry is tested to load no other extension
+    created: 2026-12-23T15:41:58Z

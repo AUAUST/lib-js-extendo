@@ -195,15 +195,15 @@ entries:
       - directorySource given directories of a wrong shape fails as "e.map is not a function", naming no field (dist probe, 2026-12-23).
     created: 2026-12-23T14:50:53Z
   - id: BL-2f4fbe
-    title: A first run costs about 12 ms over console.log, a second in the same process 0.8 ms
+    title: The toolkit chunk compiles unused Unicode patterns on every start, about 1 ms
     sites:
-      - src/scenarios/operations/defaultDetectors.ts
-      - src/engine/operations/tokenizeArguments.ts
-      - src/engine/operations/runProgram.ts
-    why: Every program built on extendo pays it on each start
-    want: A CPU profile attributing the cost, then each part a run does not need removed or deferred
+      - tsdown.config.ts
+      - src/engine/index.ts
+    why: Its module of string patterns runs when any string helper loads, and bundling keeps it
+    want: The toolkit marks those patterns pure or builds them on first use, then extendo upgrades
     facts:
-      - "Medians of 30 spawns: bare node 31.8 ms, a run without extension +13.0, with all defaults +14.8 (dist at c029586, 2026-12-23)."
+      - The toolkit 0.10.1 evaluates five patterns and one RegExp on load, in dist/string/constants.mjs and its toTitleCase chunk, none used by extendo.
     leads:
-      - "Upper estimates alone: std-env 2.8 ms, parseArgs 2.1, opening stderr 1.0; about 4 ms unattributed (fresh processes, 2026-12-23)."
+      - Cutting them by hand from the built chunk saved 1.0 to 1.1 ms of median start, 80 and 60 spawns (2026-12-23).
+      - "manualPureFunctions cannot name them: the toolkit build renames freeze to one letter (rolldown 1.5.1, 2026-12-23)."
     created: 2026-12-23T14:51:01Z

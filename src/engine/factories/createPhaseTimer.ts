@@ -1,4 +1,5 @@
 import { phaseSeparator } from "#engine/constants";
+import { readClock } from "#engine/operations/readClock.ts";
 import { recordPhase } from "#engine/operations/recordPhase.ts";
 import type { PhaseTimer } from "#engine/apis";
 import type { PhaseSpan } from "#engine/types";
@@ -16,7 +17,7 @@ export function createPhaseTimer(scope?: string): PhaseTimer {
 
   /** @observing */
   function add(phase: string, start: number) {
-    const elapsed = performance.now() - start;
+    const elapsed = readClock() - start;
     const span = spans.get(phase);
 
     spans.set(
@@ -29,7 +30,7 @@ export function createPhaseTimer(scope?: string): PhaseTimer {
 
   /** @observing */
   function time<Result>(phase: string, task: () => Result): Result {
-    const start = performance.now();
+    const start = readClock();
 
     try {
       return task();
@@ -43,7 +44,7 @@ export function createPhaseTimer(scope?: string): PhaseTimer {
     phase: string,
     task: () => Promise<Result>,
   ): Promise<Result> {
-    const start = performance.now();
+    const start = readClock();
 
     try {
       return await task();

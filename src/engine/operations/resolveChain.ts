@@ -6,6 +6,7 @@ import {
   type OptionDeclaration,
   type Resolution,
 } from "#declarations";
+import { readClock } from "#engine/operations/readClock.ts";
 import { recordPhase } from "#engine/operations/recordPhase.ts";
 import { resolveCommand } from "#engine/operations/resolveCommand.ts";
 import { agreesInRun } from "#engine/utils/agreesInRun.ts";
@@ -78,12 +79,12 @@ async function measureInvocation(
   position: number,
 ): Promise<Resolution> {
   const scope = `invocation ${position}`;
-  const start = performance.now();
+  const start = readClock();
 
   try {
     return await resolveCommand(composed, args, { memory, scope });
   } finally {
-    recordPhase(scope, { start, duration: performance.now() - start });
+    recordPhase(scope, { start, duration: readClock() - start });
   }
 }
 

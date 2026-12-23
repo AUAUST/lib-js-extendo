@@ -1,5 +1,3 @@
-import { inspect } from "node:util";
-
 import { isArray } from "@auaust/toolkit";
 import { join } from "@auaust/toolkit/array";
 import { isError } from "@auaust/toolkit/error";
@@ -24,5 +22,7 @@ export function describeThrown(value: unknown): string {
     return value.message === "" ? describeUnnamed(value) : value.message;
   }
 
-  return isString(value) ? value : inspect(value);
+  return isString(value)
+    ? value
+    : process.getBuiltinModule("node:util").inspect(value);
 }

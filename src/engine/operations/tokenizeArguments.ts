@@ -1,4 +1,4 @@
-import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
+import type { ParseArgsOptionsConfig } from "node:util";
 
 import { defined, record } from "@auaust/toolkit/object";
 
@@ -18,12 +18,14 @@ function createParseConfig(
 /**
  * Splits `args` into tokens, an option outside `known` taking no separate value.
  *
- * @observing
+ * @effectful
  */
 export function tokenizeArguments(
   args: readonly string[],
   known: ReadonlyMap<string, OptionDeclaration>,
 ): readonly ParseToken[] {
+  const { parseArgs } = process.getBuiltinModule("node:util");
+
   const { tokens } = parseArgs({
     args: [...args],
     options: createParseConfig(known),

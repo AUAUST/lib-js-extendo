@@ -51,7 +51,11 @@ registerHooks({
 
 ${script}
 
-process.stderr.write(loaded.join("\n"));
+const builtins = process.moduleLoadList
+  .filter((name) => name.startsWith("NativeModule "))
+  .map((name) => name.replace("NativeModule ", "node:"));
+
+process.stderr.write([...loaded, ...builtins].join("\n"));
 `,
   });
 
@@ -84,6 +88,8 @@ function domains(...names: string[]): RegExp[] {
 }
 
 const environment = /\/node_modules\/std-env\//u;
+
+const costlyBuiltins = /^node:(?:perf_hooks|worker_threads)$/mu;
 
 const suggestions = /\/node_modules\/leven\//u;
 
@@ -267,18 +273,18 @@ process.exitCode = 0;`);
       },
     );
 
-    test("a run for the agent scenario loads neither the rich nor the JSON printer", async () => {
+    test("a run away from a terminal loads its printer alone, and nothing Node or std-env loads slowly", async () => {
       const loaded = await listLoaded(`const { command, program, runProgram } = ${importOf(".")};
 
 await runProgram(
   program({ root: command({ name: "cli", action: () => Promise.resolve(() => {}) }) }),
-  { argv: ["node", "cli", "--output", "agent"] },
+  { argv: ["node", "cli"] },
 );`);
 
       expect(loaded).toContain("/src/reports/adapters/densePrinter.ts");
 
-      for (const printer of loadedPrinters) {
-        expect(loaded).not.toMatch(printer);
+      for (const excluded of [...loadedPrinters, environment, costlyBuiltins]) {
+        expect(loaded).not.toMatch(excluded);
       }
     });
 

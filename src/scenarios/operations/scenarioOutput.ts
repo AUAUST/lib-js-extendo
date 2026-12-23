@@ -18,11 +18,9 @@ export function scenarioOutput({
 }: ScenarioSelection = {}): Output {
   return freeze<Output>({
     scenarios: freeze(keys(scenarios)),
-    async open({
-      scenario = detectScenario(detectors, scenarios),
-      verbosity,
-      readStart,
-    }) {
+    async open({ scenario: named, verbosity, readStart }) {
+      const scenario = named ?? (await detectScenario(detectors, scenarios));
+
       const printer = await loadScenarioPrinter(scenario, scenarios);
 
       function fork(request: Parameters<OpenOutput["fork"]>[0]) {

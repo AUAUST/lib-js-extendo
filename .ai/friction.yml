@@ -196,3 +196,13 @@ entries:
     tried: adding a backlog entry with a 27-word fact
     stopped: refused over the 25-word cap; shortened and added again
     created: 2026-12-23T14:51:08Z
+  - id: FR-afa3d2
+    subject: directorySource given a wrong directories shape
+    tried: directorySource with a directory field, then with directories as an object, in a dist probe
+    stopped: failed as "reading map" and "e.map is not a function", naming no field; left the probe there
+    created: 2026-12-23T15:31:22Z
+  - id: FR-c67516
+    subject: timeout command missing on macOS
+    tried: capping a benchmark with timeout
+    stopped: refused by a hook; ran it again under the tool timeout
+    created: 2026-12-23T15:41:44Z

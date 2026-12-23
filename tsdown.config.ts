@@ -14,6 +14,18 @@ export default defineTsdownConfig.at(import.meta.url)(
             name: "declarations",
             test: /\/src\/declarations\/.*(?<!\.d)\.ts$/u,
           },
+          {
+            name: "entries",
+            test: /\/src\/entries\/.*(?<!\.d)\.ts$/u,
+          },
+          {
+            name: "reports",
+            test: /\/src\/reports\/(?:constants|adapters\/densePrinter|operations\/.*|utils\/(?:listChildNodes|read.*|render.*|selectStream))(?<!\.d)\.ts$/u,
+          },
+          {
+            name: "engine",
+            test: /\/src\/engine\/(?!operations\/(?:resolve|run)Chain).*(?<!\.d)\.ts$/u,
+          },
         ],
       },
     },

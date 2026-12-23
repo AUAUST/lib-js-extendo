@@ -11,9 +11,12 @@ import type { ScenarioSelection } from "#scenarios/types";
  *
  * @throws {Error} When no detector names a scenario of `scenarios`.
  */
-export function detectPrinter({
+export async function detectPrinter({
   scenarios = defaultScenarios,
   detectors = defaultDetectors,
 }: ScenarioSelection = {}): Promise<Printer> {
-  return loadScenarioPrinter(detectScenario(detectors, scenarios), scenarios);
+  return loadScenarioPrinter(
+    await detectScenario(detectors, scenarios),
+    scenarios,
+  );
 }

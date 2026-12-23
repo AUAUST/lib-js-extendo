@@ -1,4 +1,4 @@
-import { styleText } from "node:util";
+import type { styleText } from "node:util";
 
 import { isString } from "@auaust/toolkit";
 import { includes, join } from "@auaust/toolkit/array";
@@ -84,10 +84,12 @@ function createPainter(
 
   const columns = stream.isTTY ? stream.columns - margin.length : undefined;
 
+  const utility = process.getBuiltinModule("node:util");
+
   function style(format: TextFormat | undefined, text: string): string {
     return format === undefined || text === ""
       ? text
-      : styleText(format, text, { stream });
+      : utility.styleText(format, text, { stream });
   }
 
   function show(span: ReportSpan): string {
@@ -169,10 +171,12 @@ function leadLines(
   lead: { glyph: string; format: TextFormat },
   stream: NodeJS.WriteStream,
 ): string[] {
+  const utility = process.getBuiltinModule("node:util");
+
   const [first = "", ...rest] = lines;
 
   return [
-    `${styleText(lead.format, lead.glyph, { stream })} ${first}`,
+    `${utility.styleText(lead.format, lead.glyph, { stream })} ${first}`,
     ...rest,
   ];
 }
