@@ -33,14 +33,18 @@ export interface ProgramInspector extends CommandLookup {
    */
   remark(command: CommandDeclaration): readonly CommandRemark[];
   /**
-   * The usage error for `name`, which `declaration` at `path` from the
-   * program's name does not provide, suggesting the closest name, named in
-   * `group` when given.
+   * The usage error for `name`, which `declaration` at `path` from the program's
+   * name does not provide, suggesting the closest name, named in `group` when
+   * given, and stating `failure`, what `find` met.
    */
   reject(
     declaration: CommandDeclaration,
     name: string,
-    location: { path: CommandPath; group?: CommandPath },
+    location: {
+      path: CommandPath;
+      group?: CommandPath;
+      failure?: { readonly error: unknown } | undefined;
+    },
   ): Promise<CommandUsageError>;
   /**
    * The options and arguments of `declaration` at `path`, the errors of those

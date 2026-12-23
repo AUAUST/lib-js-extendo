@@ -191,3 +191,8 @@ entries:
     tried: Running a program under script to see its progress line
     stopped: script refuses a socket as input; a Python pty.fork harness works
     created: 2026-12-23T14:42:23Z
+  - id: FR-8ba413
+    subject: backlog fact word cap
+    tried: adding a backlog entry with a 27-word fact
+    stopped: refused over the 25-word cap; shortened and added again
+    created: 2026-12-23T14:51:08Z

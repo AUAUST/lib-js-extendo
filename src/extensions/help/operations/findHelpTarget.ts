@@ -38,6 +38,7 @@ export async function findHelpTarget(
       throw await reject(declaration, name, {
         path: group,
         ...(path.length > 0 && { group }),
+        ...(match?.kind === "unresolved" && { failure: match.failure }),
       });
     }
 

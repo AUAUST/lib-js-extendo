@@ -4,7 +4,7 @@ import {
   CommandUsageError,
   type CommandDeclaration,
   type CommandLookup,
-  type CommandPath,
+  type ProgramInspector,
 } from "#declarations";
 import { describeFailures } from "#engine/operations/describeFailures.ts";
 import { listNames } from "#engine/utils/listNames.ts";
@@ -12,9 +12,9 @@ import { suggestName } from "#engine/utils/suggestName.ts";
 
 /**
  * The usage error for `name`, which no subcommand of `declaration` at `path`
- * from the program's name provides, suggesting the closest name among those its
- * subcommands and the loaders that load provide, named in `group` when given,
- * followed by the error of each of its loaders and mounts failing to load.
+ * from the program's name provides, suggesting the closest name it provides,
+ * named in `group` when given, followed by the error of each of its loaders and
+ * mounts failing to load, `failure`, met looking the name up, first.
  *
  * @throws {TypeError} When two sources of the group that load provide one name,
  * the later not shadowable.
@@ -23,7 +23,7 @@ export async function rejectCommand(
   lookup: CommandLookup,
   declaration: CommandDeclaration,
   name: string,
-  { path, group }: { path: CommandPath; group?: CommandPath },
+  { path, group, failure }: Parameters<ProgramInspector["reject"]>[2],
 ): Promise<CommandUsageError> {
   const { commands, unavailable, failures } = declaration.kind === "parsing"
     ? await lookup.list(declaration, path)
@@ -35,14 +35,19 @@ export async function rejectCommand(
 
   const suggestion = await suggestName(
     name,
-    [...commands, ...unavailable].flatMap(listNames),
+    [...commands, ...unavailable].flatMap(listNames).filter((known) => {
+      return known !== name;
+    }),
   );
 
   return new CommandUsageError(
     join(
       [
         `unknown command '${name}'${group === undefined ? "" : ` in '${join(group, " ")}'`}${suggestion}`,
-        ...describeFailures(failures),
+        ...describeFailures([
+          ...(failure === undefined ? [] : [failure.error]),
+          ...failures,
+        ]),
       ],
       "\n",
     ),

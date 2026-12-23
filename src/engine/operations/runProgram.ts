@@ -1,8 +1,8 @@
-import { interruptedExitCode } from "#engine/constants";
 import { createDeferrals } from "#engine/factories/createDeferrals.ts";
 import { createRun } from "#engine/factories/createRun.ts";
 import { createRunOutput } from "#engine/factories/createRunOutput.ts";
 import { createRunVerbosity } from "#engine/factories/createRunVerbosity.ts";
+import { createRunWatch } from "#engine/factories/createRunWatch.ts";
 import { applySets } from "#engine/operations/applySets.ts";
 import { applyWraps } from "#engine/operations/applyWraps.ts";
 import { dropClosedOutput } from "#engine/operations/dropClosedOutput.ts";
@@ -13,7 +13,8 @@ import { measureStartup } from "#engine/operations/measureStartup.ts";
 import { reportAbort } from "#engine/operations/reportAbort.ts";
 import { reportRunFailure } from "#engine/operations/reportRunFailure.ts";
 import { resolveRun } from "#engine/operations/resolveRun.ts";
-import { runStep } from "#engine/operations/runStep.ts";
+import { runSteps } from "#engine/operations/runSteps.ts";
+import { describeRunning } from "#engine/utils/describeRunning.ts";
 import { isFailingExitCode } from "#engine/utils/isFailingExitCode.ts";
 import { toDebugVariable } from "#engine/utils/toDebugVariable.ts";
 import type {
@@ -35,11 +36,17 @@ function readScenario(resolution: RunResolution): string | undefined {
   return resolution.kind === "takeOver" ? undefined : resolution.scenario;
 }
 
+function readDescriber(
+  invocation: Resolution | undefined,
+): FailureDescriber | undefined {
+  return invocation?.kind === "invocation" ? invocation.describe : undefined;
+}
+
 /**
  * Runs `program` on `argv`, the process's by default, within its run context,
- * printing through `output` for the run's scenario at the verbosity its extensions
- * set, else `debug` when `<ROOT>_DEBUG` is `1` or `true` or once the run's
- * `enableDebug` is called. A failure sets exit code 1, an abort 130.
+ * printing through `output` at the verbosity its extensions set, else `debug`
+ * when `<ROOT>_DEBUG` is `1` or `true` or `enableDebug` is called. A failure
+ * sets exit code 1, an abort 130; an uncaught error or endless wait fails it.
  */
 export async function runProgram(
   program: ProgramDeclaration,
@@ -69,22 +76,26 @@ export async function runProgram(
 
   const deferrals = createDeferrals();
 
-  const { signal, stopListening } = listenForAborts(given, {
+  const aborts = listenForAborts(given, {
     end() {
       return deferrals.settle().finally(runOutput.finish);
     },
     endAtOnce: runOutput.finishAtOnce,
   });
 
+  const { signal } = aborts;
+  const watch = createRunWatch(aborts.fail);
+
   const { run, setProgram } = createRun({
     reporter,
     enableDebug: verbosity.enableDebug,
     defer(cleanup) {
-      const describeCleanup = describe;
+      const describeCleanup = readDescriber(entered);
 
-      return deferrals.defer(cleanup, (error) => {
-        return reportFailure(error, describeCleanup);
-      });
+      return deferrals.defer(
+        () => watch.guard(cleanup, () => "A deferred cleanup"),
+        (error) => reportFailure(error, describeCleanup),
+      );
     },
   });
 
@@ -95,13 +106,11 @@ export async function runProgram(
   };
 
   let resolution: RunResolution | undefined;
-  let describe: FailureDescriber | undefined;
+  let entered: Resolution | undefined;
   let failed = false;
 
   function enter(invocation: Resolution) {
-    describe = invocation.kind === "invocation"
-      ? invocation.describe
-      : undefined;
+    entered = invocation;
   }
 
   async function execute() {
@@ -131,7 +140,7 @@ export async function runProgram(
   }
 
   async function wrap() {
-    describe = undefined;
+    entered = undefined;
 
     await applyWraps(
       extensions,
@@ -167,8 +176,8 @@ export async function runProgram(
   }
 
   async function fail(error: unknown) {
-    if (!signal.aborted) {
-      return reportFailure(error, describe);
+    if (!aborts.isAborted()) {
+      return reportFailure(error, readDescriber(entered));
     }
 
     await runOutput.ensureOpen();
@@ -176,23 +185,28 @@ export async function runProgram(
     reportAbort(error, reporter);
   }
 
-  const step = {
-    context,
-    deferrals,
-    onError: fail,
-  };
-
   try {
-    await runStep(execute, step);
-
-    if (!signal.aborted) {
-      await runStep(wrap, step);
-    }
-
-    if (signal.aborted && !isFailingExitCode(process.exitCode)) {
-      process.exitCode = interruptedExitCode;
-    }
+    await runSteps(
+      {
+        execute,
+        wrap,
+        describe: () => describeRunning(program.root.name, entered),
+      },
+      {
+        watch,
+        isAborted: aborts.isAborted,
+        step: {
+          context,
+          deferrals,
+          onError: fail,
+        },
+      },
+    );
   } finally {
-    await runOutput.finish().finally(stopListening).finally(deferrals.close);
+    await runOutput
+      .finish()
+      .finally(aborts.stopListening)
+      .finally(deferrals.close)
+      .finally(watch.stop);
   }
 }

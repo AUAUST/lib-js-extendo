@@ -33,3 +33,17 @@ entries:
     need: progress shown to a person, not an agent
     reason: adds metadata to every scenario for the one printer able to show a status
     created: 2026-12-23T12:44:21Z
+  - id: DS-9dd1ef
+    subject: defaultOutput folded into runProgram
+    need: one module fewer
+    reason: importing the whole scenarios index makes a chunk import cycle, which the build refuses
+    facts:
+      - pnpm build failed with INEFFECTIVE_CHUNK_OPTIMIZATION until defaultOutput was restored (2026-12-23).
+    created: 2026-12-23T15:17:16Z
+  - id: DS-f8cc38
+    subject: versionPrinter folded into its declarer
+    need: one module fewer on --version
+    reason: lint refuses an effectful call in a declarers module
+    facts:
+      - auaust/import-effects refused getReporter in declarers/version.ts (2026-12-23).
+    created: 2026-12-23T15:17:18Z

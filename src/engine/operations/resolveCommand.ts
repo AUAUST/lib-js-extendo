@@ -9,6 +9,7 @@ import {
   type OptionDeclaration,
   type ParsingCommandDeclaration,
   type Resolution,
+  type SubcommandMatch,
 } from "#declarations";
 import { runPhases } from "#engine/constants";
 import { createCommandLookup } from "#engine/factories/createCommandLookup.ts";
@@ -90,9 +91,9 @@ interface RoutedLevel {
     readonly args: readonly string[];
   };
   /**
-   * Whether a name matched nothing after a loader failed.
+   * Why a name matching nothing may still name a command.
    */
-  readonly unresolved: boolean;
+  readonly unresolved?: Extract<SubcommandMatch, { kind: "unresolved" }>;
 }
 
 function readValues({
@@ -221,7 +222,7 @@ async function routeLevel(
   const { candidate, given } = tokens;
 
   if (candidate === undefined) {
-    return { tokens, unresolved: false };
+    return { tokens };
   }
 
   const match = await lookup.find(declaration, programPath, candidate.name);
@@ -229,7 +230,7 @@ async function routeLevel(
   if (match.kind !== "found") {
     return {
       tokens: timer.time(runPhases.routing, candidate.readOn),
-      unresolved: match.kind === "unresolved",
+      ...(match.kind === "unresolved" && { unresolved: match }),
     };
   }
 
@@ -240,7 +241,6 @@ async function routeLevel(
   return {
     tokens,
     route: { command, args: candidate.args },
-    unresolved: false,
   };
 }
 
@@ -252,6 +252,7 @@ async function finishUnrouted(
   { declaration, programPath }: Level,
   { blocked, positionals: [name] }: CommandTokens,
   progress: PathProgress,
+  failure: { readonly error: unknown } | undefined,
 ): Promise<Resolution> {
   const { errors, lookup } = progress;
 
@@ -266,7 +267,10 @@ async function finishUnrouted(
   }
 
   errors.push(
-    await rejectCommand(lookup, declaration, name, { path: programPath }),
+    await rejectCommand(lookup, declaration, name, {
+      path: programPath,
+      failure,
+    }),
   );
 
   return finish(progress, undefined);
@@ -404,8 +408,8 @@ async function resolvePath(
     });
 
     if (route === undefined) {
-      return current.action === undefined || unresolved
-        ? finishUnrouted(level, tokens, progress)
+      return current.action === undefined || unresolved !== undefined
+        ? finishUnrouted(level, tokens, progress, unresolved?.failure)
         : finishCommand(level, tokens, progress);
     }
 

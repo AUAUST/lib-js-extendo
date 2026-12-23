@@ -53,3 +53,8 @@ entries:
     happened: a merger loaded a whole project in a few batches, passing the limit twice over before the first warning reached it
     expected: reading in portions, stopping at the ceiling with the rest named
     created: 2026-12-23T14:49:20Z
+  - id: IL-632486
+    subject: splitting known work into dispatches
+    happened: a shaping session grouped backlog entries into six fixed dispatches
+    expected: each debugger given the whole list, scoping what it tackles together within its budget
+    created: 2026-12-23T15:06:29Z

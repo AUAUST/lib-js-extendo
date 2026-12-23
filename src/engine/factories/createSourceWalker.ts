@@ -5,6 +5,7 @@ import { capitalize } from "@auaust/toolkit/string";
 
 import { isCommandEntry } from "#engine/utils/isCommandEntry.ts";
 import { isCommandSource } from "#engine/utils/isCommandSource.ts";
+import { listNames } from "#engine/utils/listNames.ts";
 import type { CommandEntry, CommandPath, CommandSource } from "#declarations";
 import type { SourceWalker } from "#engine/apis";
 import type { CommandMemory, LoadTracker, Origin, Step } from "#engine/types";
@@ -37,6 +38,37 @@ function rejectSource({ label }: Origin, path: CommandPath): Step {
     kind: "failure",
     error: new TypeError(
       `${capitalize(label)} of '${join(path, " ")}' loads neither a command, a list of commands nor a command source`,
+    ),
+  };
+}
+
+/**
+ * What `answer`, the one the finder at `origin` gives for `name`, yields.
+ *
+ * @pure
+ */
+function readAnswer(
+  answer: unknown,
+  origin: Origin,
+  path: CommandPath,
+  name: string,
+): Step {
+  if (isCommandEntry(answer) && listNames(answer).includes(name)) {
+    return {
+      kind: "entry",
+      entry: answer,
+      origin,
+    };
+  }
+
+  const found = isCommandEntry(answer)
+    ? `finds the '${answer.name}' command`
+    : "finds a value that is no command";
+
+  return {
+    kind: "failure",
+    error: new TypeError(
+      `${capitalize(origin.label)} of '${join(path, " ")}' ${found} for '${name}'`,
     ),
   };
 }
@@ -162,11 +194,7 @@ export function createSourceWalker(
       const entry = await ask(finder, name);
 
       if (entry !== undefined) {
-        yield {
-          kind: "entry",
-          entry,
-          origin,
-        };
+        yield readAnswer(entry, origin, path, name);
       }
     } catch (error) {
       yield fail(error, origin, path);

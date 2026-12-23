@@ -6,6 +6,7 @@ export type * from "#engine/apis/PendingReporter.ts";
 export type * from "#engine/apis/PhaseTimer.ts";
 export type * from "#engine/apis/RunOutput.ts";
 export type * from "#engine/apis/RunVerbosity.ts";
+export type * from "#engine/apis/RunWatch.ts";
 export type * from "#engine/apis/SourceReader.ts";
 export type * from "#engine/apis/SourceWalker.ts";
 export type * from "#engine/apis/StepReader.ts";

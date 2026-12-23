@@ -589,3 +589,44 @@ describe("directory sources", () => {
     );
   });
 });
+
+test.each([
+  [
+    "failing",
+    () => {
+      throw new Error("registry down");
+    },
+    /failed to load\nCaused by: registry down/u,
+  ],
+  [
+    "answering another name",
+    () => command({ name: "other", action() {} }),
+    /The registry loader of 'tool' finds the 'other' command for 'deploy'/u,
+  ],
+  [
+    "answering no command",
+    () => JSON.parse("{}"),
+    /finds a value that is no command for 'deploy'/u,
+  ],
+])(
+  "states why a name is unknown when its finder is %s",
+  async (_case, find, message) => {
+    const { output, exitCode } = await captureProgram(
+      program({
+        root: command({
+          name: "tool",
+          subcommands: commandSource({
+            commands: [],
+            label: "registry",
+            find,
+          }),
+        }),
+      }),
+      ["deploy"],
+    );
+
+    expect(output).toMatch(/^unknown command 'deploy'\n/u);
+    expect(output).toMatch(message);
+    expect(exitCode).toBe(1);
+  },
+);

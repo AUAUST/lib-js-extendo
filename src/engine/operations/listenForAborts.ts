@@ -23,6 +23,14 @@ export function listenForAborts(
 ): {
   signal: AbortSignal;
   /**
+   * Whether `signal` aborted, by anything but `fail`.
+   */
+  isAborted(): boolean;
+  /**
+   * Aborts `signal` for `error`, which fails the run, ending nothing.
+   */
+  fail(error: unknown): void;
+  /**
    * Leaves later signals unheard, awaiting the end one already received started.
    */
   stopListening(): Promise<void>;
@@ -90,14 +98,30 @@ export function listenForAborts(
     await ending;
   }
 
+  const signal = given === undefined
+    ? controller.signal
+    : AbortSignal.any([controller.signal, given]);
+
+  let failed = false;
+
+  function isAborted() {
+    return signal.aborted && !failed;
+  }
+
+  function fail(error: unknown) {
+    failed ||= !signal.aborted;
+
+    controller.abort(error);
+  }
+
   for (const aborting of abortingSignals) {
     process.on(aborting, receive);
   }
 
   return {
-    signal: given === undefined
-      ? controller.signal
-      : AbortSignal.any([controller.signal, given]),
+    signal,
+    isAborted,
+    fail,
     stopListening,
   };
 }

@@ -176,7 +176,9 @@ export function createCommandLookup(
     const { step, failure } = await locate(group, path, name);
 
     if (step === undefined) {
-      return { kind: failure === undefined ? "missing" : "unresolved" };
+      return failure === undefined
+        ? { kind: "missing" }
+        : { kind: "unresolved", failure };
     }
 
     if (failure !== undefined) {

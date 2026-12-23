@@ -13,4 +13,10 @@ export type SubcommandMatch =
    * No source that loaded provides the name, and a loader failed: the source it
    * fails to load may provide it.
    */
-  | { readonly kind: "unresolved" };
+  | {
+      readonly kind: "unresolved";
+      /**
+       * The first failure met, absent from an older copy of the library.
+       */
+      readonly failure?: { readonly error: unknown };
+    };
