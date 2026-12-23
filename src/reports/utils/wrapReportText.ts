@@ -1,27 +1,37 @@
 import { isString } from "@auaust/toolkit";
 
 import { listSpans, type ReportSpan, type ReportText } from "#entries";
-import { readReportText } from "#reports/utils/readReportText.ts";
+import type { EntryPainter } from "#reports/types";
 
 interface Fragment {
   readonly span: ReportSpan;
 }
 
+type Measure = EntryPainter["measure"];
+
 type Piece = Fragment | "space" | "break";
 
-function splitParts(span: ReportSpan, width: number | undefined): string[] {
+function splitParts(
+  span: ReportSpan,
+  measure: Measure,
+  width: number | undefined,
+): string[] {
   if (isString(span)) {
     return span.split(/( |\n)/u);
   }
 
-  return width === undefined || span.text.length <= width
+  return width === undefined || measure([span]) <= width
     ? span.text.split(/(\n)/u)
     : span.text.split(/( |\n)/u);
 }
 
-function splitPieces(text: ReportText, width: number | undefined): Piece[] {
+function splitPieces(
+  text: ReportText,
+  measure: Measure,
+  width: number | undefined,
+): Piece[] {
   return listSpans(text).flatMap((span) => {
-    return splitParts(span, width).flatMap((part): Piece[] => {
+    return splitParts(span, measure, width).flatMap((part): Piece[] => {
       if (part === " ") {
         return ["space"];
       }
@@ -65,13 +75,15 @@ function groupWords(pieces: readonly Piece[]): (ReportSpan[] | "break")[] {
 }
 
 /**
- * The lines `text` wraps into within `width` columns, keeping whole each word,
- * each styled span that fits and each line break; no width wraps only at breaks.
+ * The lines `text` wraps into within `width` columns by `measure`, keeping
+ * whole each word, each styled span that fits and each line break; no width
+ * wraps only at breaks.
  *
  * @pure
  */
 export function wrapReportText(
   text: ReportText,
+  measure: Measure,
   width?: number,
 ): ReportSpan[][] {
   const lines: ReportSpan[][] = [];
@@ -86,11 +98,11 @@ export function wrapReportText(
     used = 0;
   }
 
-  for (const word of groupWords(splitPieces(text, width))) {
+  for (const word of groupWords(splitPieces(text, measure, width))) {
     if (word === "break") {
       close();
     } else {
-      const size = readReportText(word).length;
+      const size = measure(word);
 
       if (used > 0 && width !== undefined && used + 1 + size > width) {
         close();

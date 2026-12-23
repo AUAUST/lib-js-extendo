@@ -1,3 +1,4 @@
+import { measureColumns } from "#reports/utils/measureColumns.ts";
 import { readReportText } from "#reports/utils/readReportText.ts";
 import { renderEntry } from "#reports/utils/renderEntry.ts";
 import type { ReportEntry } from "#entries";
@@ -10,6 +11,7 @@ const plain: EntryPainter = {
   item: readReportText,
   tag: (tag) => tag,
   mark: (mark) => mark,
+  measure: (text) => measureColumns(readReportText(text)),
   spaced: false,
   audience: "machine",
 };

@@ -1,12 +1,8 @@
-import getTruncatedWidth from "fast-string-truncated-width";
+import { measureColumns } from "#reports/utils/measureColumns.ts";
 
 const ellipsis = "…";
 
 const graphemes = new Intl.Segmenter();
-
-function measure(text: string): number {
-  return getTruncatedWidth(text).width;
-}
 
 /**
  * `text` cut to `columns` terminal columns, an ellipsis ending what it cuts,
@@ -18,7 +14,7 @@ export function fitColumns(
   text: string,
   columns: number,
 ): { fitted: string; width: number } {
-  const full = measure(text);
+  const full = measureColumns(text);
 
   if (full <= columns) {
     return { fitted: text, width: full };
@@ -32,7 +28,7 @@ export function fitColumns(
   let width = ellipsis.length;
 
   for (const { segment } of graphemes.segment(text)) {
-    const size = measure(segment);
+    const size = measureColumns(segment);
 
     if (width + size > columns) {
       break;

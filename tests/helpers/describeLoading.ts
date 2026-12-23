@@ -101,10 +101,7 @@ const engines = [
   /\/extensions\/version\/operations\//u,
 ];
 
-const statusLine = [
-  /\/createStatusLine\.ts/u,
-  /\/node_modules\/fast-string-truncated-width\//u,
-];
+const statusLine = /\/createStatusLine\.ts/u;
 
 const loadedPrinters = [/\/createRichPrinter\.ts/u, /\/jsonPrinter\.ts/u];
 
@@ -175,7 +172,7 @@ const cases: readonly {
   }),
   {
     entry: "./reports",
-    excluded: [...domains("engine", "scenarios", "discovery"), ...statusLine],
+    excluded: [...domains("engine", "scenarios", "discovery"), statusLine],
   },
   {
     entry: "./scenarios",
@@ -315,9 +312,7 @@ await runProgram(
 
         expect(loaded).toContain("/src/reports/adapters/createRichPrinter.ts");
 
-        for (const pattern of statusLine) {
-          expect(pattern.test(loaded)).toBe(shows);
-        }
+        expect(loaded.includes("/createStatusLine.ts")).toBe(shows);
       },
     );
 

@@ -212,3 +212,8 @@ entries:
     tried: Looped over space-separated sizes with set -- in a probe
     stopped: zsh splits no unquoted variable; the probe ran malformed once, rewritten with arrays
     created: 2026-12-23T16:03:06Z
+  - id: FR-e99e57
+    subject: static node:util import loads worker_threads
+    tried: importing stripVTControlCharacters in a module every run loads
+    stopped: the loading test refused it; matched escape sequences with a pattern instead
+    created: 2026-12-23T16:28:56Z

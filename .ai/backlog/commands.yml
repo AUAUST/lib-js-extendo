@@ -166,12 +166,12 @@ entries:
       - About 2,200 lines; jscpd at 25 tokens lists 186 cloned lines across the project (merger run, 2026-12-23).
     created: 2026-12-23T14:50:50Z
   - id: BL-7dcd63
-    title: Terminal resizing and extension pairs were only partly tried under stress
+    title: Terminal resizing and two splitting extensions were never tried
     sites:
       - src/reports/factories/createStatusLine.ts
-      - src/engine/operations/composeProgram.ts
-    why: The debugger of 2026-12-23 stopped at its limit before them
-    want: "Probed: the status line resized in real terminals, and pairs of extensions wrapping, setting or splitting together"
+      - src/engine/operations/resolveRun.ts
+    why: The debuggers of 2026-12-23 stopped at their limits before it
+    want: "Probed: a run showing progress while its terminal narrows and widens, and two extensions splitting one run"
     leads:
       - The status line reads the width at each draw and rests at its line start, so it should survive resizing (src read, 2026-12-23).
     created: 2026-12-23T14:50:53Z

@@ -20,7 +20,7 @@ export default defineTsdownConfig.at(import.meta.url)(
           },
           {
             name: "reports",
-            test: /\/src\/reports\/(?:constants|adapters\/densePrinter|operations\/.*|utils\/(?:listChildNodes|read.*|render.*|selectStream))(?<!\.d)\.ts$/u,
+            test: /\/src\/reports\/(?:constants|adapters\/densePrinter|operations\/.*|utils\/(?:listChildNodes|measureColumns|read.*|render.*|selectStream))(?<!\.d)\.ts$/u,
           },
           {
             name: "engine",

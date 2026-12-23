@@ -2,6 +2,7 @@ taps:
   - {id: IL-506b1c, at: 2026-12-22T19:54:43Z}
   - {id: IL-0fbdb8, at: 2026-12-22T21:17:20Z, note: main session shaping three issues ran gh issue view first; the hook refused it}
   - {id: IL-3ad7d7, at: 2026-12-23T14:13:21Z, note: issue read through gh}
+  - {id: IL-8e1521, at: 2026-12-23T16:16:03Z, note: files written outside the allowed folders}
 entries:
   - id: IL-637101
     subject: secrets printed to output
@@ -73,8 +74,3 @@ entries:
     happened: handoff and debugger recorded extendo as never run on Linux
     expected: "CI workflows checked first: the suite passes on ubuntu"
     created: 2026-12-23T16:06:51Z
-  - id: IL-000042
-    subject: files written outside the allowed folders
-    happened: a debugger's stray redirect created an empty file in the system's temporary folder and hung the command two minutes; the file is removed
-    expected: every written file in the repository or the scratchpad the brief names
-    created: 2026-12-23T16:15:00Z

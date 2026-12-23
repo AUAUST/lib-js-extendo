@@ -1,8 +1,13 @@
 import { createProgramInspector } from "#engine/factories/createProgramInspector.ts";
+import { breakResolution } from "#engine/operations/breakResolution.ts";
 import { composeProgram } from "#engine/operations/composeProgram.ts";
 import { readCommandMemory } from "#engine/operations/readCommandMemory.ts";
 import { resolveCommand } from "#engine/operations/resolveCommand.ts";
-import type { ProgramDeclaration, ProgramInspector } from "#declarations";
+import type {
+  ExtensionDeclaration,
+  ProgramDeclaration,
+  ProgramInspector,
+} from "#declarations";
 import type {
   CommandMemory,
   ComposedProgram,
@@ -28,11 +33,27 @@ async function resolveSplit(
   return resolveCommand(composed, args, { memory });
 }
 
+async function resolveComposed(
+  composed: ComposedProgram,
+  args: readonly string[],
+  memory: CommandMemory,
+): Promise<RunResolution> {
+  if (composed.failure !== undefined) {
+    return breakResolution(composed, args, composed.failure.error);
+  }
+
+  try {
+    return await resolveSplit(composed, args, memory);
+  } catch (error) {
+    return breakResolution(composed, args, error);
+  }
+}
+
 /**
  * Resolves `args`, the arguments after a program's name, without loading any
- * action, as one invocation or, once they hold the separator of an extension
- * splitting runs, as the chain it splits them into; `inspector` reads the
- * program as it resolved.
+ * action, as one invocation or the chain an extension splits them into; an
+ * extension that does not compose or split breaks it. `inspector` reads the
+ * program as resolved, with the `extensions` that compose.
  */
 export async function resolveRun(
   program: ProgramDeclaration,
@@ -41,18 +62,22 @@ export async function resolveRun(
 ): Promise<{
   readonly resolution: RunResolution;
   readonly inspector: ProgramInspector;
+  readonly extensions: readonly ExtensionDeclaration[];
 }> {
   const memory = readCommandMemory();
 
   const composed = await composeProgram(program, settings, memory);
 
-  const resolution = await resolveSplit(composed, args, memory);
+  const resolution = await resolveComposed(composed, args, memory);
+
+  const { extensions } = composed;
 
   return {
     resolution,
+    extensions,
     inspector: createProgramInspector(composed, {
       memory,
-      extensions: settings.extensions ?? [],
+      extensions,
       values: resolution.values,
     }),
   };

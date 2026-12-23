@@ -15,6 +15,7 @@ import {
 } from "#entries";
 import { formatReportTime } from "#reports/utils/formatReportTime.ts";
 import { layoutNodeBody } from "#reports/utils/layoutNodeBody.ts";
+import { measureColumns } from "#reports/utils/measureColumns.ts";
 import { readReportText } from "#reports/utils/readReportText.ts";
 import { renderEntry } from "#reports/utils/renderEntry.ts";
 import { selectStream } from "#reports/utils/selectStream.ts";
@@ -82,7 +83,9 @@ function createPainter(
 ): EntryPainter {
   const now = Date.now();
 
-  const columns = stream.isTTY ? stream.columns - margin.length : undefined;
+  const columns = stream.isTTY && stream.columns > 0
+    ? stream.columns - margin.length
+    : undefined;
 
   const utility = process.getBuiltinModule("node:util");
 
@@ -118,7 +121,7 @@ function createPainter(
   }
 
   function measure(reported: ReportText): number {
-    return join(listSpans(reported).map(show), "").length;
+    return measureColumns(join(listSpans(reported).map(show), ""));
   }
 
   function badge(format: TextFormat, plain: string): string {
@@ -147,14 +150,15 @@ function createPainter(
       columns === undefined ? undefined : columns - indent,
       {
         text,
-        mark,
         measure,
+        mark,
       },
     );
   }
 
   return {
     text,
+    measure,
     heading,
     group: heading,
     item,

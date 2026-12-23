@@ -14,9 +14,9 @@ import {
 import { runPhases } from "#engine/constants";
 import { createCommandLookup } from "#engine/factories/createCommandLookup.ts";
 import { createPhaseTimer } from "#engine/factories/createPhaseTimer.ts";
+import { breakResolution } from "#engine/operations/breakResolution.ts";
 import { loadCommandLayers } from "#engine/operations/loadCommandLayers.ts";
 import { parseCommandTokens } from "#engine/operations/parseCommandTokens.ts";
-import { readRunOptions } from "#engine/operations/readRunOptions.ts";
 import { rejectCommand } from "#engine/operations/rejectCommand.ts";
 import { checkConflictNames } from "#engine/utils/checkConflictNames.ts";
 import { checkOptionValues } from "#engine/utils/checkOptionValues.ts";
@@ -429,15 +429,7 @@ export async function resolveCommand(
   try {
     return await resolvePath(progress, args);
   } catch (error) {
-    const given = readRunOptions(composed, args);
-
-    return {
-      kind: "broken",
-      error,
-      ...defined({ scenario: progress.scenario }),
-      given,
-      values: recordValues(progress.runOptions, given),
-    };
+    return breakResolution(composed, args, error, progress.scenario);
   } finally {
     timer.measure();
   }

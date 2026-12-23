@@ -228,7 +228,7 @@ function renderTable(
       const lead = column === 0 ? indent.repeat(depth) : "";
 
       return {
-        width: lead.length + readReportText(cell).length,
+        width: lead.length + painter.measure(cell),
         painted: `${lead}${painter.text(cell)}`,
       };
     });

@@ -109,7 +109,6 @@
     "!src/tsconfig.json"
   ],
   "dependencies": {
-    "fast-string-truncated-width": "3.0.3",
     "leven": "4.1.0",
     "std-env": "^4.3.0"
   },

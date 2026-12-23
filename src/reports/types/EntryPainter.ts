@@ -9,6 +9,10 @@ export interface EntryPainter {
    */
   text(text: ReportText): string;
   /**
+   * The terminal columns `text` takes once painted.
+   */
+  measure(text: ReportText): number;
+  /**
    * Paints a title: a title entry's or a table's.
    */
   heading(text: ReportText): string;

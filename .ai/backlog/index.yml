@@ -36,7 +36,7 @@ reports:
     - BL-280052
     - BL-b81a9d
     - BL-7b5fa8
-    - BL-600b79
+    - BL-121f68
 structure:
   purpose: Namespaces, domains, roles, project maps and import boundaries, as engrenage.config.ts declares them.
   entries:

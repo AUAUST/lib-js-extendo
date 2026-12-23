@@ -18,13 +18,15 @@ import { describeRunning } from "#engine/utils/describeRunning.ts";
 import { isFailingExitCode } from "#engine/utils/isFailingExitCode.ts";
 import { toDebugVariable } from "#engine/utils/toDebugVariable.ts";
 import type {
+  ExtensionDeclaration,
   FailureDescriber,
   ProgramDeclaration,
   Resolution,
   RunContext,
 } from "#declarations";
+import type { RunOutput, RunVerbosity } from "#engine/apis";
 import type { RunResolution, RunSettings } from "#engine/types";
-import type { Output } from "#scenarios";
+import type { OpenOutput, Output } from "#scenarios";
 
 function listGivenNames(
   resolution: RunResolution | undefined,
@@ -40,6 +42,37 @@ function readDescriber(
   invocation: Resolution | undefined,
 ): FailureDescriber | undefined {
   return invocation?.kind === "invocation" ? invocation.describe : undefined;
+}
+
+/**
+ * Lets the extensions `resolution` triggers set the run, then opens its output,
+ * with what those failing threw.
+ */
+async function openRun(
+  resolution: RunResolution,
+  {
+    extensions,
+    verbosity,
+    runOutput,
+  }: {
+    readonly extensions: readonly ExtensionDeclaration[];
+    readonly verbosity: RunVerbosity;
+    readonly runOutput: RunOutput;
+  },
+): Promise<{
+  readonly session: OpenOutput;
+  readonly failures: readonly unknown[];
+}> {
+  const {
+    scenario,
+    failures,
+  } = await applySets(extensions, listGivenNames(resolution), {
+    values: resolution.values,
+    scenario: readScenario(resolution),
+    setVerbosity: verbosity.set,
+  });
+
+  return { session: await runOutput.open({ scenario }), failures };
 }
 
 interface PrintedRunSettings extends RunSettings {
@@ -59,9 +92,9 @@ export async function runProgram(
   program: ProgramDeclaration,
   {
     output,
-    extensions = [],
+    extensions: given = [],
     argv = process.argv,
-    signal: given,
+    signal,
     ...handlers
   }: PrintedRunSettings,
 ): Promise<void> {
@@ -77,7 +110,7 @@ export async function runProgram(
 
   const deferrals = createDeferrals();
 
-  const aborts = listenForAborts(given, {
+  const aborts = listenForAborts(signal, {
     end: () => deferrals.settle().finally(runOutput.finish),
     endAtOnce: runOutput.finishAtOnce,
   });
@@ -103,6 +136,7 @@ export async function runProgram(
     run,
   };
 
+  let extensions = given;
   let resolution: RunResolution | undefined;
   let entered: Resolution | undefined;
   let failed = false;
@@ -110,23 +144,21 @@ export async function runProgram(
   async function execute() {
     const resolved = await resolveRun(program, args, { output, extensions });
 
-    ({ resolution } = resolved);
+    ({ resolution, extensions } = resolved);
 
     setProgram(resolved.inspector);
 
-    const scenario = await applySets(extensions, listGivenNames(resolution), {
-      values: resolution.values,
-      setVerbosity: verbosity.set,
-    });
-
-    const session = await runOutput.open({
-      scenario: scenario ?? readScenario(resolution),
+    const { session, failures } = await openRun(resolution, {
+      extensions,
+      verbosity,
+      runOutput,
     });
 
     await executeRun(resolution, {
       session,
       context,
       extensions,
+      failures,
       enter(invocation) {
         entered = invocation;
       },

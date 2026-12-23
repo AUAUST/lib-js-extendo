@@ -637,3 +637,106 @@ describe("createRichPrinter", () => {
     );
   });
 });
+
+describe("text wider than its character count", () => {
+  const wide = tableEntry({
+    columns: [{ align: "start" }, { align: "start" }],
+    rows: [
+      { cells: ["日本語", "|"] },
+      { cells: ["abc", "|"] },
+      { cells: ["\u001B[31mred\u001B[39m", "|"] },
+      { cells: ["👩‍💻", "|"] },
+      { cells: ["café", "|"] },
+    ],
+  });
+
+  test.each([
+    { name: "dense", printer: densePrinter },
+    { name: "rich", printer: createRichPrinter() },
+  ])("aligns a table's columns with the $name printer", ({ printer }) => {
+    const { stdout } = captureStreams();
+
+    printer.print(wide, "log");
+
+    expect(stripVTControlCharacters(stdout()).trim().split(/\n ?/u)).toEqual([
+      "日本語  |",
+      "abc     |",
+      "red     |",
+      "👩‍💻      |",
+      "café    |",
+    ]);
+  });
+
+  test("aligns fields and wraps by terminal columns", () => {
+    stubTerminal(20);
+
+    const { stdout } = captureStreams();
+
+    createRichPrinter().print(
+      treeEntry([
+        {
+          label: "",
+          fields: [
+            {
+              name: "日本",
+              value: "日本 日本 日本",
+              role: "content",
+            },
+            {
+              name: "abcd",
+              value: "ab",
+              role: "content",
+            },
+          ],
+          children: [],
+        },
+      ]),
+      "log",
+    );
+
+    expect(stripVTControlCharacters(stdout())).toContain(
+      "日本  日本 日本\n         日本\n   abcd  ab",
+    );
+  });
+});
+
+test("the rich printer aligns a table's times as it words them", () => {
+  const { stdout } = captureStreams();
+
+  createRichPrinter().print(
+    tableEntry({
+      columns: [{ align: "start" }, { align: "start" }],
+      rows: [
+        { cells: [[styled("time", "2020-01-01T00:00:00Z")], "|"] },
+        { cells: ["abc", "|"] },
+      ],
+    }),
+    "log",
+  );
+
+  const [
+    first = "",
+    second = "",
+  ] = stripVTControlCharacters(stdout()).trim().split(/\n ?/u);
+
+  expect(first.indexOf("|")).toBe(second.indexOf("|"));
+});
+
+test("the rich printer wraps nothing in a terminal stating no size", () => {
+  stubTerminal(0);
+
+  const { stdout } = captureStreams();
+
+  createRichPrinter().print(
+    treeEntry([
+      {
+        label: "a",
+        text: "one two three",
+        children: [],
+      },
+    ]),
+    "log",
+  );
+
+  expect(stripVTControlCharacters(stdout())).toContain("one two three");
+});

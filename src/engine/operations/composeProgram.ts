@@ -115,13 +115,73 @@ function recordOptions(
   }
 }
 
+interface Composition {
+  readonly extensions: ExtensionDeclaration[];
+  readonly options: Map<OptionDeclaration, ExtensionDeclaration>;
+  readonly triggers: Set<OptionDeclaration>;
+  readonly separators: Map<OptionDeclaration, ExtensionSplit>;
+  readonly sources: ReservedSource[];
+  /**
+   * The declarer of each command name.
+   */
+  readonly owners: Map<string, string>;
+}
+
 /**
- * Adds to `program` what the extensions of its run declare, reading their
- * options through `reader`.
+ * Adds what `extension` declares to `composition`, once all of it is sound.
  *
- * @throws {TypeError} When two extensions, or one and the program's root, declare
- * one command; when one acts on an option it does not declare, or is no extension.
- * @throws {unknown} What an extension's options fail to load with.
+ * @throws {TypeError} When it declares a command another declarer does, or acts
+ * on an option it does not declare.
+ * @throws {unknown} What its options fail to load with.
+ */
+async function composeExtension(
+  extension: ExtensionDeclaration,
+  composition: Composition,
+  output: ResolutionSettings["output"],
+  reader: CommandMemory["reader"],
+): Promise<void> {
+  const label = `${extension.name} extension`;
+  const { commands } = extension;
+
+  const loaded = await loadDeclarations(
+    reader,
+    {
+      name: label,
+      arguments: [],
+      options: extension.options.map((source) => {
+        return isFunction(source) ? () => source(output) : source;
+      }),
+    },
+    [],
+  );
+
+  if (loaded.failures.options.length > 0) {
+    throw loaded.failures.options[0];
+  }
+
+  checkTriggers(extension, loaded.options);
+
+  claimNames(composition.owners, commands, label);
+
+  composition.extensions.push(extension);
+
+  recordOptions(extension, loaded.options, composition);
+
+  if (commands.length > 0) {
+    composition.sources.push(
+      freeze<ReservedSource>({
+        ...commandSource({ commands, label }),
+        [reservedKey]: true,
+      }),
+    );
+  }
+}
+
+/**
+ * Adds to `program` what the extensions of its run declare, reading their options
+ * through `reader`. One adds nothing, its error kept as `failure`, when it is no
+ * extension, its options fail to load, or it declares a command another declarer
+ * does or acts on an option it does not declare.
  */
 export async function composeProgram(
   program: ProgramDeclaration,
@@ -129,59 +189,33 @@ export async function composeProgram(
   { reader }: Pick<CommandMemory, "reader">,
 ): Promise<ComposedProgram> {
   const { root } = program;
-  const options = new Map<OptionDeclaration, ExtensionDeclaration>();
-  const triggers = new Set<OptionDeclaration>();
-  const separators = new Map<OptionDeclaration, ExtensionSplit>();
-  const sources: ReservedSource[] = [];
-  const owners = new Map<string, string>();
+
+  const composition: Composition = {
+    extensions: [],
+    options: new Map(),
+    triggers: new Set(),
+    separators: new Map(),
+    sources: [],
+    owners: new Map(),
+  };
+
+  const failures: unknown[] = [];
 
   if (root.kind === "parsing") {
-    claimNames(owners, root.subcommands, `${root.name} program`);
+    claimNames(composition.owners, root.subcommands, `${root.name} program`);
   }
 
   for (const [index, extension] of extensions.entries()) {
-    checkExtension(extension, index);
+    try {
+      checkExtension(extension, index);
 
-    const label = `${extension.name} extension`;
-    const { commands } = extension;
-
-    const loaded = await loadDeclarations(
-      reader,
-      {
-        name: label,
-        arguments: [],
-        options: extension.options.map((source) => {
-          return isFunction(source) ? () => source(output) : source;
-        }),
-      },
-      [],
-    );
-
-    if (loaded.failures.options.length > 0) {
-      throw loaded.failures.options[0];
+      await composeExtension(extension, composition, output, reader);
+    } catch (error) {
+      failures.push(error);
     }
-
-    checkTriggers(extension, loaded.options);
-
-    recordOptions(extension, loaded.options, {
-      options,
-      triggers,
-      separators,
-    });
-
-    if (commands.length === 0) {
-      continue;
-    }
-
-    claimNames(owners, commands, label);
-
-    sources.push(
-      freeze<ReservedSource>({
-        ...commandSource({ commands, label }),
-        [reservedKey]: true,
-      }),
-    );
   }
+
+  const { sources, options, triggers, separators } = composition;
 
   const holdsCommands = root.kind === "parsing" && root.subcommands.length > 0;
 
@@ -192,8 +226,12 @@ export async function composeProgram(
           subcommands: freeze([...root.subcommands, ...sources]),
         })
       : root,
+    extensions: composition.extensions,
     options,
     triggers,
     separators,
+    ...(failures.length > 0 && {
+      failure: { error: failures[0] },
+    }),
   };
 }

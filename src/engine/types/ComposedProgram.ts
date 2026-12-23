@@ -26,4 +26,12 @@ export interface ComposedProgram {
    * The options whose bare flag separates invocations, with what splits on it.
    */
   readonly separators: ReadonlyMap<OptionDeclaration, ExtensionSplit>;
+  /**
+   * The extensions that compose, in order: the only ones taking part in the run.
+   */
+  readonly extensions: readonly ExtensionDeclaration[];
+  /**
+   * What the first extension that does not compose fails with.
+   */
+  readonly failure?: { readonly error: unknown };
 }

@@ -16,12 +16,7 @@ import type { EntryPainter } from "#reports/types";
 
 const fieldGap = "  ";
 
-interface TextPainter extends Pick<EntryPainter, "text" | "mark"> {
-  /**
-   * The columns `text` takes once painted.
-   */
-  measure(text: ReportText): number;
-}
+type TextPainter = Pick<EntryPainter, "text" | "mark" | "measure">;
 
 interface PaintedLine {
   readonly painted: string;
@@ -50,7 +45,7 @@ function paintLines(
   lead: string,
   painter: TextPainter,
 ): PaintedLine[] {
-  return wrapReportText(spans, width).map((line, index) => {
+  return wrapReportText(spans, painter.measure, width).map((line, index) => {
     return {
       painted: `${index === 0 ? painter.mark(lead) : " ".repeat(lead.length)}${painter.text(line)}`,
       width: lead.length + painter.measure(line),

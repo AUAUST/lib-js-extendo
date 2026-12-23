@@ -59,3 +59,10 @@ entries:
     need: fewer files read on a default start
     reason: each extension entry is tested to load no other extension
     created: 2026-12-23T15:41:58Z
+  - id: DS-501a84
+    subject: fast-string-truncated-width
+    need: measuring text in terminal columns
+    reason: its pattern literals cost start time in every run once bundled where printing is synchronous
+    facts:
+      - "Parsing its source took about 1 ms, 0.15 ms without its property patterns. Source: nine Node 24 runs each, 2026-12-23."
+    created: 2026-12-23T16:28:54Z

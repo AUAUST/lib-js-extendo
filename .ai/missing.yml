@@ -9,3 +9,8 @@ entries:
     need: keep the progress status line within the terminal
     instead: fitColumns over fast-string-truncated-width, src/reports/utils/fitColumns.ts
     created: 2026-12-23T14:08:33Z
+  - id: MI-8ff5fa
+    subject: terminal width of text
+    need: aligning wide text without start cost
+    instead: patterns built on first use in src/reports/utils/measureColumns.ts
+    created: 2026-12-23T16:28:52Z
