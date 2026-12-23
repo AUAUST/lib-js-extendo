@@ -1,9 +1,17 @@
 /**
- * Details attached to a reported message.
+ * Facts attached to a reported message, each printed as the printer chooses.
  */
 export interface ReportData {
   /**
-   * The file or option the message is about.
+   * What the message is about, read before its text.
+   */
+  readonly subject?: string;
+  /**
+   * What qualifies the message, read after its text.
+   */
+  readonly detail?: string;
+  /**
+   * The file or option at fault.
    */
   readonly source?: string;
   /**

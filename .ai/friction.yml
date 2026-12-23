@@ -21,6 +21,7 @@ taps:
   - {id: FR-f9728d, at: 2026-12-23T13:36:11Z, note: thrown-errors lint reads identifiers as prose}
   - {id: FR-162ee5, at: 2026-12-23T14:09:01Z, note: tsc on one file beside a tsconfig}
   - {id: FR-0628da, at: 2026-12-23T14:09:02Z, note: reading an issue with gh}
+  - {id: FR-640867, at: 2026-12-23T14:13:15Z, note: zsh fails a grep --include=* glob}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index

@@ -1,4 +1,4 @@
-import { getRunContext } from "#declarations";
+import { getReporter } from "#declarations";
 
 /**
  * The engine printing `value`, a program's version, through its run's reporter.
@@ -8,7 +8,7 @@ import { getRunContext } from "#declarations";
 export function versionPrinter(value: string): () => void {
   /** @effectful */
   function print() {
-    getRunContext().reporter.log(value);
+    getReporter().log(value);
   }
 
   return print;

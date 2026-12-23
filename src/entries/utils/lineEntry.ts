@@ -3,18 +3,22 @@ import { defined } from "@auaust/toolkit/object";
 import type { LineEntry, ReportData, ReportText } from "#entries/types";
 
 /**
- * A line reporting `text` about the `source` its data names, followed
- * by its `fix`.
+ * A line reporting `text` with the facts its data states.
  *
  * @pure
  */
 export function lineEntry(
   text: ReportText,
-  { source, fix }: ReportData = {},
+  { subject, detail, source, fix }: ReportData = {},
 ): LineEntry {
   return {
     kind: "line",
     text,
-    ...defined({ source, fix }),
+    ...defined({
+      subject,
+      detail,
+      source,
+      fix,
+    }),
   };
 }

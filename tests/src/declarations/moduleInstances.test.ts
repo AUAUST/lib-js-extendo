@@ -43,6 +43,7 @@ describe("declarations from another module instance", () => {
 
   test("an action reads the run's context and its usage error prints alone", async () => {
     const contexts: unknown[] = [];
+    const reporters: unknown[] = [];
 
     const declared = program({
       root: second.command({
@@ -52,6 +53,7 @@ describe("declarations from another module instance", () => {
 
           return Promise.resolve(() => {
             contexts.push(second.getRunContext());
+            reporters.push(second.getReporter(), getRunContext().reporter);
 
             throw new second.CommandUsageError("pass a name");
           });
@@ -67,6 +69,7 @@ describe("declarations from another module instance", () => {
     });
 
     expect(contexts[1]).toBe(contexts[0]);
+    expect(reporters[0]).toBe(reporters[1]);
     expect(output).toMatch(/^pass a name\n$/u);
     expect(exitCode).toBe(1);
   });
@@ -97,8 +100,8 @@ describe("declarations from another module instance", () => {
   test("no copy provides a context outside any run", () => {
     expect(findRunContext()).toBeUndefined();
 
-    expect(() => second.getRunContext()).toThrow(
-      "Commands run only within runProgram",
-    );
+    for (const read of [second.getRunContext, second.getReporter]) {
+      expect(read).toThrow("Commands run only within runProgram");
+    }
   });
 });

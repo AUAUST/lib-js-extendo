@@ -26,6 +26,8 @@ function readFields(
     case "line": {
       return {
         text: readReportText(entry.text),
+        subject: entry.subject,
+        detail: entry.detail,
         source: entry.source,
         fix: entry.fix === undefined ? undefined : readReportText(entry.fix),
       };

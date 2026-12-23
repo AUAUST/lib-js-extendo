@@ -3,7 +3,11 @@ import { max } from "@auaust/toolkit/math";
 
 import {
   formatDuration,
+  joinReportText,
+  styled,
+  type LineEntry,
   type ReportEntry,
+  type ReportText,
   type TableEntry,
   type TreeNode,
 } from "#entries";
@@ -222,6 +226,22 @@ function renderTable(
 }
 
 /**
+ * What `entry` states: its subject, its text, then its detail.
+ *
+ * @pure
+ */
+function readStatement({ subject, text, detail }: LineEntry): ReportText {
+  return joinReportText(
+    assemble(
+      subject !== undefined && [[styled("identifier", subject)]],
+      [text],
+      detail !== undefined && [[styled("muted", detail)]],
+    ),
+    " ",
+  );
+}
+
+/**
  * The lines `entry` prints as `painter` paints them: nothing for an entry holding
  * no item, row or node, its text for one of a kind added later.
  *
@@ -233,7 +253,7 @@ export function renderEntry(
 ): string[] {
   switch (entry.kind) {
     case "line": {
-      const text = painter.text(entry.text);
+      const text = painter.text(readStatement(entry));
 
       const line = entry.source === undefined
         ? text

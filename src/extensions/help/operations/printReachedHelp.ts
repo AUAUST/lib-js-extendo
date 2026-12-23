@@ -1,4 +1,4 @@
-import { getRunContext, type TakeOverRequest } from "#declarations";
+import { getReporter, type TakeOverRequest } from "#declarations";
 import { describeHelp } from "#extensions/help/operations/describeHelp.ts";
 import { printHelp } from "#extensions/help/operations/printHelp.ts";
 import { readInspector } from "#extensions/help/operations/readInspector.ts";
@@ -21,5 +21,5 @@ export async function printReachedHelp({
 
   const { contract } = await describeHelp(inspector, { path, commands });
 
-  getRunContext().reporter.error(helpEntry(contract));
+  getReporter().error(helpEntry(contract));
 }

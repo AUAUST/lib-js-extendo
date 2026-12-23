@@ -34,7 +34,7 @@ export const greet = command({
 
 ```ts
 // greetSomeone.ts
-import { getRunContext } from "@auaust/extendo";
+import { getReporter } from "@auaust/extendo";
 
 export function greetSomeone(
   name: string,
@@ -42,7 +42,7 @@ export function greetSomeone(
 ): void {
   const greeting = `Hello ${name}`;
 
-  getRunContext().reporter.log(loud ? greeting.toUpperCase() : greeting);
+  getReporter().log(loud ? greeting.toUpperCase() : greeting);
 }
 ```
 
@@ -94,26 +94,28 @@ node cli.ts --help
 
 ```ts
 // uploadPhotos.ts
-import { getRunContext } from "@auaust/extendo";
+import { getReporter } from "@auaust/extendo";
 
 export async function uploadPhotos(
   photos: readonly string[],
-  upload: (photo: string) => Promise<void>,
+  upload: (photo: string) => Promise<string>,
 ): Promise<void> {
-  const { reporter } = getRunContext();
+  const reporter = getReporter();
   const { length: total } = photos;
 
   for (const [settled, photo] of photos.entries()) {
     reporter.progress?.("Uploading photos", { settled, total });
 
-    await upload(photo);
+    const address = await upload(photo);
 
-    reporter.info(`Uploaded ${photo}`);
+    reporter.info("uploaded", { subject: photo, detail: address });
   }
 
   reporter.complete(`${total} photos uploaded`);
 }
 ```
+
+A line's facts go beside its text: `subject`, what it is about, `detail`, what qualifies it, `source`, the file or option at fault, and `fix`, what resolves the problem. Each printer lays them out: a person reads the subject coloured, the text, then the detail dimmed; an agent reads the same words plain; JSON holds each as its own field. An older copy of the library running the command prints the text without `subject` and `detail`. `getReporter()` gives the current run's reporter, `getRunContext()` the rest of its context.
 
 `progress` states what the run is doing now, each call replacing the last. By default, a person at a terminal sees it as one line updated in place, with its count and running time, erased by the next report and as the run ends; an agent, a pipe and JSON get none. `--verbose` prints each new text as a line instead, beside what `info` reports: the details of each item. An older copy of the library may run a command and lack `progress`, hence `?.`.
 
@@ -125,7 +127,7 @@ Call `progress?.(null)` before a question, or before running a program that writ
 // buildSite.ts
 import { mkdtemp, rm } from "node:fs/promises";
 
-import { defer, getRunContext } from "@auaust/extendo";
+import { defer, getReporter } from "@auaust/extendo";
 
 export async function buildSite(): Promise<void> {
   const directory = await mkdtemp("site-");
@@ -133,7 +135,7 @@ export async function buildSite(): Promise<void> {
   defer(async () => {
     await rm(directory, { recursive: true });
 
-    getRunContext().reporter.info(`Removed ${directory}`);
+    getReporter().info(`Removed ${directory}`);
   });
 }
 ```

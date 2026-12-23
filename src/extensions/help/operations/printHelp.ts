@@ -1,5 +1,5 @@
 import {
-  getRunContext,
+  getReporter,
   type ProgramInspector,
   type TakeOverRequest,
 } from "#declarations";
@@ -16,7 +16,7 @@ export async function printHelp(
   inspector: ProgramInspector,
   target: Pick<TakeOverRequest, "path" | "commands">,
 ): Promise<void> {
-  const { reporter } = getRunContext();
+  const reporter = getReporter();
 
   const {
     contract,

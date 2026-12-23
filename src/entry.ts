@@ -9,6 +9,7 @@ export {
   extension,
   findRunContext,
   forwardingCommand,
+  getReporter,
   getRunContext,
   option,
   program,

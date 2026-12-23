@@ -11,6 +11,7 @@ export { program } from "#declarations/declarers/program.ts";
 // @end
 export { defer } from "#declarations/operations/defer.ts";
 export { findRunContext } from "#declarations/operations/findRunContext.ts";
+export { getReporter } from "#declarations/operations/getReporter.ts";
 export { getRunContext } from "#declarations/operations/getRunContext.ts";
 export { getRunContexts } from "#declarations/operations/getRunContexts.ts";
 

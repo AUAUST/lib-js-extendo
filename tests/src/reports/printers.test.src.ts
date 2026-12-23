@@ -132,6 +132,52 @@ describe.each([
   },
 );
 
+describe("a line stating every fact", () => {
+  const entry = lineEntry("removed", {
+    subject: "Ada",
+    detail: "12 files",
+    source: "a.json",
+    fix: "do x",
+  });
+
+  test("reads plain in the dense printer", () => {
+    const { stdout } = captureStreams();
+
+    densePrinter.print(entry, "log");
+
+    expect(stdout()).toBe("a.json: Ada removed 12 files\n  do x\n");
+  });
+
+  test("styles its subject and mutes its detail in the rich printer", () => {
+    vi.stubEnv("FORCE_COLOR", "1");
+    vi.stubEnv("NO_COLOR", undefined);
+
+    const { stdout } = captureStreams();
+
+    createRichPrinter().print(entry, "log");
+
+    expect(stdout()).toBe(
+      "\n \u001B[36ma.json\u001B[39m: \u001B[35mAda\u001B[39m removed \u001B[2m12 files\u001B[22m\n   do x\n",
+    );
+  });
+
+  test("keeps each fact a field of its own in the JSON printer", () => {
+    const { stdout } = captureStreams();
+
+    jsonPrinter.print(entry, "log");
+
+    expect(JSON.parse(stdout())).toStrictEqual({
+      report: "log",
+      kind: "line",
+      text: "removed",
+      subject: "Ada",
+      detail: "12 files",
+      source: "a.json",
+      fix: "do x",
+    });
+  });
+});
+
 describe("jsonPrinter", () => {
   test("prints a data entry as its value and other entries as their fields", () => {
     const { stdout, stderr } = captureStreams();
