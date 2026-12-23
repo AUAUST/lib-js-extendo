@@ -12,9 +12,10 @@ import {
   type ProgramDeclaration,
 } from "@auaust/extendo";
 import { chainNotes } from "@auaust/extendo/chain";
-import { createReporter } from "@auaust/extendo/reports";
 import { captureProgram } from "@auaust/extendo/testing";
 import { noop } from "@auaust/toolkit";
+
+import { createPrinterOutput } from "#tests/helpers/createPrinterOutput.ts";
 
 function run(program: ProgramDeclaration, ...args: string[]) {
   return captureProgram(program, args);
@@ -137,7 +138,7 @@ describe("chaining", () => {
   test("ends an invocation's progress before the next one runs", async () => {
     const statuses: (string | undefined)[] = [];
 
-    const reporter = createReporter({
+    const output = createPrinterOutput({
       print: noop,
       status(progress) {
         statuses.push(progress === null ? undefined : String(progress.text));
@@ -164,17 +165,7 @@ describe("chaining", () => {
         "--text",
         "b",
       ],
-      output: {
-        scenarios: [],
-        open() {
-          return Promise.resolve({
-            reporter,
-            print: noop,
-            fork: () => reporter,
-            finish: noop,
-          });
-        },
-      },
+      output,
     });
 
     expect(statuses.slice(0, 3)).toEqual(["Uploading", undefined, "b"]);

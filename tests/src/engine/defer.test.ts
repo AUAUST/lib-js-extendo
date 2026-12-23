@@ -9,9 +9,12 @@ import {
   runProgram,
 } from "@auaust/extendo";
 import { chain } from "@auaust/extendo/chain";
-import { createReporter, type Reporter } from "@auaust/extendo/reports";
 import { captureAction, captureProgram } from "@auaust/extendo/testing";
 import { noop } from "@auaust/toolkit";
+import type { Printer } from "@auaust/extendo/reports";
+import type { MaybePromise } from "@auaust/toolkit/types";
+
+import { createPrinterOutput } from "#tests/helpers/createPrinterOutput.ts";
 
 function deferReport(text: string, cleanup: () => unknown = noop) {
   return defer(async () => {
@@ -23,18 +26,33 @@ function deferReport(text: string, cleanup: () => unknown = noop) {
   });
 }
 
-function createOutput(reporter: Reporter, finish: () => void) {
-  return {
-    scenarios: [],
-    open() {
-      return Promise.resolve({
-        reporter,
-        print: noop,
-        fork: () => reporter,
-        finish,
-      });
-    },
-  };
+function runAction(
+  action: () => MaybePromise<void>,
+  printer: Printer,
+  onError?: (error: unknown) => void,
+) {
+  onTestFinished(() => {
+    process.exitCode = undefined;
+  });
+
+  return runProgram(program({ root: command({ name: "program", action }) }), {
+    argv: ["node", "program"],
+    extensions: [],
+    output: createPrinterOutput(printer),
+    ...(onError && { onError }),
+  });
+}
+
+function interceptKill(onKill: (signal: string) => void) {
+  const kill = vi.spyOn(process, "kill").mockImplementation((_pid, signal) => {
+    onKill(String(signal));
+
+    return true;
+  });
+
+  onTestFinished(() => {
+    kill.mockRestore();
+  });
 }
 
 function findReceiver(before: readonly NodeJS.SignalsListener[]) {
@@ -230,61 +248,33 @@ describe("defer", () => {
   ])(
     "ends its output once, after what an interrupted run deferred $name",
     async ({ cleanup, rejects }) => {
-      const kill = vi.spyOn(process, "kill");
       const events: string[] = [];
-
-      onTestFinished(() => {
-        process.exitCode = undefined;
-
-        kill.mockRestore();
-      });
-
-      function record() {
-        events.push("reported");
-      }
-
-      const reporter = {
-        error: record,
-        warn: record,
-        info: record,
-        log: record,
-        debug: record,
-        complete: record,
-      };
-
-      const interrupted = Promise.withResolvers<string>();
-
-      kill.mockImplementation((_pid, signal) => {
-        events.push(String(signal));
-        interrupted.resolve(String(signal));
-
-        return true;
-      });
-
+      const interrupted = Promise.withResolvers<undefined>();
       const listeners = process.listeners("SIGTERM");
 
-      const running = runProgram(
-        program({
-          root: command({
-            name: "program",
-            async action() {
-              deferReport("cleaned", cleanup);
+      interceptKill((signal) => {
+        events.push(signal);
+        interrupted.resolve(undefined);
+      });
 
-              findReceiver(listeners)?.("SIGTERM");
+      const running = runAction(
+        async () => {
+          deferReport("cleaned", cleanup);
 
-              await interrupted.promise;
-            },
-          }),
-        }),
+          findReceiver(listeners)?.("SIGTERM");
+
+          await interrupted.promise;
+        },
         {
-          argv: ["node", "program"],
-          extensions: [],
-          onError(error) {
-            throw error;
+          print() {
+            events.push("reported");
           },
-          output: createOutput(reporter, () => {
+          finish() {
             events.push("finished");
-          }),
+          },
+        },
+        (error) => {
+          throw error;
         },
       );
 
@@ -302,42 +292,29 @@ describe("defer", () => {
     const started = Promise.withResolvers<undefined>();
     const listeners = process.listeners("SIGTERM");
 
-    const kill = vi
-      .spyOn(process, "kill")
-      .mockImplementation((_pid, signal) => {
-        events.push(String(signal));
-
-        return true;
-      });
+    interceptKill((signal) => {
+      events.push(signal);
+    });
 
     vi.useFakeTimers();
 
     onTestFinished(() => {
-      process.exitCode = undefined;
-
       vi.useRealTimers();
-      kill.mockRestore();
     });
 
-    const running = runProgram(
-      program({
-        root: command({
-          name: "program",
-          async action() {
-            defer(() => hanging.promise);
+    const running = runAction(
+      async () => {
+        defer(() => hanging.promise);
 
-            started.resolve(undefined);
+        started.resolve(undefined);
 
-            await hanging.promise;
-          },
-        }),
-      }),
+        await hanging.promise;
+      },
       {
-        argv: ["node", "program"],
-        extensions: [],
-        output: createOutput(createReporter({ print: noop }), () => {
+        print: noop,
+        finish() {
           events.push("finished");
-        }),
+        },
       },
     );
 
@@ -365,27 +342,14 @@ describe("defer", () => {
     const finish = vi.fn();
     const failure = new Error("handler");
 
-    onTestFinished(() => {
-      process.exitCode = undefined;
-    });
-
     await expect(
-      runProgram(
-        program({
-          root: command({
-            name: "program",
-            action() {
-              throw new Error("broken");
-            },
-          }),
-        }),
-        {
-          argv: ["node", "program"],
-          extensions: [],
-          onError() {
-            throw failure;
-          },
-          output: createOutput(createReporter({ print: noop }), finish),
+      runAction(
+        () => {
+          throw new Error("broken");
+        },
+        { print: noop, finish },
+        () => {
+          throw failure;
         },
       ),
     ).rejects.toBe(failure);

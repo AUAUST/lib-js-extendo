@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 
 import {
   annotation,
@@ -17,8 +17,10 @@ import {
 } from "@auaust/extendo";
 import { defaultExtensions } from "@auaust/extendo/extensions";
 import { helpNotes } from "@auaust/extendo/help";
-import { createReporter, type Printer } from "@auaust/extendo/reports";
 import { captureProgram } from "@auaust/extendo/testing";
+import type { Printer } from "@auaust/extendo/reports";
+
+import { createPrinterOutput } from "#tests/helpers/createPrinterOutput.ts";
 
 const leaf = command({ name: "leaf", action: vi.fn() });
 
@@ -219,6 +221,10 @@ describe("extension", () => {
       const print = vi.fn<Printer["print"]>();
       const finish = vi.fn();
 
+      onTestFinished(() => {
+        process.exitCode = undefined;
+      });
+
       await runProgram(
         program({
           root: command({
@@ -229,19 +235,7 @@ describe("extension", () => {
         }),
         {
           argv: ["node", "cli", "--report"],
-          output: {
-            scenarios: [],
-            open() {
-              const reporter = createReporter({ print });
-
-              return Promise.resolve({
-                reporter,
-                print,
-                fork: () => reporter,
-                finish,
-              });
-            },
-          },
+          output: createPrinterOutput({ print, finish }),
           extensions: [
             extension({
               name: "summary",

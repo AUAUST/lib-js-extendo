@@ -57,6 +57,18 @@ const fieldNodes = [
   },
 ] as const;
 
+function stubColors(colored: boolean) {
+  vi.stubEnv("FORCE_COLOR", colored ? "1" : undefined);
+  vi.stubEnv("NO_COLOR", colored ? undefined : "1");
+}
+
+function parseLines(printed: string): unknown[] {
+  return printed
+    .trimEnd()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -149,8 +161,7 @@ describe("a line stating every fact", () => {
   });
 
   test("styles its subject and mutes its detail in the rich printer", () => {
-    vi.stubEnv("FORCE_COLOR", "1");
-    vi.stubEnv("NO_COLOR", undefined);
+    stubColors(true);
 
     const { stdout } = captureStreams();
 
@@ -212,13 +223,7 @@ describe("jsonPrinter", () => {
 
     jsonPrinter.print(completionEntry("Done", 12), "complete");
 
-    expect(
-      stdout()
-        .split("\n")
-        .map((line) => {
-          return line && JSON.parse(line);
-        }),
-    ).toStrictEqual([
+    expect(parseLines(stdout())).toStrictEqual([
       [
         {
           file: "a.ts",
@@ -236,16 +241,9 @@ describe("jsonPrinter", () => {
         text: "Done",
         duration: 12,
       },
-      "",
     ]);
 
-    expect(
-      stderr()
-        .split("\n")
-        .map((line) => {
-          return line && JSON.parse(line);
-        }),
-    ).toStrictEqual([
+    expect(parseLines(stderr())).toStrictEqual([
       {
         report: "warn",
         kind: "line",
@@ -259,12 +257,9 @@ describe("jsonPrinter", () => {
         columns: [{ align: "start" }],
         rows: [{ cells: ["x"] }],
       },
-      "",
     ]);
   });
-});
 
-describe("jsonPrinter fields", () => {
   test("prints each field but those for people as a child node", () => {
     const { stdout } = captureStreams();
 
@@ -426,8 +421,7 @@ describe("createRichPrinter", () => {
   });
 
   test("paints code spans in content with the accent, titles bold and names dim", () => {
-    vi.stubEnv("FORCE_COLOR", "1");
-    vi.stubEnv("NO_COLOR", undefined);
+    stubColors(true);
 
     const { stdout } = captureStreams();
 
@@ -455,8 +449,7 @@ describe("createRichPrinter", () => {
   });
 
   test("prints a time relative then dated in the system timezone, its time of day only within a day", () => {
-    vi.stubEnv("NO_COLOR", "1");
-    vi.stubEnv("FORCE_COLOR", undefined);
+    stubColors(false);
     vi.stubEnv("TZ", "UTC");
 
     vi.useFakeTimers({
@@ -478,8 +471,7 @@ describe("createRichPrinter", () => {
   });
 
   test("colors semantic styles, insets lines and spaces blocks apart from lines", () => {
-    vi.stubEnv("FORCE_COLOR", "1");
-    vi.stubEnv("NO_COLOR", undefined);
+    stubColors(true);
 
     const { stdout } = captureStreams();
 
@@ -499,8 +491,7 @@ describe("createRichPrinter", () => {
   });
 
   test("prints plain text without colors under NO_COLOR", () => {
-    vi.stubEnv("NO_COLOR", "1");
-    vi.stubEnv("FORCE_COLOR", undefined);
+    stubColors(false);
 
     const { stderr } = captureStreams();
 
@@ -510,8 +501,7 @@ describe("createRichPrinter", () => {
   });
 
   test("branches every tree level, headings and tags aligned with their children", () => {
-    vi.stubEnv("NO_COLOR", "1");
-    vi.stubEnv("FORCE_COLOR", undefined);
+    stubColors(false);
 
     const { stdout } = captureStreams();
 
@@ -578,8 +568,7 @@ describe("createRichPrinter", () => {
   });
 
   test("deepens human trees two columns per level, without rules", () => {
-    vi.stubEnv("NO_COLOR", "1");
-    vi.stubEnv("FORCE_COLOR", undefined);
+    stubColors(false);
 
     const { stdout } = captureStreams();
 
@@ -608,8 +597,7 @@ describe("createRichPrinter", () => {
   });
 
   test("paints titles and tree headings as badges and closes the output with a blank line", () => {
-    vi.stubEnv("FORCE_COLOR", "1");
-    vi.stubEnv("NO_COLOR", undefined);
+    stubColors(true);
 
     const { stdout } = captureStreams();
 
