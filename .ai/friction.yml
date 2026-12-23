@@ -19,6 +19,8 @@ taps:
   - {id: FR-629d93, at: 2026-12-22T21:18:54Z, note: unquoted glob in zsh}
   - {id: FR-6e244e, at: 2026-12-23T13:25:11Z, note: zsh expands a word starting with =}
   - {id: FR-f9728d, at: 2026-12-23T13:36:11Z, note: thrown-errors lint reads identifiers as prose}
+  - {id: FR-162ee5, at: 2026-12-23T14:09:01Z, note: tsc on one file beside a tsconfig}
+  - {id: FR-0628da, at: 2026-12-23T14:09:02Z, note: reading an issue with gh}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -170,3 +172,8 @@ entries:
     tried: grep --include=*.ts across repositories
     stopped: zsh found no match and skipped the search; quoted the pattern and reran
     created: 2026-12-23T13:50:22Z
+  - id: FR-98df12
+    subject: fast-string-truncated-width truncation index
+    tried: cutting a status line at the index it returns
+    stopped: index too far when "ー" sits in a CJK run, so the line wrapped; cut by grapheme using only its widths, src/reports/utils/fitColumns.ts
+    created: 2026-12-23T14:08:30Z

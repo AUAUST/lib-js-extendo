@@ -31,6 +31,7 @@ function readFields(
       };
     }
 
+    case "progress":
     case "title": {
       return { text: readReportText(entry.text) };
     }

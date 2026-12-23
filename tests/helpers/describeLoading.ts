@@ -95,6 +95,11 @@ const engines = [
   /\/extensions\/version\/operations\//u,
 ];
 
+const statusLine = [
+  /\/createStatusLine\.ts/u,
+  /\/node_modules\/fast-string-truncated-width\//u,
+];
+
 const loadedPrinters = [/\/createRichPrinter\.ts/u, /\/jsonPrinter\.ts/u];
 
 const extensions = [
@@ -164,7 +169,7 @@ const cases: readonly {
   }),
   {
     entry: "./reports",
-    excluded: domains("engine", "scenarios", "discovery"),
+    excluded: [...domains("engine", "scenarios", "discovery"), ...statusLine],
   },
   {
     entry: "./scenarios",
@@ -276,6 +281,39 @@ await runProgram(
         expect(loaded).not.toMatch(printer);
       }
     });
+
+    test.each([
+      { reported: "progress", shows: true },
+      { reported: "log", shows: false },
+    ])(
+      "a run for a person reporting $reported loads the status line: $shows",
+      async ({ reported, shows }) => {
+        const loaded = await listLoaded(`const { command, getRunContext, program, runProgram } = ${importOf(".")};
+
+process.stderr.isTTY = true;
+process.env.TERM = "xterm";
+
+await runProgram(
+  program({
+    root: command({
+      name: "cli",
+      async action() {
+        getRunContext().reporter.${reported}("working");
+
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      },
+    }),
+  }),
+  { argv: ["node", "cli", "--output", "human"] },
+);`);
+
+        expect(loaded).toContain("/src/reports/adapters/createRichPrinter.ts");
+
+        for (const pattern of statusLine) {
+          expect(pattern.test(loaded)).toBe(shows);
+        }
+      },
+    );
 
     test("running a command loads no extension's engine", async () => {
       const loaded = await listLoaded(`const { command, program, runProgram } = ${importOf(".")};

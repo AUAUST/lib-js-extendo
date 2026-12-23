@@ -15,5 +15,6 @@ export const reportLevels = {
   complete: "quiet",
   log: "default",
   info: "verbose",
+  progress: "verbose",
   debug: "debug",
 } as const satisfies Record<keyof Reporter, ReportLevel>;

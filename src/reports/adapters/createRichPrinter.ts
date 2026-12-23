@@ -1,11 +1,12 @@
 import { styleText } from "node:util";
 
 import { isString } from "@auaust/toolkit";
-import { join } from "@auaust/toolkit/array";
+import { includes, join } from "@auaust/toolkit/array";
 import { getOwn } from "@auaust/toolkit/object";
 
 import {
   listSpans,
+  type ProgressEntry,
   type ReportEntry,
   type ReportSpan,
   type ReportText,
@@ -17,6 +18,7 @@ import { layoutNodeBody } from "#reports/utils/layoutNodeBody.ts";
 import { readReportText } from "#reports/utils/readReportText.ts";
 import { renderEntry } from "#reports/utils/renderEntry.ts";
 import { selectStream } from "#reports/utils/selectStream.ts";
+import type { StatusLine } from "#reports/apis";
 import type { Printer } from "#reports/ports";
 import type { EntryPainter, ReportKind } from "#reports/types";
 
@@ -68,6 +70,10 @@ function isFailure(text: ReportText): boolean {
       return !isString(span) && span.style === "failure";
     })
   );
+}
+
+function isUpdatable(stream: NodeJS.WriteStream): boolean {
+  return stream.isTTY && process.env["TERM"] !== "dumb";
 }
 
 function createPainter(
@@ -193,14 +199,51 @@ function decorate(
 }
 
 /**
- * Creates a printer for a person: colored text inset and framed by blank lines,
- * titles as badges, debug dimmed; results and completion lines to stdout,
- * the rest to stderr.
+ * Creates a printer for a person: results and completion lines to stdout, the
+ * rest to stderr, where a terminal shows its status as one line.
  */
 export function createRichPrinter(): Required<Printer> {
   let printed: "nothing" | "line" | "block" = "nothing";
 
   let last: NodeJS.WriteStream | undefined;
+
+  let finished = false;
+
+  let awaited: ProgressEntry | undefined;
+
+  let line: StatusLine | undefined;
+
+  let loading: Promise<void> | undefined;
+
+  /** @effectful */
+  async function loadLine() {
+    const {
+      createStatusLine,
+    } = await import("#reports/factories/createStatusLine.ts");
+
+    line = createStatusLine(process.stderr);
+
+    if (awaited !== undefined) {
+      line.show(awaited);
+    }
+  }
+
+  /** @effectful */
+  function status(progress: ProgressEntry | null) {
+    if (finished || !isUpdatable(process.stderr)) {
+      return;
+    }
+
+    awaited = progress ?? undefined;
+
+    if (progress === null) {
+      line?.clear();
+    } else if (line === undefined) {
+      loading ??= loadLine();
+    } else {
+      line.show(progress);
+    }
+  }
 
   /** @observing */
   function print(entry: ReportEntry, kind: ReportKind) {
@@ -214,7 +257,11 @@ export function createRichPrinter(): Required<Printer> {
       return;
     }
 
-    const block = entry.kind !== "line" && entry.kind !== "stack";
+    awaited = undefined;
+
+    line?.hide();
+
+    const block = !includes(["line", "progress", "stack"], entry.kind);
 
     const spaced = printed !== "line" || block;
 
@@ -233,6 +280,12 @@ export function createRichPrinter(): Required<Printer> {
 
   /** @observing */
   function finish() {
+    finished = true;
+
+    awaited = undefined;
+
+    line?.clear();
+
     last?.write("\n");
 
     printed = "nothing";
@@ -242,6 +295,7 @@ export function createRichPrinter(): Required<Printer> {
 
   return {
     print,
+    status,
     finish,
   };
 }

@@ -41,6 +41,7 @@
     "#package.json",
     "#reports",
     "#reports/*",
+    "#reports/apis",
     "#reports/constants",
     "#reports/ports",
     "#reports/types",

@@ -1,4 +1,4 @@
-import type { Report, ReportData, ReportText } from "#entries";
+import type { ProgressCount, Report, ReportData, ReportText } from "#entries";
 
 /**
  * Reports a run's output: text as a line its `data` details, or an entry.
@@ -21,11 +21,11 @@ export interface Reporter {
    */
   warn(report: Report): void;
   /**
-   * Reports progress or a per-item detail a run can skip reading.
+   * Reports a per-item detail a run can skip reading, worth keeping once it ends.
    */
   info(text: ReportText, data?: ReportData): void;
   /**
-   * Reports `report`, an entry or text, as progress or a per-item detail.
+   * Reports `report`, an entry or text, as a per-item detail.
    */
   info(report: Report): void;
   /**
@@ -48,4 +48,10 @@ export interface Reporter {
    * Reports the command's one-line outcome.
    */
   complete(text: ReportText): void;
+  /**
+   * States the run's whole current progress, replacing the last: what it is doing,
+   * its count apart. `null` ends it, before a question or a program sharing the
+   * terminal writes there. An older copy of the library may lack it.
+   */
+  progress?(text: ReportText | null, count?: ProgressCount): void;
 }

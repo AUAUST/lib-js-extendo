@@ -1,5 +1,6 @@
 import { createReporter } from "#reports/operations/createReporter.ts";
 import { filterReports } from "#reports/operations/filterReports.ts";
+import type { ProgressEntry } from "#entries";
 import type { Printer, Reporter } from "#reports/ports";
 import type { Verbosity } from "#reports/types";
 
@@ -29,5 +30,10 @@ export function createTimedReporter(
     );
   }
 
-  return createReporter(filterReports({ print }, verbosity));
+  /** @effectful */
+  function status(progress: ProgressEntry | null) {
+    printer.status?.(progress);
+  }
+
+  return createReporter(filterReports({ print, status }, verbosity));
 }

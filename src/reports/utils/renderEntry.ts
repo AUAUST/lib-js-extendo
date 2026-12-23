@@ -246,6 +246,10 @@ export function renderEntry(
       ];
     }
 
+    case "progress": {
+      return [painter.text(entry.text)];
+    }
+
     case "title": {
       return [painter.heading(entry.text)];
     }

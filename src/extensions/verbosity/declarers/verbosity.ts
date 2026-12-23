@@ -6,7 +6,7 @@ import type { Verbosity } from "#reports";
 const flags = {
   silent: "print nothing; the exit code carries the outcome",
   quiet: "print only errors, warnings and the completion line",
-  verbose: "also print progress and details",
+  verbose: "also print details and each step of the progress",
   debug: "also print debugging details, stack traces included",
 } as const satisfies Partial<Record<Verbosity, string>>;
 

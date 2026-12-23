@@ -92,19 +92,19 @@ describe.each([
     name: "dense",
     printer: densePrinter,
     printed: "3 of 8\n",
-    unread: /^The program reported a progress entry/u,
+    unread: /^The program reported a gauge entry/u,
   },
   {
     name: "rich",
     printer: createRichPrinter(),
     printed: "\n 3 of 8\n",
-    unread: /The program reported a progress entry/u,
+    unread: /The program reported a gauge entry/u,
   },
   {
     name: "JSON",
     printer: jsonPrinter,
-    printed: '{"report":"log","kind":"progress","text":"3 of 8"}\n',
-    unread: /"text":"The program reported a progress entry/u,
+    printed: '{"report":"log","kind":"gauge","text":"3 of 8"}\n',
+    unread: /"text":"The program reported a gauge entry/u,
   },
 ])(
   "the $name printer given a newer copy's reports",
@@ -119,7 +119,7 @@ describe.each([
 
     test("prints the text of an entry whose kind it does not know", () => {
       const later = {
-        kind: "progress",
+        kind: "gauge",
         text: [{ text: "3", style: "later" }, " of 8"],
       };
 
@@ -127,7 +127,7 @@ describe.each([
     });
 
     test("names the kind of an entry holding no text", () => {
-      expect(print({ kind: "progress", done: 3 })).toMatch(unread);
+      expect(print({ kind: "gauge", done: 3 })).toMatch(unread);
     });
   },
 );

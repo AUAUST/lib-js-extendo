@@ -19,6 +19,7 @@ export {
   formatDuration,
   lineEntry,
   listEntry,
+  progressEntry,
   stackEntry,
   styled,
   tableEntry,

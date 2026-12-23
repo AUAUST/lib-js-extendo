@@ -1,11 +1,14 @@
 import { onTestFinished } from "vitest";
 
-export function stubTerminal(columns: number): void {
-  const { isTTY, columns: before } = process.stdout;
+export function stubTerminal(
+  columns: number,
+  stream: NodeJS.WriteStream = process.stdout,
+): void {
+  const { isTTY, columns: before } = stream;
 
-  Object.assign(process.stdout, { isTTY: true, columns });
+  Object.assign(stream, { isTTY: true, columns });
 
   onTestFinished(() => {
-    Object.assign(process.stdout, { isTTY, columns: before });
+    Object.assign(stream, { isTTY, columns: before });
   });
 }

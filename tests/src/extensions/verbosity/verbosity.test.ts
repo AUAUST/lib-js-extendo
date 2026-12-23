@@ -118,9 +118,10 @@ describe("verbosity", () => {
     expect(exitCode).toBe(1);
   });
 
-  test("prints progress only with --verbose", async () => {
+  test("prints details and progress only with --verbose", async () => {
     const declared = createGroupProgram("progress", () => {
-      getRunContext().reporter.info("progressing");
+      getRunContext().reporter.progress?.("progressing");
+      getRunContext().reporter.info("detail");
     });
 
     const plain = await run(declared, "progress");
@@ -128,7 +129,7 @@ describe("verbosity", () => {
     const verbose = await run(declared, "progress", "--verbose");
 
     expect(plain.output).toBe("");
-    expect(verbose.output).toBe("progressing\n");
+    expect(verbose.output).toBe("progressing\ndetail\n");
   });
 
   test("keeps --verbose of one chained invocation for the whole run", async () => {

@@ -6,6 +6,8 @@ export type * from "#entries/types/FieldItems.ts";
 export type * from "#entries/types/LaterEntry.ts";
 export type * from "#entries/types/LineEntry.ts";
 export type * from "#entries/types/ListEntry.ts";
+export type * from "#entries/types/ProgressCount.ts";
+export type * from "#entries/types/ProgressEntry.ts";
 export type * from "#entries/types/Report.ts";
 export type * from "#entries/types/ReportContent.ts";
 export type * from "#entries/types/ReportData.ts";

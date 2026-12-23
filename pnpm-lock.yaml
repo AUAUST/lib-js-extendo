@@ -185,6 +185,9 @@ importers:
 
   .:
     dependencies:
+      fast-string-truncated-width:
+        specifier: 3.0.3
+        version: 3.0.3
       leven:
         specifier: 4.1.0
         version: 4.1.0

@@ -90,6 +90,35 @@ node cli.ts --help
 
 `launch` turns on Node's compile cache, then loads the program. `runProgram`, from the main entry, runs a program already loaded. Either loads the engine: a module declaring commands never does.
 
+## Say what is happening
+
+```ts
+// uploadPhotos.ts
+import { getRunContext } from "@auaust/extendo";
+
+export async function uploadPhotos(
+  photos: readonly string[],
+  upload: (photo: string) => Promise<void>,
+): Promise<void> {
+  const { reporter } = getRunContext();
+  const { length: total } = photos;
+
+  for (const [settled, photo] of photos.entries()) {
+    reporter.progress?.("Uploading photos", { settled, total });
+
+    await upload(photo);
+
+    reporter.info(`Uploaded ${photo}`);
+  }
+
+  reporter.complete(`${total} photos uploaded`);
+}
+```
+
+`progress` states what the run is doing now, each call replacing the last. By default, a person at a terminal sees it as one line updated in place, with its count and running time, erased by the next report and as the run ends; an agent, a pipe and JSON get none. `--verbose` prints each new text as a line instead, beside what `info` reports: the details of each item. An older copy of the library may run a command and lack `progress`, hence `?.`.
+
+Call `progress?.(null)` before a question, or before running a program that writes to the terminal: the line refreshes each second and would write over them.
+
 ## Clean up
 
 ```ts

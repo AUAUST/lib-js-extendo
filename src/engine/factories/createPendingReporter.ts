@@ -1,5 +1,6 @@
 import {
   toReportEntry,
+  type ProgressCount,
   type Report,
   type ReportData,
   type ReportText,
@@ -27,7 +28,7 @@ export function createPendingReporter(): PendingReporter {
     }
   }
 
-  function createReport(kind: Exclude<ReportKind, "complete">) {
+  function createReport(kind: Exclude<ReportKind, "complete" | "progress">) {
     return (report: Report, data?: ReportData) => {
       const entry = toReportEntry(report, data);
 
@@ -41,6 +42,13 @@ export function createPendingReporter(): PendingReporter {
   function complete(text: ReportText) {
     send((reporter) => {
       reporter.complete(text);
+    });
+  }
+
+  /** @effectful */
+  function progress(text: ReportText | null, count?: ProgressCount) {
+    send((reporter) => {
+      reporter.progress?.(text, count);
     });
   }
 
@@ -66,6 +74,7 @@ export function createPendingReporter(): PendingReporter {
       log: createReport("log"),
       debug: createReport("debug"),
       complete,
+      progress,
     },
     settle,
     isHolding,
