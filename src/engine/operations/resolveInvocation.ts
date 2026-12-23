@@ -401,6 +401,7 @@ async function resolvePath(
       };
     }
 
+    // @debt a declaration failing to load drops the run options given, --silent and --output included, its error printing without them
     if (layers.failure !== undefined) {
       throw layers.failure.error;
     }

@@ -4,6 +4,7 @@ import {
   argument,
   command,
   getRunContext,
+  option,
   program,
   type ProgramDeclaration,
 } from "@auaust/extendo";
@@ -53,6 +54,32 @@ describe("verbosity", () => {
     expect(reports).toEqual([]);
     expect(exitCode).toBe(1);
   });
+
+  test.each([
+    [["nope", "--silent"]],
+    [["nope", "extra", "--text", "--silent"]],
+    [["nope", "--config", "--silent"]],
+    [["program", "nope", "--silent"]],
+    [["program", "failing", "--next", "program", "nope", "--silent"]],
+  ])(
+    "prints nothing for an unknown command under --silent (%j)",
+    async (argv) => {
+      const { root } = createFailingProgram();
+
+      const declared = program({
+        root: command({
+          name: "program",
+          options: [option({ name: "config", type: "string" })],
+          subcommands: [root],
+        }),
+      });
+
+      const { reports, exitCode } = await run(declared, ...argv);
+
+      expect(reports).toEqual([]);
+      expect(exitCode).toBe(1);
+    },
+  );
 
   test("prints a warning but not the result under --quiet", async () => {
     const declared = createGroupProgram("reporting", () => {

@@ -154,3 +154,12 @@ entries:
     facts:
       - An extension option declaring conflicts next, given with --next, ran with exit code 0 (captureProgram probe, 2026-12-22)
     created: 2026-12-22T21:54:18Z
+  - id: BL-b0f4b0
+    title: A declaration failing to load prints its error without the run options given
+    sites:
+      - src/engine/operations/resolveInvocation.ts
+    why: Resolution throws before the run reads its options, so --silent still prints and --output json prints plain text.
+    done: A run failing to resolve reports under the verbosity and scenario its arguments ask for.
+    facts:
+      - A leaf whose options source rejects, run with --silent, printed its error and exited 1 (2026-12-23, run of src).
+    created: 2026-12-23T13:24:48Z

@@ -17,6 +17,7 @@ taps:
   - {id: FR-e9b27e, at: 2026-12-22T20:47:33Z, note: unquoted zsh words}
   - {id: FR-0628da, at: 2026-12-22T21:18:52Z, note: reading issues with gh issue view}
   - {id: FR-629d93, at: 2026-12-22T21:18:54Z, note: unquoted glob in zsh}
+  - {id: FR-6e244e, at: 2026-12-23T13:25:11Z, note: zsh expands a word starting with =}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -158,3 +159,8 @@ entries:
     tried: dispatching a merger
     stopped: the hook refused the brief; added the line
     created: 2026-12-22T21:44:41Z
+  - id: FR-b9812f
+    subject: git grep -E lacks \b on macOS
+    tried: counting flags with git grep -E and a word boundary
+    stopped: it matched nothing silently; used git grep -P
+    created: 2026-12-23T13:03:29Z

@@ -13,3 +13,10 @@ entries:
       - src/entries/types/TreeNode.ts
     want: Labels marked as prose paint code spans as fields and body text do
     created: 2026-12-22T19:14:15Z
+  - id: BL-b81a9d
+    title: Interscript and Engrenage keep their own forms of what the reporter will offer
+    want:
+      - "Interscript: progress and write totals through `progress` and `complete`, subject lines without `toReportLine`, `progress(null)` before its question and theme commands"
+      - "Engrenage: `progress(null)` before tools sharing the terminal, and `defer` for its gate lock"
+    done: "Both repositories hold issues for it, once a release carries #9, #17 and #18"
+    created: 2026-12-23T13:03:26Z

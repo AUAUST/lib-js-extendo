@@ -21,6 +21,7 @@ commands:
     - BL-c0d670
     - BL-fcb255
     - BL-5c032b
+    - BL-b0f4b0
 executables:
   purpose: "Running other programs from a program: child processes, their output, failures and test doubles, and programs written in other languages."
   entries:
@@ -30,3 +31,4 @@ reports:
   entries:
     - BL-3db69c
     - BL-280052
+    - BL-b81a9d

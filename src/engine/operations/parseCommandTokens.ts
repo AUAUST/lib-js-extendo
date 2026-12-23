@@ -1,8 +1,5 @@
-import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
-
 import { isArray } from "@auaust/toolkit";
 import { assemble } from "@auaust/toolkit/array";
-import { defined, record } from "@auaust/toolkit/object";
 
 import {
   CommandUsageError,
@@ -11,6 +8,7 @@ import {
   type OptionDeclaration,
   type ParsingCommandDeclaration,
 } from "#declarations";
+import { tokenizeArguments } from "#engine/operations/tokenizeArguments.ts";
 import { agreesInRun } from "#engine/utils/agreesInRun.ts";
 import { describeCommandUsage } from "#engine/utils/describeCommandUsage.ts";
 import { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
@@ -22,11 +20,10 @@ import type {
   ComposedProgram,
   LoadedChoices,
   Misspellings,
+  ParseToken,
 } from "#engine/types";
 
 const negativeNumber = /^-(?:\d+|\d*\.\d+)(?:e[+-]?\d+)?$/u;
-
-type ParseToken = NonNullable<ReturnType<typeof parseArgs>["tokens"]>[number];
 
 type OptionToken = Extract<ParseToken, { kind: "option" }>;
 
@@ -57,16 +54,6 @@ function isDeclaredFlag(
   return (
     option !== undefined &&
     !(option.type === "boolean" && token.inlineValue === true)
-  );
-}
-
-function createParseConfig(
-  known: ReadonlyMap<string, OptionDeclaration>,
-): ParseArgsOptionsConfig {
-  return record(
-    [...known.values()].map(({ name, type, short }) => {
-      return [name, defined({ type, short })];
-    }),
   );
 }
 
@@ -302,6 +289,44 @@ function isRunOption(
 }
 
 /**
+ * Reads the run options in `args`, given to a command no declaration describes,
+ * but those acting in place of a command.
+ *
+ * @observing
+ */
+function readUndeclared(
+  args: readonly string[],
+  context: TokenContext,
+  reading: TokenReading,
+): void {
+  const { triggers, separators } = context.composed;
+
+  const known = new Map(
+    [...context.known].filter(([, option]) => {
+      return (
+        context.runs.has(option) &&
+        !triggers.has(option) &&
+        !separators.has(option)
+      );
+    }),
+  );
+
+  for (const token of tokenizeArguments(args, known)) {
+    if (token.kind === "option" && known.has(token.name)) {
+      readOption(
+        token,
+        {
+          ...context,
+          args,
+          known,
+        },
+        reading,
+      );
+    }
+  }
+}
+
+/**
  * Parses one command's tokens in `args`, a group's up to the first name that
  * may route, reading only run options once one asks an extension to take over,
  * wherever it stands; adds a usage error to `errors` for each unknown option and
@@ -364,13 +389,7 @@ export function parseCommandTokens(
     composed.options,
   );
 
-  const { tokens } = parseArgs({
-    args: [...args],
-    options: createParseConfig(known),
-    strict: false,
-    allowPositionals: true,
-    tokens: true,
-  });
+  const tokens = tokenizeArguments(args, known);
 
   const context: TokenContext = {
     declaration,
@@ -411,18 +430,22 @@ export function parseCommandTokens(
       }
 
       if (routing && !reading.blocked) {
+        const following = args.slice(token.index + 1);
+
         return {
           ...reading,
           candidate: {
             name: token.value,
-            args: args.slice(token.index + 1),
+            args: following,
             readOn() {
-              return read(
-                declaration.action === undefined
-                  ? [token]
-                  : rest.slice(position),
-                false,
-              );
+              if (declaration.action !== undefined) {
+                return read(rest.slice(position), false);
+              }
+
+              readPositional(token, reading);
+              readUndeclared(following, context, reading);
+
+              return { ...reading, blocked: false };
             },
           },
         };

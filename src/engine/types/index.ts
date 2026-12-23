@@ -9,6 +9,7 @@ export type * from "#engine/types/LoadedChoices.ts";
 export type * from "#engine/types/LoadTracker.ts";
 export type * from "#engine/types/Misspellings.ts";
 export type * from "#engine/types/Origin.ts";
+export type * from "#engine/types/ParseToken.ts";
 export type * from "#engine/types/ProvidedEntry.ts";
 export type * from "#engine/types/ProvidedSource.ts";
 export type * from "#engine/types/ProvidedStep.ts";

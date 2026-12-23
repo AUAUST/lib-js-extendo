@@ -16,8 +16,8 @@ export interface CommandTokens {
     readonly name: string;
     readonly args: readonly string[];
     /**
-     * Reads the name as a positional argument, then the rest if the command
-     * has an action.
+     * Reads the name as a positional, then the rest: without an action, only run
+     * options, none taking over.
      */
     readOn(): CommandTokens;
   };

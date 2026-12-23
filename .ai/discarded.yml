@@ -23,3 +23,13 @@ entries:
     need: shorten the two duplicate-option checks
     reason: "exceeds the lint cognitive complexity limit: 17 against 15"
     created: 2026-12-22T21:48:22Z
+  - id: DS-237520
+    subject: progress handle a command opens and closes
+    need: show progress of long commands
+    reason: consumers report flat events; a handle left open by a failure leaves its line
+    created: 2026-12-23T12:44:19Z
+  - id: DS-088681
+    subject: verbosity level declared per scenario
+    need: progress shown to a person, not an agent
+    reason: adds metadata to every scenario for the one printer able to show a status
+    created: 2026-12-23T12:44:21Z

@@ -23,9 +23,3 @@ entries:
     why: waits for AUAUST/lib-js-engrenage#1288 to close
     owner: AUAUST/lib-js-engrenage#1282
     created: 2026-12-22T20:17:06Z
-  - id: PD-dd12d6
-    subject: "closing #10"
-    what: "once 0.1.0 is on npm, close #10 and #14, stating that listEntry and createConsoleReporter stay in /reports"
-    why: "each builds output for programs: listEntry is the only builder of an entry kind the printers print, engrenage uses createConsoleReporter"
-    owner: "#10"
-    created: 2026-12-22T21:44:22Z

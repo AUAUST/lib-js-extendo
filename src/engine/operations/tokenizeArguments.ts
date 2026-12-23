@@ -1,0 +1,36 @@
+import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
+
+import { defined, record } from "@auaust/toolkit/object";
+
+import type { OptionDeclaration } from "#declarations";
+import type { ParseToken } from "#engine/types";
+
+function createParseConfig(
+  known: ReadonlyMap<string, OptionDeclaration>,
+): ParseArgsOptionsConfig {
+  return record(
+    [...known.values()].map(({ name, type, short }) => {
+      return [name, defined({ type, short })];
+    }),
+  );
+}
+
+/**
+ * Splits `args` into tokens, an option outside `known` taking no separate value.
+ *
+ * @observing
+ */
+export function tokenizeArguments(
+  args: readonly string[],
+  known: ReadonlyMap<string, OptionDeclaration>,
+): readonly ParseToken[] {
+  const { tokens } = parseArgs({
+    args: [...args],
+    options: createParseConfig(known),
+    strict: false,
+    allowPositionals: true,
+    tokens: true,
+  });
+
+  return tokens;
+}

@@ -219,6 +219,36 @@ describe("resolveInvocation", () => {
     });
   });
 
+  test("applies the run options given after an unknown command, reporting only what they hold wrong besides it", async () => {
+    const group = command({ name: "program", subcommands: [createLeaf()] });
+
+    await expect(
+      resolve(group, "nope", "3", "--bogus", "--output", "json", "--help"),
+    ).resolves.toMatchObject({
+      kind: "failure",
+      errors: [new CommandUsageError("unknown command 'nope'")],
+      values: { output: "json" },
+    });
+
+    await expect(
+      resolve(group, "nope", "--quiet=true", "--verbose"),
+    ).resolves.toMatchObject({
+      kind: "failure",
+      errors: [
+        new CommandUsageError("unknown option '--quiet=true'"),
+        new CommandUsageError("unknown command 'nope'"),
+      ],
+      values: { verbose: true },
+    });
+
+    await expect(
+      resolve(group, "nope", "--", "--quiet"),
+    ).resolves.toMatchObject({
+      kind: "failure",
+      values: { quiet: undefined },
+    });
+  });
+
   test("suggests the closest flag of an unknown option, a loaded one included", async () => {
     await expect(
       resolve(createLeaf(), "3", "--note", "hi", "--loade"),
