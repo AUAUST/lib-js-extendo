@@ -1,7 +1,6 @@
 import { createExecutable, ExecutableError } from "#executables";
 import type { File } from "#discovery/types";
 
-// @debt an interrupted run dies without awaiting the child, which may still be cleaning up
 /**
  * Runs `file` with `args` in a Node process of the running Node, sharing the
  * terminal; a signal ending it is raised again on the running process.

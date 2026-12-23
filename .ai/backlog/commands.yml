@@ -145,15 +145,6 @@ entries:
       - Engrenage init without a terminal fails even when nothing is missing, the check running on creation (read, 2026-12-22).
       - "Interscript askStoreConfirmation.ts: Ctrl-C reports a failure, exit 1; raising SIGINT on the interface event fixes it (copy run, 2026-12-22)."
     created: 2026-12-22T20:04:00Z
-  - id: BL-5c032b
-    title: An extension's option conflicting with a separator such as --next is accepted in a chain
-    sites:
-      - src/engine/operations/resolveChain.ts
-    why: Commands' options conflicting with it fail the run; extensions' options are never compared with it
-    done: Giving both is the usage error other conflicts give
-    facts:
-      - An extension option declaring conflicts next, given with --next, ran with exit code 0 (captureProgram probe, 2026-12-22)
-    created: 2026-12-22T21:54:18Z
   - id: BL-b0f4b0
     title: A declaration failing to load prints its error without the run options given
     sites:
@@ -184,26 +175,22 @@ entries:
       - About 2,200 lines; jscpd at 25 tokens lists 186 cloned lines across the project (merger run, 2026-12-23).
     created: 2026-12-23T14:50:50Z
   - id: BL-7dcd63
-    title: Several uses of extendo were never tried under stress
+    title: Terminal resizing and extension pairs were only partly tried under stress
     sites:
-      - src/discovery
-      - src/testing
-      - src/executables
+      - src/reports/factories/createStatusLine.ts
+      - src/engine/operations/composeProgram.ts
     why: The debugger of 2026-12-23 stopped at its limit before them
-    want: "Probed: directorySource, two library copies in one process, terminal resizing, large tables, fakeExecutables misuse, extension pairs, bundled consumers, Linux and Windows"
+    want: "Probed: the status line resized in real terminals, and pairs of extensions wrapping, setting or splitting together"
     leads:
-      - directorySource given directories of a wrong shape fails as "e.map is not a function", naming no field (dist probe, 2026-12-23).
+      - The status line reads the width at each draw and rests at its line start, so it should survive resizing (src read, 2026-12-23).
     created: 2026-12-23T14:50:53Z
   - id: BL-2f4fbe
     title: The toolkit chunk compiles unused Unicode patterns on every start, about 1 ms
     sites:
+      - AUAUST/lib-js-toolkit#324
       - tsdown.config.ts
-      - src/engine/index.ts
-    why: Its module of string patterns runs when any string helper loads, and bundling keeps it
-    want: The toolkit marks those patterns pure or builds them on first use, then extendo upgrades
+    why: Its module of string patterns runs when any string helper loads, and bundling keeps it; the fix is in the linked issue
+    want: Once a toolkit release fixes it, extendo upgrades and its build evaluates none of those patterns
     facts:
       - The toolkit 0.10.1 evaluates five patterns and one RegExp on load, in dist/string/constants.mjs and its toTitleCase chunk, none used by extendo.
-    leads:
-      - Cutting them by hand from the built chunk saved 1.0 to 1.1 ms of median start, 80 and 60 spawns (2026-12-23).
-      - "manualPureFunctions cannot name them: the toolkit build renames freeze to one letter (rolldown 1.5.1, 2026-12-23)."
     created: 2026-12-23T14:51:01Z

@@ -1,12 +1,13 @@
 import { pathToFileURL } from "node:url";
 
-import { isFunction } from "@auaust/toolkit";
+import { isFunction, noop } from "@auaust/toolkit";
 import { defined, get } from "@auaust/toolkit/object";
 import type { MaybePromise } from "@auaust/toolkit/types";
 
 import {
   commandMount,
   commandSource,
+  defer,
   forwardingCommand,
   getRunContext,
   type Annotation,
@@ -48,9 +49,13 @@ function forwardExecutable(name: string, file: File): CommandDeclaration {
       } = await import("#discovery/operations/runNodeFile.ts");
 
       return async (args: readonly string[]) => {
-        process.exitCode = await runNodeFile(file, args, {
+        const running = runNodeFile(file, args, {
           signal: getRunContext().signal,
         });
+
+        defer(() => running.then(noop, noop));
+
+        process.exitCode = await running;
       };
     },
   });

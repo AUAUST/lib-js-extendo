@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 
+import { isArray, isString } from "@auaust/toolkit";
 import { includes } from "@auaust/toolkit/array";
 import { entries, get } from "@auaust/toolkit/object";
 
@@ -11,6 +12,23 @@ import type {
   File,
   ListedProgram,
 } from "#discovery/types";
+
+/**
+ * @throws {TypeError} When `directories` is no list of paths, or `entry` no path.
+ */
+function checkSelection(directories: unknown, entry: unknown): void {
+  const { inspect } = process.getBuiltinModule("node:util");
+
+  if (!isArray(directories) || !directories.every(isString)) {
+    throw new TypeError(
+      `\`directories\` takes a list of paths, not ${inspect(directories)}`,
+    );
+  }
+
+  if (!isString(entry)) {
+    throw new TypeError(`\`entry\` takes a file name, not ${inspect(entry)}`);
+  }
+}
 
 async function listNames(directory: Directory): Promise<readonly string[]> {
   try {
@@ -49,6 +67,8 @@ async function findProgram(
  * holding `entry`, or otherwise `executable`, named after the subdirectory,
  * in the order of `directories` then by name. Two subdirectories sharing a
  * name both stay listed.
+ *
+ * @throws {TypeError} When `directories` is no list of paths, or `entry` no path.
  */
 export async function listPrograms({
   directories,
@@ -75,6 +95,8 @@ export async function listPrograms({
    */
   name?: string;
 }): Promise<readonly ListedProgram[]> {
+  checkSelection(directories, entry);
+
   const listed = await Promise.all(
     directories.map(async (directory) => {
       const listedNames = await listNames(directory);

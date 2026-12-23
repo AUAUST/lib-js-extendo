@@ -23,19 +23,21 @@ import type {
 
 /**
  * Records in `given` the options `values` holds, adding to `errors` each one
- * conflicting with an option or disagreeing with a value `given` already holds.
+ * conflicting with `separator` or an option `given` already holds, or disagreeing
+ * with its value there.
  *
  * @confined
  */
 function agreeOptions(
   values: ReadonlyMap<OptionDeclaration, unknown>,
   given: Map<OptionDeclaration, unknown>,
+  separator: OptionDeclaration,
   errors: CommandUsageError[],
 ): void {
   const earlier = new Map(given);
 
   for (const [option, value] of values) {
-    const [conflict] = findConflicts([option], [...earlier.keys()]);
+    const [conflict] = findConflicts([option], [separator, ...earlier.keys()]);
 
     const previous = earlier.get(option);
 
@@ -154,7 +156,7 @@ export async function resolveChain(
       invocations.push(resolution);
     }
 
-    agreeOptions(resolution.given, given, found);
+    agreeOptions(resolution.given, given, separator, found);
 
     errors.push(
       ...found.map(({ message }) => {

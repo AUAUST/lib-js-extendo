@@ -2,6 +2,7 @@ import { expect, test, vi } from "vitest";
 
 import {
   createExecutable,
+  type ExecutableAnswer,
   type ExecutableCall,
 } from "@auaust/extendo/executables";
 import { fakeExecutables } from "@auaust/extendo/testing";
@@ -191,4 +192,21 @@ test("answers only within its own run", async () => {
   expect([one.stdout, other.stdout]).toEqual(["one", "other"]);
 
   await expect(missing()).rejects.toMatchObject({ reason: "unstarted" });
+});
+
+test.each([
+  ["a text", "out"],
+  ["an error", new Error("ENOENT")],
+  ["null", null],
+  ["an exit code of null", { exitCode: null }],
+  ["bytes", { stdout: Buffer.from("out") }],
+])("refuses %s as an answer, naming the program", async (_kind, answer) => {
+  await expect(
+    fakeExecutables(
+      () => {
+        return answer as unknown as ExecutableAnswer;
+      },
+      () => missing(),
+    ),
+  ).rejects.toThrow("The answer for extendo-missing first ");
 });

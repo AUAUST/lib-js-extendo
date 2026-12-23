@@ -28,3 +28,16 @@ entries:
     leads:
       - About 25 lines fewer, estimated by reading (2026-12-23).
     created: 2026-12-23T14:50:48Z
+  - id: BL-600b79
+    title: Text wider than its character count misaligns tables, fields and wrapping
+    sites:
+      - src/reports/utils/renderEntry.ts
+      - src/reports/utils/wrapReportText.ts
+      - src/reports/utils/layoutNodeBody.ts
+    why: Widths count string length, so CJK, emoji and escape sequences take other widths than counted
+    want: Aligned by terminal columns, without start time paid by runs printing plain text
+    facts:
+      - "A table with cells 日本語 and abc printed its second column out of line. Source: run of the build, 2026-12-23."
+    leads:
+      - fitColumns already measures terminal columns through fast-string-truncated-width, loaded only for the status line (src read, 2026-12-23).
+    created: 2026-12-23T16:03:01Z

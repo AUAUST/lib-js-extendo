@@ -25,6 +25,7 @@ taps:
   - {id: FR-a4eccf, at: 2026-12-23T14:18:17Z, note: unquoted --include glob again}
   - {id: FR-640925, at: 2026-12-23T14:26:29Z, note: shell hook refusing zsh word splitting}
   - {id: FR-5139e4, at: 2026-12-23T14:27:32Z, note: agent brief refused}
+  - {id: FR-6e244e, at: 2026-12-23T16:00:57Z, note: zsh expands a bare == separator}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -206,3 +207,8 @@ entries:
     tried: capping a benchmark with timeout
     stopped: refused by a hook; ran it again under the tool timeout
     created: 2026-12-23T15:41:44Z
+  - id: FR-4b7c5e
+    subject: zsh word splitting
+    tried: Looped over space-separated sizes with set -- in a probe
+    stopped: zsh splits no unquoted variable; the probe ran malformed once, rewritten with arrays
+    created: 2026-12-23T16:03:06Z

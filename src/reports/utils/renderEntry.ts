@@ -1,9 +1,11 @@
+import { isString } from "@auaust/toolkit";
 import { assemble, join } from "@auaust/toolkit/array";
 import { max } from "@auaust/toolkit/math";
 
 import {
   formatDuration,
   joinReportText,
+  listSpans,
   styled,
   type LineEntry,
   type ReportEntry,
@@ -17,6 +19,8 @@ import { readReportText } from "#reports/utils/readReportText.ts";
 import type { EntryPainter } from "#reports/types";
 
 const indent = "  ";
+
+const lineBreaks = /\s*\n\s*/gu;
 
 const glyphs = {
   compact: {
@@ -184,12 +188,20 @@ function renderNodes(
   });
 }
 
+function flattenLines(text: ReportText): ReportText {
+  return listSpans(text).map((span) => {
+    return isString(span)
+      ? span.replaceAll(lineBreaks, " ")
+      : { ...span, text: span.text.replaceAll(lineBreaks, " ") };
+  });
+}
+
 function renderTable(
   { title, columns, rows }: TableEntry,
   painter: EntryPainter,
 ): string[] {
   const cells = rows.map(({ cells: row, depth = 0 }) => {
-    return row.map((cell, column) => {
+    return row.map(flattenLines).map((cell, column) => {
       const lead = column === 0 ? indent.repeat(depth) : "";
 
       return {
@@ -200,12 +212,9 @@ function renderTable(
   });
 
   const widths = columns.map((_column, index) => {
-    return max(
-      0,
-      ...cells.map((row) => {
-        return row[index]?.width ?? 0;
-      }),
-    );
+    return cells.reduce((widest, row) => {
+      return max(widest, row[index]?.width ?? 0);
+    }, 0);
   });
 
   const prefix = title === undefined ? "" : indent;

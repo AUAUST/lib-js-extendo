@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import {
   argument,
   command,
+  extension,
   getRunContext,
   option,
   program,
@@ -11,7 +12,7 @@ import {
   type CommandPath,
   type ProgramDeclaration,
 } from "@auaust/extendo";
-import { chainNotes } from "@auaust/extendo/chain";
+import { chain, chainNotes } from "@auaust/extendo/chain";
 import { captureProgram } from "@auaust/extendo/testing";
 import { noop } from "@auaust/toolkit";
 
@@ -321,6 +322,49 @@ describe("chaining", () => {
       expect(action).not.toHaveBeenCalled();
     },
   );
+
+  test("rejects an extension's option conflicting with --next", async () => {
+    const action = vi.fn();
+
+    const { exitCode, output } = await captureProgram(
+      program({
+        root: command({
+          name: "program",
+          subcommands: [
+            command({
+              name: "a",
+              action: () => {
+                return Promise.resolve(action);
+              },
+            }),
+          ],
+        }),
+      }),
+      ["a", "--alone", "--next", "a"],
+      {
+        extensions: [
+          chain,
+          extension({
+            name: "alone",
+            options: [
+              option({
+                name: "alone",
+                type: "boolean",
+                conflicts: ["next"],
+              }),
+            ],
+          }),
+        ],
+      },
+    );
+
+    expect(output).toContain(
+      "invocation 1: option '--alone' cannot be used with option '--next'",
+    );
+
+    expect(exitCode).toBe(1);
+    expect(action).not.toHaveBeenCalled();
+  });
 
   test("rejects a command declaring --next", async () => {
     const declared = program({

@@ -10,6 +10,7 @@ import type {
 /**
  * A table entry, its cells aligned in columns.
  *
+ * @throws {TypeError} When a row holds more cells than there are columns.
  * @pure
  */
 export function tableEntry({
@@ -30,6 +31,16 @@ export function tableEntry({
    */
   rows: readonly TableRow[];
 }): TableEntry {
+  const overflowing = rows.findIndex(({ cells }) => {
+    return cells.length > columns.length;
+  });
+
+  if (overflowing !== -1) {
+    throw new TypeError(
+      `The table's row at position ${overflowing + 1} holds ${rows[overflowing]?.cells.length} cells for ${columns.length} columns`,
+    );
+  }
+
   return {
     kind: "table",
     ...defined({ title }),

@@ -20,7 +20,6 @@ commands:
     - BL-95f6db
     - BL-c0d670
     - BL-fcb255
-    - BL-5c032b
     - BL-b0f4b0
     - BL-2eeaf6
     - BL-a5d4a4
@@ -30,7 +29,7 @@ executables:
   purpose: "Running other programs from a program: child processes, their output, failures and test doubles, and programs written in other languages."
   entries:
     - BL-9d626a
-    - BL-c72549
+    - BL-de1bd7
 reports:
   purpose: "What a run reports: entries, printers, scenarios and how each output shows them."
   entries:
@@ -38,6 +37,7 @@ reports:
     - BL-280052
     - BL-b81a9d
     - BL-7b5fa8
+    - BL-600b79
 structure:
   purpose: Namespaces, domains, roles, project maps and import boundaries, as engrenage.config.ts declares them.
   entries:
