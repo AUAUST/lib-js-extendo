@@ -18,12 +18,17 @@ export function createDeferrals(): Deferrals {
   const held: Deferral[] = [];
 
   let settling: Promise<void> | undefined;
+  let closed = false;
 
   /** @observing */
   function defer(
     cleanup: () => unknown,
     onFailure: (error: unknown) => Promise<void>,
   ): AsyncDisposable {
+    if (closed) {
+      throw new Error("A cleanup deferred once the run has ended never runs");
+    }
+
     const runCleanup = AsyncLocalStorage.bind(cleanup);
 
     let ended: Promise<void> | undefined;
@@ -75,5 +80,14 @@ export function createDeferrals(): Deferrals {
     await settling;
   }
 
-  return { defer, settle };
+  /** @confined */
+  function close() {
+    closed = true;
+  }
+
+  return {
+    defer,
+    settle,
+    close,
+  };
 }

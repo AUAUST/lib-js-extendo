@@ -5,6 +5,15 @@ import { selectStream } from "#reports/utils/selectStream.ts";
 import type { ReportEntry, TreeNode } from "#entries";
 import type { Printer } from "#reports/ports";
 
+/**
+ * `value` as JSON, `null` when JSON has no form for it, as in a list.
+ *
+ * @pure
+ */
+function stringifyValue(value: unknown): string {
+  return JSON.stringify([value]).slice(1, -1);
+}
+
 interface JsonNode {
   readonly label: string;
   readonly children: readonly JsonNode[];
@@ -89,7 +98,7 @@ export const jsonPrinter: Printer = {
   /** @printing */
   print(entry, kind) {
     const json = entry.kind === "data"
-      ? JSON.stringify(entry.value ?? null)
+      ? stringifyValue(entry.value)
       : JSON.stringify({
           report: kind,
           kind: entry.kind,

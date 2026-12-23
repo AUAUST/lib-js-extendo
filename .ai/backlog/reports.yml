@@ -20,3 +20,12 @@ entries:
       - "Engrenage: `progress(null)` before tools sharing the terminal, and `defer` for its gate lock"
     done: "Both repositories hold issues for it, once a release carries #9, #17 and #18"
     created: 2026-12-23T13:03:26Z
+  - id: BL-9586b2
+    title: Reporting an error object prints an empty line, and undefined an unrelated operator error
+    sites:
+      - src/entries/utils/toReportEntry.ts
+    why: Untyped callers lose the failure they report
+    want: A value that is no report fails naming what was given
+    facts:
+      - reporter.error(new Error("boo")) printed an empty line, exit 0 (dist probe, 2026-12-23).
+    created: 2026-12-23T14:41:40Z

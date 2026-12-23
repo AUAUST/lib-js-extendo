@@ -163,3 +163,63 @@ entries:
     facts:
       - A leaf whose options source rejects, run with --silent, printed its error and exited 1 (2026-12-23, run of src).
     created: 2026-12-23T13:24:48Z
+  - id: BL-d4adac
+    title: A run whose action never settles skips its cleanups and exits 0 when unawaited, 13 otherwise
+    sites:
+      - src/engine/operations/runProgram.ts
+      - src/engine/operations/runStep.ts
+    why: A hang on a lost promise in an action, option source, cleanup or attach looks like success
+    want: Once nothing is left to wait for, the run fails naming what never settled, runs its cleanups and exits 1
+    facts:
+      - An action awaiting a promise never settling, under an unawaited runProgram, exited 0 without its cleanup; awaited, Node exited 13 (dist probe, 2026-12-23).
+    leads:
+      - Node emits beforeExit even under an unsettled top-level await, so a listener held for the run can end it (Node 24 probe, 2026-12-23).
+    created: 2026-12-23T14:41:30Z
+  - id: BL-932797
+    title: A command source whose find fails reports an unknown command, its error dropped
+    sites:
+      - src/engine/factories/createStepReader.ts
+      - src/engine/operations/resolveInvocation.ts
+    want: The usage error carries what find threw, and a find answering another name or no command is named as the mistake
+    facts:
+      - With find throwing and commands listing nothing, the run printed only the unknown command, even with --debug (dist probe, 2026-12-23).
+    leads:
+      - locate holds the failure, and the unresolved match drops it; rejectCommand reads the list alone (read, 2026-12-23).
+    created: 2026-12-23T14:41:32Z
+  - id: BL-0b4b81
+    title: Contradictory declarations are accepted, or fail without naming their author mistake
+    sites:
+      - src/engine/utils/indexOptions.ts
+      - src/declarations/declarers
+    why: A variadic argument before another gives one value twice; an option named --foo can never be given
+    want: "Each fails naming its command: such arguments, a required argument after an optional one, unusable option or command names, unknown types, long short flags, an option conflicting with itself"
+    facts:
+      - Arguments v variadic then w, given a b, called the action with [a,b] and b, exit 0 (dist probe, 2026-12-23).
+    created: 2026-12-23T14:41:33Z
+  - id: BL-88fa54
+    title: "An error thrown outside the awaited action bypasses the run: no cleanup, no report in the chosen output"
+    sites:
+      - src/engine/operations/runProgram.ts
+    why: A timer or emitter throwing, or an unhandled rejection, prints a raw Node stack, under --output json too
+    want: Whether a run owns uncaught errors while it lasts is decided, then holds for cleanups and output
+    facts:
+      - A timer throwing while the action awaited printed a raw stack and exited 1 (dist probe, 2026-12-23).
+    created: 2026-12-23T14:41:35Z
+  - id: BL-3635d6
+    title: A program without a valid root or an invalid extension crashes on an unrelated error
+    sites:
+      - src/declarations/declarers/program.ts
+      - src/engine/operations/composeProgram.ts
+    want: program refuses a root that is no command, and composing refuses a value that is no extension, naming it
+    facts:
+      - An undefined root crashed raw; a mount as root and a bare object as extension failed reading properties of undefined (dist probe, 2026-12-23).
+    created: 2026-12-23T14:41:37Z
+  - id: BL-2eeaf6
+    title: A program whose root forwards its arguments cannot receive --next
+    sites:
+      - src/engine/operations/resolveRun.ts
+    why: The engine splits before knowing the root forwards, though forwarding passes every other flag on
+    want: A forwarding root gets --next as given, or the limit is stated
+    facts:
+      - With default extensions, a --next b failed as unchainable; without them it reached the action (dist probe, 2026-12-23).
+    created: 2026-12-23T14:41:43Z

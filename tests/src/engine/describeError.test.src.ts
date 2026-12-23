@@ -3,6 +3,19 @@ import { describe, expect, test } from "vitest";
 import { describeError } from "#engine/operations/describeError.ts";
 
 describe("describeError", () => {
+  test("states the errors an unnamed failure gathers, else its name", () => {
+    const refused = new AggregateError([
+      new Error("refused ::1"),
+      new Error("refused 127.0.0.1"),
+    ]);
+
+    expect(
+      describeError(new TypeError("fetch failed", { cause: refused })),
+    ).toBe("fetch failed\nCaused by: refused ::1; refused 127.0.0.1");
+
+    expect(describeError(new RangeError())).toBe("RangeError");
+  });
+
   test("inspects a plain-object cause", () => {
     const cause = {
       code: "missing_record",

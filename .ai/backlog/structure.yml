@@ -1,0 +1,9 @@
+purpose: Namespaces, domains, roles, project maps and import boundaries, as engrenage.config.ts declares them.
+entries:
+  - id: BL-8039a3
+    title: The tooling environment has no purpose
+    sites:
+      - engrenage.config.ts
+    why: Every gate run warns of it
+    want: Its structure states a purpose
+    created: 2026-12-23T14:27:20Z

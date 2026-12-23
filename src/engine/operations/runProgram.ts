@@ -194,6 +194,6 @@ export async function runProgram(
       process.exitCode = interruptedExitCode;
     }
   } finally {
-    await runOutput.finish().finally(stopListening);
+    await runOutput.finish().finally(stopListening).finally(deferrals.close);
   }
 }

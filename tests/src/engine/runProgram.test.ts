@@ -19,6 +19,42 @@ afterEach(() => {
 });
 
 describe("runProgram", () => {
+  test("reports a failure whose describer throws, then what it threw", async () => {
+    const { output, exitCode } = await captureProgram(
+      program({
+        root: command({
+          name: "demo",
+          describe() {
+            throw new Error("describer failed");
+          },
+          action() {
+            throw new Error("action failed");
+          },
+        }),
+      }),
+    );
+
+    expect(output).toMatch(/^action failed\n[^]*^describer failed\n/mu);
+    expect(exitCode).toBe(1);
+  });
+
+  test("names the command whose parse returns no list of parameters", async () => {
+    const { failure } = await captureProgram(
+      program({
+        root: command({
+          name: "demo",
+          action: vi.fn<() => void>(),
+          parse: vi.fn<() => never>(),
+        }),
+      }),
+    );
+
+    expect(failure).toHaveProperty(
+      "message",
+      "The parse of the demo command returns no list of parameters",
+    );
+  });
+
   test("prints the message and its causes without a stack", async () => {
     const {
       output,

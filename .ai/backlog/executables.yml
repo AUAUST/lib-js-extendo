@@ -17,3 +17,11 @@ entries:
     facts:
       - "On Ctrl+C in a pseudo-terminal the child ran its 200 ms cleanup to its end after the run died. Source: run of the build, 2026-12-23."
     created: 2026-12-23T13:36:05Z
+  - id: BL-6d3646
+    title: A missing working directory is reported as the program missing
+    sites:
+      - src/executables/errors/ExecutableError.ts
+    want: The error names the directory
+    facts:
+      - ls run with cwd /nope failed as spawn ls ENOENT (dist probe, 2026-12-23).
+    created: 2026-12-23T14:41:41Z

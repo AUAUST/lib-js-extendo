@@ -1,17 +1,35 @@
+import { isArray } from "@auaust/toolkit";
 import { assemble } from "@auaust/toolkit/array";
 
+import {
+  deferRejections,
+  type CommandPath,
+  type CommandUsageError,
+  type OptionDeclaration,
+  type ParsingCommandDeclaration,
+} from "#declarations";
 import { isCommandUsageError } from "#engine/utils/isCommandUsageError.ts";
 import { readCommandArguments } from "#engine/utils/readCommandArguments.ts";
 import { recordValues } from "#engine/utils/recordValues.ts";
-import type {
-  CommandPath,
-  CommandUsageError,
-  OptionDeclaration,
-  ParsingCommandDeclaration,
-} from "#declarations";
 import type { CommandLayers } from "#engine/types";
 
 type GivenValues = ReadonlyMap<OptionDeclaration, unknown>;
+
+/**
+ * @throws {TypeError} When `parsed`, which the `parse` of the command `name`
+ * returned, is no list.
+ */
+function checkParameters(parsed: unknown, name: string): readonly unknown[] {
+  if (!isArray(parsed)) {
+    deferRejections(parsed);
+
+    throw new TypeError(
+      `The parse of the ${name} command returns no list of parameters`,
+    );
+  }
+
+  return parsed;
+}
 
 /** @confined */
 function createParameters(
@@ -32,7 +50,10 @@ function createParameters(
   }
 
   try {
-    return declaration.parse(...values, { path });
+    return checkParameters(
+      declaration.parse(...values, { path }),
+      declaration.name,
+    );
   } catch (error) {
     if (isCommandUsageError(error)) {
       errors.push(error);
@@ -48,6 +69,7 @@ function createParameters(
  * The parameters the action of the command at `path` receives, or `undefined`
  * once `errors`, which gains its usage errors, holds one before its `parse`.
  *
+ * @throws {TypeError} When the command's `parse` returns no list.
  * @throws {unknown} What the command's `parse` throws besides a usage error.
  * @confined
  */

@@ -24,6 +24,7 @@ taps:
   - {id: FR-640867, at: 2026-12-23T14:13:15Z, note: zsh fails a grep --include=* glob}
   - {id: FR-a4eccf, at: 2026-12-23T14:18:17Z, note: unquoted --include glob again}
   - {id: FR-640925, at: 2026-12-23T14:26:29Z, note: shell hook refusing zsh word splitting}
+  - {id: FR-5139e4, at: 2026-12-23T14:27:32Z, note: agent brief refused}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -185,3 +186,8 @@ entries:
     tried: ran a test program with only the chain extension and --output human
     stopped: unknown option --output, as naming extensions drops the default ones; removed the option
     created: 2026-12-23T14:22:58Z
+  - id: FR-649305
+    subject: Terminal behavior probes without a terminal
+    tried: Running a program under script to see its progress line
+    stopped: script refuses a socket as input; a Python pty.fork harness works
+    created: 2026-12-23T14:42:23Z

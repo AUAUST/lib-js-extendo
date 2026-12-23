@@ -21,7 +21,8 @@ async function settleDebug(
 
 /**
  * Sets exit code 1, then hands `error` to the run's failure handler, or reports
- * it without one, once the debug level settles.
+ * it without one, once the debug level settles, followed by what failed in
+ * describing or explaining it.
  *
  * @effectful
  */
@@ -56,16 +57,25 @@ export async function reportRunFailure(
       await settleDebug(resolveDebug, context);
     }
 
-    reportCommandError(error, {
+    const settings = {
       reporter,
       debug: verbosity.read() === "debug",
       debugVariable,
       debugOption: extensions.find(({ set }) => {
         return set?.debugOption !== undefined;
       })?.set?.debugOption,
-      describe,
-      explanation: explain?.(error),
-    });
+    };
+
+    try {
+      reportCommandError(error, {
+        ...settings,
+        describe,
+        explanation: explain?.(error),
+      });
+    } catch (thrown) {
+      reportCommandError(error, settings);
+      reportCommandError(thrown, settings);
+    }
   }
 
   process.exitCode = 1;

@@ -5,8 +5,8 @@ import { getRunContext } from "#declarations/operations/getRunContext.ts";
  * first signal ending the process alike, the last one deferred first. Its failure
  * fails the run. Disposing what this returns runs it at once instead.
  *
- * @throws {Error} When called outside any program run, or within one an older
- * copy of the library runs, unable to defer.
+ * @throws {Error} When called outside any program run, once the run has ended,
+ * or within one an older copy of the library runs, unable to defer.
  */
 export function defer(cleanup: () => unknown): AsyncDisposable {
   const { run } = getRunContext();

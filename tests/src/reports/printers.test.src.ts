@@ -172,6 +172,21 @@ describe("a line stating every fact", () => {
     );
   });
 
+  test("prints null in the JSON printer for data JSON has no form for", () => {
+    const { stdout } = captureStreams();
+
+    jsonPrinter.print(
+      {
+        kind: "data",
+        value: vi.fn(),
+        entries: [],
+      },
+      "log",
+    );
+
+    expect(stdout()).toBe("null\n");
+  });
+
   test("keeps each fact a field of its own in the JSON printer", () => {
     const { stdout } = captureStreams();
 

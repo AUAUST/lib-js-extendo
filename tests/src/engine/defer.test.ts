@@ -43,6 +43,22 @@ function runAction(
   });
 }
 
+test("refuses a cleanup deferred once the run has ended", async () => {
+  let deferLate: () => unknown = noop;
+
+  await captureAction(() => {
+    const { run } = getRunContext();
+
+    deferLate = () => {
+      return run.defer?.(noop);
+    };
+  });
+
+  expect(deferLate).toThrow(
+    "A cleanup deferred once the run has ended never runs",
+  );
+});
+
 function interceptKill(onKill: (signal: string) => void) {
   const kill = vi.spyOn(process, "kill").mockImplementation((_pid, signal) => {
     onKill(String(signal));
