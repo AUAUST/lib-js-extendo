@@ -9,6 +9,7 @@ import {
   runProgram,
 } from "@auaust/extendo";
 import { chain } from "@auaust/extendo/chain";
+import { createReporter, type Reporter } from "@auaust/extendo/reports";
 import { captureAction, captureProgram } from "@auaust/extendo/testing";
 import { noop } from "@auaust/toolkit";
 
@@ -20,6 +21,20 @@ function deferReport(text: string, cleanup: () => unknown = noop) {
 
     await cleanup();
   });
+}
+
+function createOutput(reporter: Reporter, finish: () => void) {
+  return {
+    scenarios: [],
+    open() {
+      return Promise.resolve({
+        reporter,
+        print: noop,
+        fork: () => reporter,
+        finish,
+      });
+    },
+  };
 }
 
 describe("defer", () => {
@@ -103,9 +118,10 @@ describe("defer", () => {
     expect(exitCode).toBe(1);
   });
 
-  test("runs the others when the failure handler throws", async () => {
+  test("runs the others and hands over the action's failure when the failure handler throws", async () => {
     const cleanup = vi.fn();
     const failure = new Error("handler");
+    const handled: unknown[] = [];
 
     await expect(
       captureAction(
@@ -115,10 +131,14 @@ describe("defer", () => {
           defer(() => {
             throw new Error("broken");
           });
+
+          throw new Error("action");
         },
         [],
         {
-          onError() {
+          onError(error) {
+            handled.push(error);
+
             throw failure;
           },
         },
@@ -126,6 +146,7 @@ describe("defer", () => {
     ).rejects.toBe(failure);
 
     expect(cleanup).toHaveBeenCalledOnce();
+    expect(handled).toEqual([new Error("broken"), new Error("action")]);
   });
 
   test("runs one ended early once, there", async () => {
@@ -187,77 +208,121 @@ describe("defer", () => {
     expect(exitCode).toBe(1);
   });
 
-  test("ends its output once, after what an interrupted run deferred", async () => {
-    const kill = vi.spyOn(process, "kill");
-    const events: string[] = [];
+  test.each([
+    {
+      name: "completes",
+      cleanup: noop,
+      rejects: false,
+    },
+    {
+      name: "fails in a handler that throws",
+      cleanup() {
+        throw new Error("broken");
+      },
+      rejects: true,
+    },
+  ])(
+    "ends its output once, after what an interrupted run deferred $name",
+    async ({ cleanup, rejects }) => {
+      const kill = vi.spyOn(process, "kill");
+      const events: string[] = [];
+
+      onTestFinished(() => {
+        process.exitCode = undefined;
+
+        kill.mockRestore();
+      });
+
+      function record() {
+        events.push("reported");
+      }
+
+      const reporter = {
+        error: record,
+        warn: record,
+        info: record,
+        log: record,
+        debug: record,
+        complete: record,
+      };
+
+      const interrupted = Promise.withResolvers<string>();
+
+      kill.mockImplementation((_pid, signal) => {
+        events.push(String(signal));
+        interrupted.resolve(String(signal));
+
+        return true;
+      });
+
+      const listeners = process.listeners("SIGTERM");
+
+      const running = runProgram(
+        program({
+          root: command({
+            name: "program",
+            async action() {
+              deferReport("cleaned", cleanup);
+
+              const [receive] = process
+                .listeners("SIGTERM")
+                .filter((listener) => !listeners.includes(listener));
+
+              receive?.("SIGTERM");
+
+              await interrupted.promise;
+            },
+          }),
+        }),
+        {
+          argv: ["node", "program"],
+          extensions: [],
+          onError(error) {
+            throw error;
+          },
+          output: createOutput(reporter, () => {
+            events.push("finished");
+          }),
+        },
+      );
+
+      const [outcome] = await Promise.allSettled([running]);
+
+      expect(outcome.status).toBe(rejects ? "rejected" : "fulfilled");
+      expect(events).toEqual(["reported", "finished", "SIGTERM"]);
+      expect(process.listeners("SIGTERM")).toEqual(listeners);
+    },
+  );
+
+  test("ends its output when the failure handler throws", async () => {
+    const finish = vi.fn();
+    const failure = new Error("handler");
 
     onTestFinished(() => {
       process.exitCode = undefined;
-
-      kill.mockRestore();
     });
 
-    function record() {
-      events.push("reported");
-    }
-
-    const reporter = {
-      error: record,
-      warn: record,
-      info: record,
-      log: record,
-      debug: record,
-      complete: record,
-    };
-
-    const interrupted = Promise.withResolvers<string>();
-
-    kill.mockImplementation((_pid, signal) => {
-      events.push(String(signal));
-      interrupted.resolve(String(signal));
-
-      return true;
-    });
-
-    const listeners = process.listeners("SIGTERM");
-
-    await runProgram(
-      program({
-        root: command({
-          name: "program",
-          async action() {
-            deferReport("cleaned");
-
-            const [receive] = process
-              .listeners("SIGTERM")
-              .filter((listener) => !listeners.includes(listener));
-
-            receive?.("SIGTERM");
-
-            await interrupted.promise;
-          },
+    await expect(
+      runProgram(
+        program({
+          root: command({
+            name: "program",
+            action() {
+              throw new Error("broken");
+            },
+          }),
         }),
-      }),
-      {
-        argv: ["node", "program"],
-        extensions: [],
-        output: {
-          scenarios: [],
-          open() {
-            return Promise.resolve({
-              reporter,
-              print: record,
-              fork: () => reporter,
-              finish() {
-                events.push("finished");
-              },
-            });
+        {
+          argv: ["node", "program"],
+          extensions: [],
+          onError() {
+            throw failure;
           },
+          output: createOutput(createReporter({ print: noop }), finish),
         },
-      },
-    );
+      ),
+    ).rejects.toBe(failure);
 
-    expect(events).toEqual(["reported", "finished", "SIGTERM"]);
-    expect(process.listeners("SIGTERM")).toEqual(listeners);
+    expect(finish).toHaveBeenCalledOnce();
   });
 });

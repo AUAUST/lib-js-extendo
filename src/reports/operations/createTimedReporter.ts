@@ -1,6 +1,5 @@
 import { createReporter } from "#reports/operations/createReporter.ts";
 import { filterReports } from "#reports/operations/filterReports.ts";
-import type { ProgressEntry } from "#entries";
 import type { Printer, Reporter } from "#reports/ports";
 import type { Verbosity } from "#reports/types";
 
@@ -20,9 +19,11 @@ export function createTimedReporter(
     readStart(): number;
   },
 ): Reporter {
+  const shown = filterReports(printer, verbosity);
+
   /** @effectful */
   function print(...[entry, kind]: Parameters<Printer["print"]>) {
-    printer.print(
+    shown.print(
       entry.kind === "completion" && entry.duration === undefined
         ? { ...entry, duration: performance.now() - readStart() }
         : entry,
@@ -30,10 +31,5 @@ export function createTimedReporter(
     );
   }
 
-  /** @effectful */
-  function status(progress: ProgressEntry | null) {
-    printer.status?.(progress);
-  }
-
-  return createReporter(filterReports({ print, status }, verbosity));
+  return createReporter({ ...shown, print });
 }

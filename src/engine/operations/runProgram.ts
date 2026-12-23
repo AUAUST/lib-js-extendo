@@ -70,10 +70,8 @@ export async function runProgram(
 
   const deferrals = createDeferrals();
 
-  const { signal, stopListening } = listenForAborts(given, async () => {
-    await deferrals.settle();
-
-    await runOutput.finish();
+  const { signal, stopListening } = listenForAborts(given, () => {
+    return deferrals.settle().finally(runOutput.finish);
   });
 
   const { run, setProgram } = createRun({
@@ -192,9 +190,7 @@ export async function runProgram(
     if (signal.aborted && !isFailingExitCode(process.exitCode)) {
       process.exitCode = interruptedExitCode;
     }
-
-    await runOutput.finish();
   } finally {
-    await stopListening();
+    await runOutput.finish().finally(stopListening);
   }
 }

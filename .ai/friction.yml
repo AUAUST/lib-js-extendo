@@ -22,6 +22,7 @@ taps:
   - {id: FR-162ee5, at: 2026-12-23T14:09:01Z, note: tsc on one file beside a tsconfig}
   - {id: FR-0628da, at: 2026-12-23T14:09:02Z, note: reading an issue with gh}
   - {id: FR-640867, at: 2026-12-23T14:13:15Z, note: zsh fails a grep --include=* glob}
+  - {id: FR-a4eccf, at: 2026-12-23T14:18:17Z, note: unquoted --include glob again}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index

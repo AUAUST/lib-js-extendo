@@ -28,7 +28,9 @@ export async function runStep(
     recover = () => onError(error);
   }
 
-  await deferrals.settle();
-
-  await recover?.();
+  try {
+    await deferrals.settle();
+  } finally {
+    await recover?.();
+  }
 }
