@@ -210,3 +210,19 @@ test.each([
     ),
   ).rejects.toThrow("The answer for extendo-missing first ");
 });
+
+test.each([
+  { name: "missing", answer: undefined },
+  { name: "wrongly shaped", answer: "text" },
+])("fails on a $name answer the tested code catches", async ({ answer }) => {
+  await expect(
+    fakeExecutables(
+      () => {
+        return answer as unknown as ExecutableAnswer;
+      },
+      async () => {
+        await missing().catch(() => "caught");
+      },
+    ),
+  ).rejects.toThrow(/answer.*extendo-missing/iu);
+});

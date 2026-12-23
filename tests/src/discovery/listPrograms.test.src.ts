@@ -3,8 +3,10 @@ import { once } from "node:events";
 
 import { beforeEach, expect, test, vi } from "vitest";
 
+import { command, commandSource, program } from "#declarations";
 import { directorySource, listPrograms } from "#discovery";
 import { pathExists } from "#discovery/operations/pathExists.ts";
+import { captureProgram } from "#testing";
 import { binaryTimeout } from "#tests/helpers/binaryTimeout.ts";
 import { createTemporaryProject } from "#tests/helpers/createTemporaryProject.ts";
 import { getFixture } from "#tests/helpers/getFixture.ts";
@@ -122,3 +124,28 @@ runProgram(program({ root: command({ name: "cli", subcommands: [
   },
   binaryTimeout,
 );
+
+test("names the subdirectory whose name no argument can match", async () => {
+  const project = createTemporaryProject({ "scripts/-dashed/program.ts": "" });
+
+  const { failure } = await captureProgram(
+    program({
+      root: command({
+        name: "demo",
+        subcommands: [
+          commandSource({
+            commands: directorySource({
+              directories: [project.resolve("scripts")],
+              entry: "program.ts",
+            }).commands,
+          }),
+        ],
+      }),
+    }),
+    ["absent"],
+  );
+
+  expect(String(failure)).toContain(
+    project.resolve("scripts/-dashed/program.ts"),
+  );
+});

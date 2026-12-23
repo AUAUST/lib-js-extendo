@@ -50,7 +50,7 @@ export function commandMount({
    */
   load: Lazy<CommandDeclaration>;
 }): CommandMount {
-  checkCommandNames([name, ...aliases]);
+  checkCommandNames([name, ...aliases], origin);
 
   return freeze({
     kind: "mount",

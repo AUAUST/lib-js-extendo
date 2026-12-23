@@ -163,3 +163,16 @@ test("refuses a table row holding more cells than columns", () => {
     });
   }).toThrow("The table's row at position 2 holds 2 cells for 1 columns");
 });
+
+test("prints a cell's lines on one, however many spaces it holds", () => {
+  const spaces = " ".repeat(200_000);
+
+  expect(
+    renderDenseEntry(
+      tableEntry({
+        columns: [{ align: "start" }],
+        rows: [{ cells: [`a \n\n  b${spaces}c`] }],
+      }),
+    ),
+  ).toEqual([`a b${spaces}c`]);
+});

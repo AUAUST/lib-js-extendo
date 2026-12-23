@@ -16,6 +16,7 @@ import { createCommandLookup } from "#engine/factories/createCommandLookup.ts";
 import { createPhaseTimer } from "#engine/factories/createPhaseTimer.ts";
 import { loadCommandLayers } from "#engine/operations/loadCommandLayers.ts";
 import { parseCommandTokens } from "#engine/operations/parseCommandTokens.ts";
+import { readRunOptions } from "#engine/operations/readRunOptions.ts";
 import { rejectCommand } from "#engine/operations/rejectCommand.ts";
 import { checkConflictNames } from "#engine/utils/checkConflictNames.ts";
 import { checkOptionValues } from "#engine/utils/checkOptionValues.ts";
@@ -23,9 +24,10 @@ import { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
 import { describeSpilledValues } from "#engine/utils/describeSpilledValues.ts";
 import { readCommandParameters } from "#engine/utils/readCommandParameters.ts";
 import { recordValues } from "#engine/utils/recordValues.ts";
-import { suggestName } from "#engine/utils/suggestName.ts";
+import { suggestNames } from "#engine/utils/suggestNames.ts";
 import type { PhaseTimer, SourceReader } from "#engine/apis";
 import type {
+  BrokenResolution,
   CommandMemory,
   CommandTokens,
   ComposedProgram,
@@ -106,27 +108,6 @@ function readValues({
   };
 }
 
-function suggestNames({
-  errors,
-  misspelled,
-}: PathProgress): Promise<CommandUsageError[]> {
-  return Promise.all(
-    errors.map(async (error) => {
-      const misspelling = misspelled.get(error);
-
-      if (misspelling === undefined) {
-        return error;
-      }
-
-      const { name, candidates } = misspelling;
-
-      return new CommandUsageError(
-        `${error.message}${await suggestName(name, candidates)}`,
-      );
-    }),
-  );
-}
-
 /**
  * Ends the path at `invocation`, or at a failure when it is `undefined` or any
  * usage error was found, those of unknown names completed by a suggestion.
@@ -159,7 +140,7 @@ async function finish(
   });
 
   if (invocation === undefined || errors.length > 0) {
-    const reported = freeze(await suggestNames(progress));
+    const reported = freeze(await suggestNames(errors, progress.misspelled));
 
     return {
       kind: "failure",
@@ -338,14 +319,18 @@ function startPath(
 }
 
 async function resolvePath(
-  composed: ComposedProgram,
+  progress: PathProgress,
   args: readonly string[],
-  memory: CommandMemory,
-  timer: PhaseTimer,
 ): Promise<Resolution> {
-  const progress = startPath(composed, memory, timer);
-
-  const { commands, errors, names, reader, runValues } = progress;
+  const {
+    composed,
+    commands,
+    errors,
+    names,
+    reader,
+    runValues,
+    timer,
+  } = progress;
 
   let declaration = composed.root;
   let rest = args;
@@ -398,7 +383,6 @@ async function resolvePath(
       };
     }
 
-    // @debt a declaration failing to load drops the run options given, --silent and --output included, its error printing without them
     if (layers.failure !== undefined) {
       throw layers.failure.error;
     }
@@ -423,19 +407,10 @@ async function resolvePath(
 }
 
 /**
- * Resolves `args`, the arguments after the name of the program `composed`, to
- * an invocation without loading any action, reading commands through `memory`:
- * routes them, loads each command's layers and validates every option and
- * argument, each binding to the command it follows, which must run. Times each
- * phase behind `scope`.
- *
- * @throws {TypeError} When two sources of a group that load provide one name,
- * the later not shadowable; when an option of a command on the path conflicts
- * with a name neither that command nor an extension declares.
- * @throws {Error} When a source provides a name after a loader fails, that
- * loader's error; when the mount a name matches fails to load.
- * @throws {unknown} What a failing layer of a command on the path throws, unless
- * an extension takes that command over.
+ * Resolves `args`, the arguments after the program's name, without loading any
+ * action, timing each phase behind `scope`: each option and argument binds to the
+ * command it follows, which must run. What fails to load, unless an extension
+ * takes over, or contradicts another declaration breaks it.
  */
 export async function resolveCommand(
   composed: ComposedProgram,
@@ -447,11 +422,22 @@ export async function resolveCommand(
     readonly memory: CommandMemory;
     readonly scope?: string | undefined;
   },
-): Promise<Resolution> {
+): Promise<Resolution | BrokenResolution> {
   const timer = createPhaseTimer(scope);
+  const progress = startPath(composed, memory, timer);
 
   try {
-    return await resolvePath(composed, args, memory, timer);
+    return await resolvePath(progress, args);
+  } catch (error) {
+    const given = readRunOptions(composed, args);
+
+    return {
+      kind: "broken",
+      error,
+      ...defined({ scenario: progress.scenario }),
+      given,
+      values: recordValues(progress.runOptions, given),
+    };
   } finally {
     timer.measure();
   }

@@ -79,8 +79,8 @@ function mountProgram(
 
 /**
  * Declares a loader of one command per program `listPrograms` finds in
- * `directories`; two programs sharing a name fail as a configuration error where
- * the whole group loads.
+ * `directories`; two programs sharing a name, or one no argument can match, fail
+ * as a configuration error where the whole group loads.
  *
  * @confined
  */

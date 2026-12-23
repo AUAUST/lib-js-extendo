@@ -32,5 +32,11 @@ export async function resolveInvocation(
 
   const composed = await composeProgram(program, settings, memory);
 
-  return resolveCommand(composed, args, { memory, scope });
+  const resolution = await resolveCommand(composed, args, { memory, scope });
+
+  if (resolution.kind === "broken") {
+    throw resolution.error;
+  }
+
+  return resolution;
 }

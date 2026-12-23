@@ -1,4 +1,5 @@
 import type { CommandPath, Resolution, ResolvedOptions } from "#declarations";
+import type { BrokenResolution } from "#engine/types/BrokenResolution.ts";
 
 interface ResolvedChain extends ResolvedOptions {
   readonly kind: "chain";
@@ -17,7 +18,7 @@ interface ResolvedChain extends ResolvedOptions {
 }
 
 /**
- * What a run's argv resolves to: a single invocation's resolution, or the chain
- * of several an extension split it into.
+ * What a run's argv resolves to: a single invocation's resolution, the chain of
+ * several an extension split it into, or what broke resolving it.
  */
-export type RunResolution = Resolution | ResolvedChain;
+export type RunResolution = Resolution | ResolvedChain | BrokenResolution;

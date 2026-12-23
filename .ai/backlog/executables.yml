@@ -9,10 +9,12 @@ entries:
       - "Builds on running programs from a program, issue #13 (2026-12-22)"
     created: 2026-12-22T19:14:15Z
   - id: BL-de1bd7
-    title: extendo was never run on Linux or Windows
+    title: extendo was never run on Windows, nor in a terminal on Linux
     sites:
       - src/executables
       - src/discovery
-    why: Only macOS was at hand; signals, missing-program errors and terminals differ there
-    want: The suite and the interrupted, killed and missing-program cases run on both
+    why: CI runs the gate, tests included, on Ubuntu alone, without a terminal; signals, missing-program errors and terminals differ on Windows
+    want: The suite runs on Windows, and an interrupted run is tried in a Linux terminal
+    facts:
+      - "CI passed 290 tests on ubuntu-latest at 7dfb47d. Source: its Publish to npm run, 2026-12-23."
     created: 2026-12-23T16:03:02Z

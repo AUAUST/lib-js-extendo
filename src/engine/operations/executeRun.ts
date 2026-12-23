@@ -11,7 +11,8 @@ import type { OpenOutput } from "#scenarios";
  * Executes what a run resolved to within the caller's run context, loading what
  * runs a chain only for one.
  *
- * @throws {unknown} What the resolution, or the chain's failing one, throws.
+ * @throws {unknown} What broke resolving the run, or what its resolution, or the
+ * chain's failing one, throws.
  */
 export async function executeRun(
   resolution: RunResolution,
@@ -25,6 +26,10 @@ export async function executeRun(
     enter(invocation: Resolution): void;
   },
 ): Promise<void> {
+  if (resolution.kind === "broken") {
+    throw resolution.error;
+  }
+
   if (resolution.kind !== "chain") {
     settings.enter(resolution);
 

@@ -16,7 +16,8 @@ import type {
 /**
  * Runs `program` on `args`, the arguments after its name, as `runProgram` does,
  * handing back its reports and outcome in place of printing them and setting the
- * process's exit code; never rejects for a failure of the run.
+ * process's exit code; never rejects for a failure of the run. A program sharing
+ * the terminal, as `directorySource` runs one, prints uncaptured.
  */
 export async function captureProgram(
   program: ProgramDeclaration,

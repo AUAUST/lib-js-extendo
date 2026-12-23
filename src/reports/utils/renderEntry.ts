@@ -20,8 +20,6 @@ import type { EntryPainter } from "#reports/types";
 
 const indent = "  ";
 
-const lineBreaks = /\s*\n\s*/gu;
-
 const glyphs = {
   compact: {
     branch: "├ ",
@@ -188,11 +186,36 @@ function renderNodes(
   });
 }
 
+/**
+ * `text` on one line, a space standing for its line breaks and what
+ * surrounds them.
+ *
+ * @pure
+ */
+function joinLines(text: string): string {
+  const [first = "", ...others] = text.split("\n");
+  const last = others.at(-1);
+
+  return last === undefined
+    ? first
+    : join(
+        [
+          first.trimEnd(),
+          ...others
+            .slice(0, -1)
+            .map((line) => line.trim())
+            .filter((line) => line !== ""),
+          last.trimStart(),
+        ],
+        " ",
+      );
+}
+
 function flattenLines(text: ReportText): ReportText {
   return listSpans(text).map((span) => {
     return isString(span)
-      ? span.replaceAll(lineBreaks, " ")
-      : { ...span, text: span.text.replaceAll(lineBreaks, " ") };
+      ? joinLines(span)
+      : { ...span, text: joinLines(span.text) };
   });
 }
 

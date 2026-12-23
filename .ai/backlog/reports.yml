@@ -34,10 +34,15 @@ entries:
       - src/reports/utils/renderEntry.ts
       - src/reports/utils/wrapReportText.ts
       - src/reports/utils/layoutNodeBody.ts
-    why: Widths count string length, so CJK, emoji and escape sequences take other widths than counted
-    want: Aligned by terminal columns, without start time paid by runs printing plain text
+    why:
+      - Widths count string length, so CJK, emoji and escape sequences take other widths than counted
+      - Printing is synchronous and an import is not, so loading only on demand needs a way to measure without waiting
+    want: "Aligned by terminal columns: the width library loads only once a text holds a character outside printable ASCII, so runs printing plain text pay nothing"
     facts:
       - "A table with cells 日本語 and abc printed its second column out of line. Source: run of the build, 2026-12-23."
+      - "Importing fast-string-truncated-width took about 1.5 ms and its first measure 0.6 ms, uncached. Source: five Node 24 runs, 2026-12-23."
+      - "Printer.print and Reporter methods return nothing, so a caller cannot await them. Source: src/reports/ports at 8514714."
     leads:
-      - fitColumns already measures terminal columns through fast-string-truncated-width, loaded only for the status line (src read, 2026-12-23).
+      - A synchronous require loads it on demand, but likely fails in a consumer bundled into one file without its dependencies (reasoned from src, 2026-12-23).
+      - Bundling the library inside a function run on first use may meet both, untried (2026-12-23).
     created: 2026-12-23T16:03:01Z

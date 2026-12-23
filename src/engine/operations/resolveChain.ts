@@ -16,6 +16,7 @@ import { findConflicts } from "#engine/utils/findConflicts.ts";
 import { loadLazy } from "#engine/utils/loadLazy.ts";
 import { recordValues } from "#engine/utils/recordValues.ts";
 import type {
+  BrokenResolution,
   CommandMemory,
   ComposedProgram,
   RunResolution,
@@ -62,7 +63,7 @@ function agreeOptions(
  */
 function listOutside(
   resolution: Resolution,
-  resolutions: readonly Resolution[],
+  resolutions: readonly RunResolution[],
   separator: OptionDeclaration,
 ): OptionDeclaration[] {
   const given = resolutions.flatMap((other) => {
@@ -79,7 +80,7 @@ async function measureInvocation(
   args: readonly string[],
   memory: CommandMemory,
   position: number,
-): Promise<Resolution> {
+): Promise<Resolution | BrokenResolution> {
   const scope = `invocation ${position}`;
   const start = readClock();
 
@@ -91,10 +92,38 @@ async function measureInvocation(
 }
 
 /**
+ * The first of `resolutions` that broke, holding the options given to any.
+ *
+ * @pure
+ */
+function findBroken(
+  { options }: ComposedProgram,
+  resolutions: readonly (Resolution | BrokenResolution)[],
+): BrokenResolution | undefined {
+  const broken = resolutions.find((each) => each.kind === "broken");
+
+  if (broken === undefined) {
+    return;
+  }
+
+  const given = new Map(
+    resolutions.flatMap((each) => {
+      return [...each.given];
+    }),
+  );
+
+  return {
+    ...broken,
+    given,
+    values: recordValues([...options.keys()], given),
+  };
+}
+
+/**
  * Resolves each invocation `engine` splits `args` into on `separator`, from the
- * root of `composed`; the options of extensions apply to the whole run: they must
- * agree and conflict with no option given to a command. An invocation failing to
- * resolve, or one `engine` refuses, fails the chain.
+ * root of `composed`; the options of extensions apply to the whole run: they
+ * must agree and conflict with no option given to a command. An invocation that
+ * fails, or `engine` refuses, fails the chain; a broken one breaks it.
  */
 export async function resolveChain(
   composed: ComposedProgram,
@@ -116,11 +145,19 @@ export async function resolveChain(
     return resolveCommand(composed, only, { memory });
   }
 
-  const resolutions = await Promise.all(
+  const measured = await Promise.all(
     split.map((invocation, index) => {
       return measureInvocation(composed, invocation, memory, index + 1);
     }),
   );
+
+  const broken = findBroken(composed, measured);
+
+  if (broken !== undefined) {
+    return broken;
+  }
+
+  const resolutions = measured.filter((each) => each.kind !== "broken");
 
   const [first] = resolutions;
 

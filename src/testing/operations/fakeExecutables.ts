@@ -9,9 +9,19 @@ import {
 } from "#executables";
 
 /**
- * @throws {TypeError} When `answer`, given for `line`, is no answer.
+ * Hands back `answer`, given for `line`.
+ *
+ * @throws {Error} When it is missing.
+ * @throws {TypeError} When it is no answer.
  */
-function checkAnswer(answer: ExecutableAnswer, line: string): void {
+function checkAnswer(
+  answer: ExecutableAnswer | undefined,
+  line: string,
+): ExecutableAnswer {
+  if (answer === undefined) {
+    throw new Error(`No answer given for ${line}`);
+  }
+
   const { inspect } = process.getBuiltinModule("node:util");
 
   if (!isObject(answer) || isArray(answer) || answer instanceof Error) {
@@ -31,6 +41,8 @@ function checkAnswer(answer: ExecutableAnswer, line: string): void {
   if (!isString(stdout) || !isString(stderr)) {
     throw new TypeError(`The answer for ${line} has an output that is no text`);
   }
+
+  return answer;
 }
 
 // @debt a real program's failure `respond` lets through is no instance of the caller's `ExecutableError` when another copy of the library runs the caller
@@ -40,9 +52,9 @@ function checkAnswer(answer: ExecutableAnswer, line: string): void {
  * its programs are real, or answered by an enclosing one. Only `respond`
  * may call `attach`.
  *
- * @throws {Error} When `respond` gives no answer, even if `run` caught that.
- * @throws {unknown} What `run` throws, a `TypeError` from its calls for an answer
- * of the wrong shape included.
+ * @throws {Error} When `respond` gives no answer, or a `TypeError` for one of
+ * the wrong shape, even if `run` caught that.
+ * @throws {unknown} What `run` throws.
  */
 export async function fakeExecutables<Result>(
   respond: (call: ExecutableCall) => MaybePromise<ExecutableAnswer | undefined>,
@@ -50,29 +62,25 @@ export async function fakeExecutables<Result>(
 ): Promise<Result> {
   const answers = getExecutableAnswers();
   const outer = answers.getStore();
-  const unanswered = new AbortController();
+  const mistaken = new AbortController();
 
   async function answer(call: ExecutableCall): Promise<ExecutableAnswer> {
     const given = await answers.run(outer, respond, call);
 
     const line = join([call.command, ...call.args], " ");
 
-    if (given !== undefined) {
-      checkAnswer(given, line);
+    try {
+      return checkAnswer(given, line);
+    } catch (error) {
+      mistaken.abort(error);
 
-      return given;
+      throw error;
     }
-
-    const failure = new Error(`No answer given for ${line}`);
-
-    unanswered.abort(failure);
-
-    throw failure;
   }
 
   try {
     return await answers.run(answer, run);
   } finally {
-    unanswered.signal.throwIfAborted();
+    mistaken.signal.throwIfAborted();
   }
 }

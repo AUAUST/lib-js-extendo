@@ -68,3 +68,13 @@ entries:
     happened: a stray redirect in a dispatched debugger emptied /tmp/x, a file from 2026-12-19, though the brief allowed only the repository and scratch folder
     expected: each path a command writes checked against the brief before running it
     created: 2026-12-23T15:29:29Z
+  - id: IL-60fd81
+    subject: untested platform claimed without checking CI
+    happened: handoff and debugger recorded extendo as never run on Linux
+    expected: "CI workflows checked first: the suite passes on ubuntu"
+    created: 2026-12-23T16:06:51Z
+  - id: IL-000042
+    subject: files written outside the allowed folders
+    happened: a debugger's stray redirect created an empty file in the system's temporary folder and hung the command two minutes; the file is removed
+    expected: every written file in the repository or the scratchpad the brief names
+    created: 2026-12-23T16:15:00Z
