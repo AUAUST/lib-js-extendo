@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
+import { stat } from "node:fs/promises";
 
 import { noop } from "@auaust/toolkit";
 import { toError } from "@auaust/toolkit/error";
@@ -42,6 +43,34 @@ function awaitClose(child: ChildProcess): Promise<ExecutableAnswer> {
       });
     });
   });
+}
+
+/**
+ * Why a program did not start in `cwd`: `error`, unless `cwd` is no directory,
+ * which the system reports as the program missing.
+ */
+async function explainUnstarted(
+  error: Error,
+  cwd: ExecutableOptions["cwd"],
+): Promise<Error> {
+  if (cwd === undefined) {
+    return error;
+  }
+
+  const { isDirectory, cause } = await stat(cwd).then(
+    (stats) => {
+      return { isDirectory: stats.isDirectory(), cause: error };
+    },
+    (failure: unknown) => {
+      return { isDirectory: false, cause: failure };
+    },
+  );
+
+  return isDirectory
+    ? error
+    : new Error(`The working directory ${String(cwd)} is no directory`, {
+        cause,
+      });
 }
 
 /**
@@ -94,7 +123,9 @@ export async function runProcess(
   });
 
   if (child === undefined) {
-    return readAnswer(call, { unstarted: toError(error) });
+    return readAnswer(call, {
+      unstarted: await explainUnstarted(toError(error), cwd),
+    });
   }
 
   const closed = awaitClose(child);
@@ -109,11 +140,16 @@ export async function runProcess(
     ? undefined
     : attachTo(child, attach, attachment, ending);
 
-  const answer = await closed;
+  const { unstarted, ...answer } = await closed;
 
   ending.throwIfAborted();
 
-  const result = readAnswer(call, answer);
+  const result = readAnswer(
+    call,
+    unstarted === undefined
+      ? answer
+      : { unstarted: await explainUnstarted(unstarted, cwd) },
+  );
 
   await attached;
 

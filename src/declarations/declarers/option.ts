@@ -1,6 +1,7 @@
 import { assemble } from "@auaust/toolkit/array";
 import { defined, freeze } from "@auaust/toolkit/object";
 
+import { checkOption } from "#declarations/utils/checkOption.ts";
 import { deferRejections } from "#declarations/utils/deferRejections.ts";
 import { freezeInput } from "#declarations/utils/freezeInput.ts";
 import { toOptionKey } from "#declarations/utils/toOptionKey.ts";
@@ -80,6 +81,8 @@ type OptionValue<Input> =
  * given, unless it has a `default` or is `required`. Its value is keyed by its
  * name in camelCase, as `OptionKey` states.
  *
+ * @throws {TypeError} When no argument could give it: an unusable name or short
+ * flag, an unknown type or a conflict with itself.
  * @confined
  */
 export function option<const Input extends OptionInput>(
@@ -96,6 +99,8 @@ export function option(input: OptionInput): OptionDeclaration {
     choices,
     parse,
   }: Partial<StringOptionInput> = type === "string" ? input : {};
+
+  checkOption(input);
 
   return freeze({
     kind: "option",

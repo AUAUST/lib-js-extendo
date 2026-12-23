@@ -58,3 +58,13 @@ entries:
     happened: a shaping session grouped backlog entries into six fixed dispatches
     expected: each debugger given the whole list, scoping what it tackles together within its budget
     created: 2026-12-23T15:06:29Z
+  - id: IL-7f2f14
+    subject: work begun past the thoroughness limit
+    happened: wrote the run watch and find failure after the warning, their design decided but no code begun
+    expected: finishing begun work, then stopping
+    created: 2026-12-23T15:17:57Z
+  - id: IL-8e1521
+    subject: writing outside the allowed folders
+    happened: a stray redirect in a dispatched debugger emptied /tmp/x, a file from 2026-12-19, though the brief allowed only the repository and scratch folder
+    expected: each path a command writes checked against the brief before running it
+    created: 2026-12-23T15:29:29Z

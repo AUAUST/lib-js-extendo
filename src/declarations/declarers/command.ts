@@ -1,6 +1,7 @@
 import { isArray } from "@auaust/toolkit";
 import { defined, freeze } from "@auaust/toolkit/object";
 
+import { checkCommandNames } from "#declarations/utils/checkCommandNames.ts";
 import { deferRejections } from "#declarations/utils/deferRejections.ts";
 import { toSources } from "#declarations/utils/toSources.ts";
 import type {
@@ -84,6 +85,8 @@ interface CommandInput<
  * Declares a command, or a group of `subcommands` running its action when no
  * subcommand is named.
  *
+ * @throws {TypeError} When it declares neither an action nor subcommands, or
+ * routing can match no argument to one of its names.
  * @confined
  */
 // @debt an inline `action` naming two parameters or more gets each typed as the union of all, so it states their types itself or loads a typed function
@@ -139,6 +142,8 @@ export function command({
   readonly action?: unknown;
   parse?(...parameters: unknown[]): readonly unknown[];
 }): ParsingCommandDeclaration {
+  checkCommandNames([name, ...aliases]);
+
   if (
     action === undefined &&
     isArray(subcommands) &&

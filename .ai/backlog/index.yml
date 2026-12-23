@@ -22,7 +22,6 @@ commands:
     - BL-fcb255
     - BL-5c032b
     - BL-b0f4b0
-    - BL-0b4b81
     - BL-2eeaf6
     - BL-a5d4a4
     - BL-7dcd63
@@ -32,14 +31,12 @@ executables:
   entries:
     - BL-9d626a
     - BL-c72549
-    - BL-6d3646
 reports:
   purpose: "What a run reports: entries, printers, scenarios and how each output shows them."
   entries:
     - BL-3db69c
     - BL-280052
     - BL-b81a9d
-    - BL-9586b2
     - BL-7b5fa8
 structure:
   purpose: Namespaces, domains, roles, project maps and import boundaries, as engrenage.config.ts declares them.

@@ -163,16 +163,6 @@ entries:
     facts:
       - A leaf whose options source rejects, run with --silent, printed its error and exited 1 (2026-12-23, run of src).
     created: 2026-12-23T13:24:48Z
-  - id: BL-0b4b81
-    title: Contradictory declarations are accepted, or fail without naming their author mistake
-    sites:
-      - src/engine/utils/indexOptions.ts
-      - src/declarations/declarers
-    why: A variadic argument before another gives one value twice; an option named --foo can never be given
-    want: "Each fails naming its command: such arguments, a required argument after an optional one, unusable option or command names, unknown types, long short flags, an option conflicting with itself"
-    facts:
-      - Arguments v variadic then w, given a b, called the action with [a,b] and b, exit 0 (dist probe, 2026-12-23).
-    created: 2026-12-23T14:41:33Z
   - id: BL-2eeaf6
     title: A program whose root forwards its arguments cannot receive --next
     sites:
@@ -201,6 +191,8 @@ entries:
       - src/executables
     why: The debugger of 2026-12-23 stopped at its limit before them
     want: "Probed: directorySource, two library copies in one process, terminal resizing, large tables, fakeExecutables misuse, extension pairs, bundled consumers, Linux and Windows"
+    leads:
+      - directorySource given directories of a wrong shape fails as "e.map is not a function", naming no field (dist probe, 2026-12-23).
     created: 2026-12-23T14:50:53Z
   - id: BL-2f4fbe
     title: A first run costs about 12 ms over console.log, a second in the same process 0.8 ms

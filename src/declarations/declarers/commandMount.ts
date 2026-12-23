@@ -1,5 +1,6 @@
 import { defined, freeze } from "@auaust/toolkit/object";
 
+import { checkCommandNames } from "#declarations/utils/checkCommandNames.ts";
 import { deferRejections } from "#declarations/utils/deferRejections.ts";
 import type {
   Annotation,
@@ -12,6 +13,7 @@ import type {
  * Declares a subcommand loading its declaration only once routing matches its
  * names or its whole group loads, mounted under those names.
  *
+ * @throws {TypeError} When routing can match no argument to one of its names.
  * @confined
  */
 export function commandMount({
@@ -48,6 +50,8 @@ export function commandMount({
    */
   load: Lazy<CommandDeclaration>;
 }): CommandMount {
+  checkCommandNames([name, ...aliases]);
+
   return freeze({
     kind: "mount",
     name,

@@ -51,4 +51,19 @@ describe("createConsoleReporter", () => {
 
     expect(stderr()).toBe("progress\nstack\n");
   });
+
+  test("refuses what is neither text nor an entry, keeping an error as the cause", () => {
+    const reporter = createConsoleReporter();
+    const lost = new Error("boo");
+
+    expect(() => {
+      // @ts-expect-error an error is no report
+      reporter.error(lost);
+    }).toThrow(expect.objectContaining({ cause: lost }));
+
+    expect(() => {
+      // @ts-expect-error undefined is no report
+      reporter.error(undefined);
+    }).toThrow("A report takes text or an entry, not undefined");
+  });
 });

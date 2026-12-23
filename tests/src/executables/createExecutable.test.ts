@@ -179,6 +179,15 @@ describe("createExecutable", () => {
     });
   });
 
+  test("names a working directory that is none, not the program", async () => {
+    for (const cwd of ["/extendo-missing", process.execPath]) {
+      await expect(node(["0"], { cwd })).rejects.toMatchObject({
+        reason: "unstarted",
+        cause: { message: `The working directory ${cwd} is no directory` },
+      });
+    }
+  });
+
   test("rejects with an abort's reason once the program has closed", async () => {
     const controller = new AbortController();
     const reason = new Error("stopped");

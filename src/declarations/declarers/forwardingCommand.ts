@@ -1,5 +1,6 @@
 import { defined, freeze } from "@auaust/toolkit/object";
 
+import { checkCommandNames } from "#declarations/utils/checkCommandNames.ts";
 import { deferRejections } from "#declarations/utils/deferRejections.ts";
 import type {
   Annotation,
@@ -13,6 +14,7 @@ import type {
  * to `action`, as they come, such as one forwarding them to another program; it
  * takes no run options of its own.
  *
+ * @throws {TypeError} When routing can match no argument to one of its names.
  * @confined
  */
 export function forwardingCommand({
@@ -44,6 +46,8 @@ export function forwardingCommand({
    */
   action: CommandAction<[args: readonly string[]]>;
 }): ForwardingCommandDeclaration {
+  checkCommandNames([name, ...aliases]);
+
   return freeze({
     kind: "forwarding",
     name,

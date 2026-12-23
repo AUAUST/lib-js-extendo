@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import {
   argument,
   command,
+  commandMount,
   CommandUsageError,
   forwardingCommand,
   option,
@@ -220,6 +221,92 @@ describe("command", () => {
     );
 
     expect(action).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    {
+      placed: "after a variadic one",
+      declared: [
+        argument({ name: "files", variadic: true }),
+        argument({ name: "target" }),
+      ],
+      message: "The leaf command declares the 'target' argument after the variadic 'files', which takes every value left",
+    },
+    {
+      placed: "required after an optional one",
+      declared: [
+        argument({ name: "source", optional: true }),
+        argument({ name: "target" }),
+      ],
+      message: "The leaf command declares the required 'target' argument after the optional 'source', which could never be omitted",
+    },
+  ])("rejects an argument $placed", async ({ declared, message }) => {
+    const action = vi.fn();
+
+    const leaf = command({
+      name: "leaf",
+      arguments: () => declared,
+      action,
+    });
+
+    await expect(run(leaf, "leaf", "a", "b")).rejects.toThrow(
+      new TypeError(message),
+    );
+
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  test.each(["", "-leaf"])("rejects the unusable name '%s'", (name) => {
+    function action() {}
+
+    const message = `A command is named "${name}"`;
+
+    expect(() => command({ name, action })).toThrow(message);
+
+    expect(() => {
+      return command({
+        name: "leaf",
+        aliases: [name],
+        action,
+      });
+    }).toThrow(message);
+
+    expect(() => forwardingCommand({ name, action })).toThrow(message);
+
+    expect(() => {
+      return commandMount({
+        name,
+        origin: "leaf.ts",
+        load: () => command({ name: "leaf", action }),
+      });
+    }).toThrow(message);
+  });
+
+  test("rejects an option no argument could give", () => {
+    expect(() => option({ name: "--foo", type: "string" })).toThrow(
+      'An option is named "--foo"',
+    );
+
+    expect(() => {
+      // @ts-expect-error a number is no option type
+      return option({ name: "foo", type: "number" });
+    }).toThrow('The --foo option has the type "number"');
+
+    expect(() => {
+      return option({
+        name: "foo",
+        type: "boolean",
+        short: "fo",
+      });
+    }).toThrow('The --foo option has the short flag "fo"');
+
+    expect(() => {
+      return option({
+        name: "foo",
+        type: "boolean",
+        conflicts: ["foo"],
+      });
+    }).toThrow("The --foo option conflicts with itself");
   });
 
   test("never starts an action whose run was aborted while it loaded", async () => {
