@@ -10,6 +10,7 @@ import {
   styled,
   tableEntry,
   treeEntry,
+  type Printer,
   type ReportEntry,
 } from "#reports";
 import { createRichPrinter } from "#reports/adapters/createRichPrinter.ts";
@@ -62,6 +63,18 @@ function stubColors(colored: boolean) {
   vi.stubEnv("NO_COLOR", colored ? undefined : "1");
 }
 
+function printWith(printer: Printer, entry: ReportEntry): string {
+  const { stdout } = captureStreams();
+
+  printer.print(entry, "log");
+
+  return stdout();
+}
+
+function printPlain(printer: Printer, entry: ReportEntry): string {
+  return stripVTControlCharacters(printWith(printer, entry));
+}
+
 function parseLines(printed: string): unknown[] {
   return printed
     .trimEnd()
@@ -92,11 +105,9 @@ test.each([
     printed: '{"report":"log","kind":"list","items":["a","b"]}\n',
   },
 ])("the $name printer prints a list's items", ({ printer, printed }) => {
-  const { stdout } = captureStreams();
-
-  printer.print(listEntry(["a", [styled("path", "b")]]), "log");
-
-  expect(stripVTControlCharacters(stdout())).toBe(printed);
+  expect(printPlain(printer, listEntry(["a", [styled("path", "b")]]))).toBe(
+    printed,
+  );
 });
 
 describe.each([
@@ -122,11 +133,7 @@ describe.each([
   "the $name printer given a newer copy's reports",
   ({ printer, printed, unread }) => {
     function print(entry: object): string {
-      const { stdout } = captureStreams();
-
-      printer.print(entry as ReportEntry, "log");
-
-      return stripVTControlCharacters(stdout());
+      return printPlain(printer, entry as ReportEntry);
     }
 
     test("prints the text of an entry whose kind it does not know", () => {
@@ -153,46 +160,25 @@ describe("a line stating every fact", () => {
   });
 
   test("reads plain in the dense printer", () => {
-    const { stdout } = captureStreams();
+    const printed = printWith(densePrinter, entry);
 
-    densePrinter.print(entry, "log");
-
-    expect(stdout()).toBe("a.json: Ada removed 12 files\n  do x\n");
+    expect(printed).toBe("a.json: Ada removed 12 files\n  do x\n");
   });
 
   test("styles its subject and mutes its detail in the rich printer", () => {
     stubColors(true);
 
-    const { stdout } = captureStreams();
+    const printed = printWith(createRichPrinter(), entry);
 
-    createRichPrinter().print(entry, "log");
-
-    expect(stdout()).toBe(
+    expect(printed).toBe(
       "\n \u001B[36ma.json\u001B[39m: \u001B[35mAda\u001B[39m removed \u001B[2m12 files\u001B[22m\n   do x\n",
     );
   });
 
-  test("prints null in the JSON printer for data JSON has no form for", () => {
-    const { stdout } = captureStreams();
-
-    jsonPrinter.print(
-      {
-        kind: "data",
-        value: vi.fn(),
-        entries: [],
-      },
-      "log",
-    );
-
-    expect(stdout()).toBe("null\n");
-  });
-
   test("keeps each fact a field of its own in the JSON printer", () => {
-    const { stdout } = captureStreams();
+    const printed = printWith(jsonPrinter, entry);
 
-    jsonPrinter.print(entry, "log");
-
-    expect(JSON.parse(stdout())).toStrictEqual({
+    expect(JSON.parse(printed)).toStrictEqual({
       report: "log",
       kind: "line",
       text: "removed",
@@ -205,6 +191,16 @@ describe("a line stating every fact", () => {
 });
 
 describe("jsonPrinter", () => {
+  test("prints null in the JSON printer for data JSON has no form for", () => {
+    const printed = printWith(jsonPrinter, {
+      kind: "data",
+      value: vi.fn(),
+      entries: [],
+    });
+
+    expect(printed).toBe("null\n");
+  });
+
   test("prints a data entry as its value and other entries as their fields", () => {
     const { stdout, stderr } = captureStreams();
 
@@ -276,11 +272,9 @@ describe("jsonPrinter", () => {
   });
 
   test("prints each field but those for people as a child node", () => {
-    const { stdout } = captureStreams();
+    const printed = printWith(jsonPrinter, treeEntry([fieldNodes[1]]));
 
-    jsonPrinter.print(treeEntry([fieldNodes[1]]), "log");
-
-    expect(JSON.parse(stdout())).toStrictEqual({
+    expect(JSON.parse(printed)).toStrictEqual({
       report: "log",
       kind: "tree",
       compact: false,
@@ -298,9 +292,8 @@ describe("createRichPrinter", () => {
   test("lays out fields as an aligned body, content wrapped before reference, entries spaced apart", () => {
     stubTerminal(40);
 
-    const { stdout } = captureStreams();
-
-    createRichPrinter().print(
+    const printed = printPlain(
+      createRichPrinter(),
       treeEntry(
         [
           {
@@ -313,10 +306,9 @@ describe("createRichPrinter", () => {
           compact: true,
         },
       ),
-      "log",
     );
 
-    expect(stripVTControlCharacters(stdout())).toBe(
+    expect(printed).toBe(
       [
         "",
         "  backlog ",
@@ -336,9 +328,8 @@ describe("createRichPrinter", () => {
   });
 
   test("spaces a node whose body prints nothing as one without a body", () => {
-    const { stdout } = captureStreams();
-
-    createRichPrinter().print(
+    const printed = printPlain(
+      createRichPrinter(),
       treeEntry([
         {
           label: "plain",
@@ -365,10 +356,9 @@ describe("createRichPrinter", () => {
           children: [],
         },
       ]),
-      "log",
     );
 
-    expect(stripVTControlCharacters(stdout())).toBe(
+    expect(printed).toBe(
       ["", " plain", " machine", " empty", " last", ""].join("\n"),
     );
   });
@@ -376,9 +366,8 @@ describe("createRichPrinter", () => {
   test("prints a data entry's entries for people, a heading's tag as its badge and a body's text after its fields, trunked toward children", () => {
     stubTerminal(40);
 
-    const { stdout } = captureStreams();
-
-    createRichPrinter().print(
+    const printed = printPlain(
+      createRichPrinter(),
       dataEntry(null, [lineEntry("for agents")], {
         person: [
           treeEntry([
@@ -416,10 +405,9 @@ describe("createRichPrinter", () => {
           ]),
         ],
       }),
-      "log",
     );
 
-    expect(stripVTControlCharacters(stdout())).toBe(
+    expect(printed).toBe(
       [
         "",
         "  cmd  Does things.",
@@ -438,9 +426,8 @@ describe("createRichPrinter", () => {
   test("paints code spans in content with the accent, titles bold and names dim", () => {
     stubColors(true);
 
-    const { stdout } = captureStreams();
-
-    createRichPrinter().print(
+    const printed = printWith(
+      createRichPrinter(),
       treeEntry([
         {
           tag: "T-1",
@@ -455,10 +442,9 @@ describe("createRichPrinter", () => {
           children: [],
         },
       ]),
-      "log",
     );
 
-    expect(stdout()).toBe(
+    expect(printed).toBe(
       "\n \u001B[1m\u001B[100m\u001B[97m T-1 \u001B[39m\u001B[49m\u001B[22m \u001B[1mTitle\u001B[22m\n \u001B[2m \u001B[22m  \u001B[2mwhy\u001B[22m  a \u001B[36mb\u001B[39m\n",
     );
   });
@@ -518,9 +504,8 @@ describe("createRichPrinter", () => {
   test("branches every tree level, headings and tags aligned with their children", () => {
     stubColors(false);
 
-    const { stdout } = captureStreams();
-
-    createRichPrinter().print(
+    const printed = printPlain(
+      createRichPrinter(),
       treeEntry(
         [
           {
@@ -560,10 +545,9 @@ describe("createRichPrinter", () => {
           compact: true,
         },
       ),
-      "log",
     );
 
-    expect(stripVTControlCharacters(stdout())).toBe(
+    expect(printed).toBe(
       [
         "",
         "  backlog ",
@@ -585,9 +569,8 @@ describe("createRichPrinter", () => {
   test("deepens human trees two columns per level, without rules", () => {
     stubColors(false);
 
-    const { stdout } = captureStreams();
-
-    createRichPrinter().print(
+    const printed = printWith(
+      createRichPrinter(),
       treeEntry([
         {
           label: "root",
@@ -603,10 +586,9 @@ describe("createRichPrinter", () => {
           ],
         },
       ]),
-      "log",
     );
 
-    expect(stdout()).toBe(
+    expect(printed).toBe(
       ["", " root", " ├ a", " │ └ b", " └ c", ""].join("\n"),
     );
   });
@@ -647,6 +629,7 @@ describe("text wider than its character count", () => {
       { cells: ["\u001B[31mred\u001B[39m", "|"] },
       { cells: ["👩‍💻", "|"] },
       { cells: ["café", "|"] },
+      { cells: ["한글".normalize("NFD"), "|"] },
     ],
   });
 
@@ -654,25 +637,23 @@ describe("text wider than its character count", () => {
     { name: "dense", printer: densePrinter },
     { name: "rich", printer: createRichPrinter() },
   ])("aligns a table's columns with the $name printer", ({ printer }) => {
-    const { stdout } = captureStreams();
+    const printed = printPlain(printer, wide);
 
-    printer.print(wide, "log");
-
-    expect(stripVTControlCharacters(stdout()).trim().split(/\n ?/u)).toEqual([
+    expect(printed.trim().split(/\n ?/u)).toEqual([
       "日本語  |",
       "abc     |",
       "red     |",
       "👩‍💻      |",
       "café    |",
+      `${"한글".normalize("NFD")}    |`,
     ]);
   });
 
   test("aligns fields and wraps by terminal columns", () => {
     stubTerminal(20);
 
-    const { stdout } = captureStreams();
-
-    createRichPrinter().print(
+    const printed = printPlain(
+      createRichPrinter(),
       treeEntry([
         {
           label: "",
@@ -691,19 +672,15 @@ describe("text wider than its character count", () => {
           children: [],
         },
       ]),
-      "log",
     );
 
-    expect(stripVTControlCharacters(stdout())).toContain(
-      "日本  日本 日本\n         日本\n   abcd  ab",
-    );
+    expect(printed).toContain("日本  日本 日本\n         日本\n   abcd  ab");
   });
 });
 
 test("the rich printer aligns a table's times as it words them", () => {
-  const { stdout } = captureStreams();
-
-  createRichPrinter().print(
+  const printed = printPlain(
+    createRichPrinter(),
     tableEntry({
       columns: [{ align: "start" }, { align: "start" }],
       rows: [
@@ -711,13 +688,9 @@ test("the rich printer aligns a table's times as it words them", () => {
         { cells: ["abc", "|"] },
       ],
     }),
-    "log",
   );
 
-  const [
-    first = "",
-    second = "",
-  ] = stripVTControlCharacters(stdout()).trim().split(/\n ?/u);
+  const [first = "", second = ""] = printed.trim().split(/\n ?/u);
 
   expect(first.indexOf("|")).toBe(second.indexOf("|"));
 });
@@ -725,9 +698,8 @@ test("the rich printer aligns a table's times as it words them", () => {
 test("the rich printer wraps nothing in a terminal stating no size", () => {
   stubTerminal(0);
 
-  const { stdout } = captureStreams();
-
-  createRichPrinter().print(
+  const printed = printPlain(
+    createRichPrinter(),
     treeEntry([
       {
         label: "a",
@@ -735,8 +707,7 @@ test("the rich printer wraps nothing in a terminal stating no size", () => {
         children: [],
       },
     ]),
-    "log",
   );
 
-  expect(stripVTControlCharacters(stdout())).toContain("one two three");
+  expect(printed).toContain("one two three");
 });

@@ -22,6 +22,7 @@ export function measureColumns(text: string): number {
   }
 
   const spaced = text
+    .normalize("NFC")
     .replaceAll(new RegExp(escapeSequence, "gv"), "")
     .replaceAll("\t", "        ")
     .replaceAll(new RegExp(emoji, "gv"), "  ")
