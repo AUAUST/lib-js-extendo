@@ -5,7 +5,7 @@ import { defaultDetectors } from "#scenarios/operations/defaultDetectors.ts";
 import { defaultScenarios } from "#scenarios/operations/defaultScenarios.ts";
 import { detectScenario } from "#scenarios/operations/detectScenario.ts";
 import { loadScenarioPrinter } from "#scenarios/operations/loadScenarioPrinter.ts";
-import type { Output } from "#scenarios/ports";
+import type { OpenOutput, Output } from "#scenarios/ports";
 import type { ScenarioSelection } from "#scenarios/types";
 
 /**
@@ -25,17 +25,19 @@ export function scenarioOutput({
     }) {
       const printer = await loadScenarioPrinter(scenario, scenarios);
 
+      function fork(request: Parameters<OpenOutput["fork"]>[0]) {
+        return createTimedReporter(printer, {
+          verbosity,
+          readStart: request.readStart,
+        });
+      }
+
       return {
-        reporter: createTimedReporter(printer, { verbosity, readStart }),
+        reporter: fork({ readStart }),
         print(entry, kind) {
           printer.print(entry, kind);
         },
-        fork({ readStart: readForkStart }) {
-          return createTimedReporter(printer, {
-            verbosity,
-            readStart: readForkStart,
-          });
-        },
+        fork,
         finish() {
           printer.finish?.();
         },

@@ -2,8 +2,8 @@ import { join } from "@auaust/toolkit/array";
 import { keys } from "@auaust/toolkit/object";
 
 import { runProgram } from "#defaults";
-import { createTimedReporter, renderDenseEntry, type Printer } from "#reports";
-import { defaultScenarios, type Output } from "#scenarios";
+import { renderDenseEntry, type Printer } from "#reports";
+import { defaultScenarios, scenarioOutput, type Output } from "#scenarios";
 import { processCaptures } from "#testing/services/processCaptures.ts";
 import type { ProgramDeclaration } from "#declarations";
 import type {
@@ -51,25 +51,21 @@ export async function captureProgram(
     },
   };
 
+  const { open } = scenarioOutput({
+    scenarios: { captured: () => printer },
+    detectors: [() => "captured"],
+  });
+
   const output: Output = {
     scenarios: keys(defaultScenarios),
     open({ verbosity, readStart }) {
-      function report(start: () => number) {
-        return createTimedReporter(printer, {
-          verbosity() {
-            const set = verbosity();
+      return open({
+        verbosity() {
+          const set = verbosity();
 
-            return set === "default" ? unset : set;
-          },
-          readStart: start,
-        });
-      }
-
-      return Promise.resolve({
-        reporter: report(readStart),
-        print: printer.print,
-        fork: (request) => report(request.readStart),
-        finish() {},
+          return set === "default" ? unset : set;
+        },
+        readStart,
       });
     },
   };

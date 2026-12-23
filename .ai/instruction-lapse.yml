@@ -48,3 +48,8 @@ entries:
     happened: a debugger ran gh issue view, refused by the hook
     expected: pnpm metalbrain planning issue read
     created: 2026-12-22T21:19:56Z
+  - id: IL-518e02
+    subject: reading past the thoroughness limit
+    happened: a merger loaded a whole project in a few batches, passing the limit twice over before the first warning reached it
+    expected: reading in portions, stopping at the ceiling with the rest named
+    created: 2026-12-23T14:49:20Z

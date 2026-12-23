@@ -8,7 +8,6 @@ import {
   type ExtensionDeclaration,
   type ExtensionSplit,
   type OptionDeclaration,
-  type ParsingCommandDeclaration,
   type ProgramDeclaration,
 } from "#declarations";
 import { reservedKey } from "#engine/constants";
@@ -21,29 +20,9 @@ import type {
   ReservedSource,
   ResolutionSettings,
 } from "#engine/types";
-import type { Output } from "#scenarios";
-
-function toGroup(
-  { name, options, commands }: ExtensionDeclaration,
-  output: Pick<Output, "scenarios">,
-): ParsingCommandDeclaration {
-  return freeze({
-    kind: "parsing",
-    name: `${name} extension`,
-    aliases: freeze([]),
-    annotations: freeze([]),
-    arguments: freeze([]),
-    options: freeze(
-      options.map((source) => {
-        return isFunction(source) ? () => source(output) : source;
-      }),
-    ),
-    subcommands: commands,
-  });
-}
 
 /**
- * Records in `owners` the names `group` declares or mounts, their declarer
+ * Records in `owners` the names `commands` declare or mount, their declarer
  * being `declarer`.
  *
  * @throws {TypeError} When another declarer holds one of them.
@@ -51,12 +30,10 @@ function toGroup(
  */
 function claimNames(
   owners: Map<string, string>,
-  group: ParsingCommandDeclaration,
+  commands: ExtensionDeclaration["commands"],
   declarer: string,
 ): void {
-  for (const name of group.subcommands
-    .filter(isCommandEntry)
-    .flatMap(listNames)) {
+  for (const name of commands.filter(isCommandEntry).flatMap(listNames)) {
     const owner = owners.get(name) ?? declarer;
 
     if (owner !== declarer) {
@@ -137,13 +114,24 @@ async function compose(
   const owners = new Map<string, string>();
 
   if (root.kind === "parsing") {
-    claimNames(owners, root, `${root.name} program`);
+    claimNames(owners, root.subcommands, `${root.name} program`);
   }
 
   for (const extension of extensions) {
-    const group = toGroup(extension, output);
+    const label = `${extension.name} extension`;
+    const { commands } = extension;
 
-    const loaded = await loadDeclarations(reader, group, freeze([]));
+    const loaded = await loadDeclarations(
+      reader,
+      {
+        name: label,
+        arguments: [],
+        options: extension.options.map((source) => {
+          return isFunction(source) ? () => source(output) : source;
+        }),
+      },
+      [],
+    );
 
     if (loaded.failures.options.length > 0) {
       throw loaded.failures.options[0];
@@ -157,15 +145,15 @@ async function compose(
       separators,
     });
 
-    if (group.subcommands.length === 0) {
+    if (commands.length === 0) {
       continue;
     }
 
-    claimNames(owners, group, group.name);
+    claimNames(owners, commands, label);
 
     sources.push(
       freeze<ReservedSource>({
-        ...commandSource({ commands: group.subcommands, label: group.name }),
+        ...commandSource({ commands, label }),
         [reservedKey]: true,
       }),
     );

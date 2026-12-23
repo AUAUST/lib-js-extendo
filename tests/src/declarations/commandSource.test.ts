@@ -160,6 +160,29 @@ describe("command loaders", () => {
     expect(rerun.exitCode).toBe(0);
   });
 
+  test("fails --help on a name a shadowable source provides twice, around a source it nests", async () => {
+    const { output, exitCode } = await run(
+      [
+        commandSource({
+          label: "scripts",
+          shadowable: true,
+          commands: [
+            createCommand("x"),
+            commandSource({ commands: createCommand("y") }),
+            createCommand("x"),
+          ],
+        }),
+      ],
+      "--help",
+    );
+
+    expect(output).toContain(
+      "The 'x' command in 'program' comes twice from the scripts loader",
+    );
+
+    expect(exitCode).toBe(1);
+  });
+
   test("lists a name a shadowable source provides once, from the earlier subcommand", async () => {
     const shadowable = vi.fn<
       () => Promise<readonly CommandDeclaration[] | CommandSource>

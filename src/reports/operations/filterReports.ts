@@ -1,5 +1,4 @@
-import { reportLevels } from "#reports/constants";
-import { isReportShown } from "#reports/utils/isReportShown.ts";
+import { reportLevels, verbosityLevels } from "#reports/constants";
 import type { ProgressEntry } from "#entries";
 import type { Printer } from "#reports/ports";
 import type { Verbosity } from "#reports/types";
@@ -16,7 +15,9 @@ export function filterReports(
   verbosity: () => Verbosity,
 ): Printer {
   function print(...[entry, kind]: Parameters<Printer["print"]>) {
-    if (isReportShown(reportLevels[kind], verbosity())) {
+    const shown = verbosityLevels.indexOf(verbosity());
+
+    if (verbosityLevels.indexOf(reportLevels[kind]) <= shown) {
       printer.print(entry, kind);
     }
   }

@@ -1,8 +1,10 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 
+import { includes } from "@auaust/toolkit/array";
+import { entries, get } from "@auaust/toolkit/object";
+
 import { pathExists } from "#discovery/operations/pathExists.ts";
-import { isMissingError } from "#discovery/utils/isMissingError.ts";
 import type {
   Directories,
   Directory,
@@ -16,7 +18,7 @@ async function listNames(directory: Directory): Promise<readonly string[]> {
 
     return names.toSorted();
   } catch (error) {
-    if (isMissingError(error)) {
+    if (includes(["ENOENT", "ENOTDIR"], get(error, "code"))) {
       return [];
     }
 
@@ -29,28 +31,16 @@ async function findProgram(
   name: string,
   { entry, executable }: { entry: File; executable: File | undefined },
 ): Promise<ListedProgram | undefined> {
-  const entryFile = join(directory, name, entry);
+  for (const [kind, module] of entries({ entry, executable })) {
+    const file = module && join(directory, name, module);
 
-  if (await pathExists(entryFile)) {
-    return {
-      name,
-      file: entryFile,
-      kind: "entry",
-    };
-  }
-
-  if (executable === undefined) {
-    return;
-  }
-
-  const executableFile = join(directory, name, executable);
-
-  if (await pathExists(executableFile)) {
-    return {
-      name,
-      file: executableFile,
-      kind: "executable",
-    };
+    if (file !== undefined && (await pathExists(file))) {
+      return {
+        name,
+        file,
+        kind,
+      };
+    }
   }
 }
 

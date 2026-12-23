@@ -2,66 +2,74 @@ import { join } from "@auaust/toolkit/array";
 
 import { listNames } from "#engine/utils/listNames.ts";
 import type { CommandPath } from "#declarations";
-import type { ProvidedEntry, ProvidedSource } from "#engine/types";
+import type { Origin, ProvidedStep } from "#engine/types";
+
+interface Owner {
+  readonly origin: Origin;
+  readonly label: string;
+}
 
 /**
- * Checks that no two of `sources`, provided in order by the group at `path`,
- * provide one name, unless the later one is shadowable.
+ * @throws {TypeError} When `later` may not provide what `earlier` does.
+ */
+function checkRepeat(earlier: Owner, later: Owner, described: string): void {
+  if (earlier.origin !== later.origin && later.origin.shadowable) {
+    return;
+  }
+
+  throw new TypeError(
+    earlier.origin === later.origin && earlier.label === later.label
+      ? `${described} comes twice from ${later.label}`
+      : `${described} comes from both ${earlier.label} and ${later.label}`,
+  );
+}
+
+/**
+ * Checks that no two origins of `steps`, provided in order by the group at
+ * `path`, provide one name, unless the later one is shadowable.
  *
- * @returns The entries each name leads to, earlier sources winning.
- * @throws {TypeError} When two sources provide one name, the later not shadowable,
- * or one source provides a name twice.
+ * @returns The entries each name leads to, earlier origins winning.
+ * @throws {TypeError} When two origins provide one name, the later not shadowable,
+ * or one origin provides a name twice.
  * @pure
  */
 export function mergeCommandSources(
-  sources: readonly ProvidedSource[],
+  steps: readonly ProvidedStep[],
   path: CommandPath,
-): readonly ProvidedEntry[] {
-  const owners = new Map<
-    string,
-    { readonly source: ProvidedSource; readonly label: string }
-  >();
-
-  const merged: ProvidedEntry[] = [];
+): readonly ProvidedStep[] {
+  const owners = new Map<string, Owner>();
+  const merged: ProvidedStep[] = [];
   const group = join(path, " ");
 
-  for (const source of sources) {
-    for (const provided of source.entries) {
-      const names = listNames(provided.entry);
+  for (const step of steps) {
+    const { entry, origin } = step;
 
-      const taken = names.filter((name) => {
-        const owner = owners.get(name);
+    const provider: Owner = {
+      origin,
+      label: entry.kind === "mount" ? entry.origin : origin.label,
+    };
 
-        if (owner?.source === source && owner.label === provided.label) {
-          throw new TypeError(
-            `The '${name}' command in '${group}' comes twice from ${provided.label}`,
-          );
-        }
+    const names = listNames(entry);
 
-        if (
-          owner !== undefined &&
-          (owner.source === source || !source.shadowable)
-        ) {
-          throw new TypeError(
-            `The '${name}' command in '${group}' comes from both ${owner.label} and ${provided.label}`,
-          );
-        }
+    for (const name of names) {
+      const owner = owners.get(name);
 
-        return owner !== undefined;
-      });
-
-      if (taken.includes(provided.entry.name)) {
-        continue;
+      if (owner !== undefined) {
+        checkRepeat(owner, provider, `The '${name}' command in '${group}'`);
       }
-
-      for (const name of names) {
-        if (!owners.has(name)) {
-          owners.set(name, { source, label: provided.label });
-        }
-      }
-
-      merged.push(provided);
     }
+
+    if (owners.has(entry.name)) {
+      continue;
+    }
+
+    for (const name of names) {
+      if (!owners.has(name)) {
+        owners.set(name, provider);
+      }
+    }
+
+    merged.push(step);
   }
 
   return merged;

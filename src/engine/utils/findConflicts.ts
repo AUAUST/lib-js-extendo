@@ -1,6 +1,5 @@
-import { conflictingOptions } from "#engine/utils/conflictingOptions.ts";
+import { CommandUsageError, type OptionDeclaration } from "#declarations";
 import { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
-import type { CommandUsageError, OptionDeclaration } from "#declarations";
 
 /**
  * The usage error of each of `options` given with one of `others`, where either
@@ -21,9 +20,8 @@ export function findConflicts(
     });
 
     return conflicting.map((other) => {
-      return conflictingOptions(
-        describeOptionFlags(option),
-        describeOptionFlags(other),
+      return new CommandUsageError(
+        `option '${describeOptionFlags(option)}' cannot be used with option '${describeOptionFlags(other)}'`,
       );
     });
   });

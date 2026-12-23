@@ -20,7 +20,7 @@ function isArgument(value: unknown): value is ArgumentDeclaration {
 
 async function gather<Declared>(
   reader: SourceReader,
-  { name }: ParsingCommandDeclaration,
+  { name }: Pick<ParsingCommandDeclaration, "name">,
   sources: readonly unknown[],
   path: CommandPath,
   isDeclared: (value: unknown) => value is Declared,
@@ -53,7 +53,10 @@ async function gather<Declared>(
  */
 export async function loadDeclarations(
   reader: SourceReader,
-  declaration: ParsingCommandDeclaration,
+  declaration: Pick<
+    ParsingCommandDeclaration,
+    "name" | "options" | "arguments"
+  >,
   path: CommandPath,
 ): Promise<LoadedDeclarations> {
   const [options, declared] = await Promise.all([

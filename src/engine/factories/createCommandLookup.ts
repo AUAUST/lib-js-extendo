@@ -18,14 +18,7 @@ import type {
   SubcommandMatch,
   UnavailableCommand,
 } from "#declarations";
-import type {
-  CommandMemory,
-  LoadTracker,
-  Origin,
-  ProvidedEntry,
-  ProvidedSource,
-  Step,
-} from "#engine/types";
+import type { CommandMemory, LoadTracker } from "#engine/types";
 
 type DeclaredEntry =
   | { readonly kind: "available"; readonly command: CommandDeclaration }
@@ -68,46 +61,6 @@ async function loadMount(
     aliases: mount.aliases,
     annotations: freeze([...loaded.annotations, ...mount.annotations]),
   });
-}
-
-/**
- * Groups consecutive `steps` of one origin into the sources to merge.
- *
- * @pure
- */
-function provideSteps(steps: readonly Step[]): ProvidedSource[] {
-  const sources: {
-    readonly origin: Origin;
-    readonly shadowable: boolean;
-    readonly entries: ProvidedEntry[];
-  }[] = [];
-
-  for (const step of steps) {
-    if (step.kind === "failure") {
-      continue;
-    }
-
-    const { entry, origin } = step;
-    const last = sources.at(-1);
-
-    const provided: ProvidedEntry = {
-      entry,
-      label: entry.kind === "mount" ? entry.origin : origin.label,
-      reserved: origin.reserved,
-    };
-
-    if (last?.origin === origin) {
-      last.entries.push(provided);
-    } else {
-      sources.push({
-        origin,
-        shadowable: origin.shadowable,
-        entries: [provided],
-      });
-    }
-  }
-
-  return sources;
 }
 
 /**
@@ -240,16 +193,15 @@ export function createCommandLookup(
   ): Promise<SubcommandListing> {
     const steps = await listSteps(group, path);
 
-    const [reserved, others] = partition(steps, (step) => {
-      return step.kind === "entry" && step.origin.reserved;
-    });
-
-    const merged = mergeCommandSources(
-      provideSteps([...reserved, ...others]),
-      path,
+    const [reserved, others] = partition(
+      steps.filter((step) => step.kind === "entry"),
+      ({ origin }) => origin.reserved,
     );
 
-    const [last, first] = partition(merged, (provided) => provided.reserved);
+    const [last, first] = partition(
+      mergeCommandSources([...reserved, ...others], path),
+      ({ origin }) => origin.reserved,
+    );
 
     const declared = splitSettled(
       await Promise.allSettled(
