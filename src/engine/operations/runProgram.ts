@@ -1,22 +1,20 @@
 import { interruptedExitCode } from "#engine/constants";
-import { createProgramInspector } from "#engine/factories/createProgramInspector.ts";
+import { createDeferrals } from "#engine/factories/createDeferrals.ts";
 import { createRun } from "#engine/factories/createRun.ts";
 import { createRunOutput } from "#engine/factories/createRunOutput.ts";
 import { createRunVerbosity } from "#engine/factories/createRunVerbosity.ts";
 import { applySets } from "#engine/operations/applySets.ts";
 import { applyWraps } from "#engine/operations/applyWraps.ts";
-import { composeProgram } from "#engine/operations/composeProgram.ts";
-import { describeError } from "#engine/operations/describeError.ts";
 import { dropClosedOutput } from "#engine/operations/dropClosedOutput.ts";
-import { executeResolution } from "#engine/operations/executeResolution.ts";
+import { executeRun } from "#engine/operations/executeRun.ts";
+import { inspectProgram } from "#engine/operations/inspectProgram.ts";
 import { isDebugEnvironment } from "#engine/operations/isDebugEnvironment.ts";
 import { listenForAborts } from "#engine/operations/listenForAborts.ts";
 import { measureStartup } from "#engine/operations/measureStartup.ts";
-import { readCommandMemory } from "#engine/operations/readCommandMemory.ts";
-import { reportErrorStack } from "#engine/operations/reportErrorStack.ts";
+import { reportAbort } from "#engine/operations/reportAbort.ts";
 import { reportRunFailure } from "#engine/operations/reportRunFailure.ts";
 import { resolveRun } from "#engine/operations/resolveRun.ts";
-import { withRunContext } from "#engine/operations/withRunContext.ts";
+import { runStep } from "#engine/operations/runStep.ts";
 import { isFailingExitCode } from "#engine/utils/isFailingExitCode.ts";
 import { toDebugVariable } from "#engine/utils/toDebugVariable.ts";
 import type {
@@ -70,12 +68,25 @@ export async function runProgram(
   const runOutput = createRunOutput(output, verbosity.read);
   const { reporter } = runOutput;
 
+  const deferrals = createDeferrals();
+
+  const { signal, stopListening } = listenForAborts(given, async () => {
+    await deferrals.settle();
+
+    await runOutput.finish();
+  });
+
   const { run, setProgram } = createRun({
     reporter,
     enableDebug: verbosity.enableDebug,
-  });
+    defer(cleanup) {
+      const describeCleanup = describe;
 
-  const { signal, stopListening } = listenForAborts(given);
+      return deferrals.defer(cleanup, (error) => {
+        return reportFailure(error, describeCleanup);
+      });
+    },
+  });
 
   const context: RunContext = {
     signal,
@@ -99,15 +110,8 @@ export async function runProgram(
     resolution = await resolveRun(program, args, settings);
 
     const { values } = resolution;
-    const memory = readCommandMemory();
 
-    setProgram(
-      createProgramInspector(await composeProgram(program, settings, memory), {
-        memory,
-        extensions,
-        values,
-      }),
-    );
+    setProgram(await inspectProgram(program, settings, values));
 
     const scenario = await applySets(extensions, listGivenNames(resolution), {
       values,
@@ -118,15 +122,7 @@ export async function runProgram(
       scenario: scenario ?? readScenario(resolution),
     });
 
-    if (resolution.kind !== "chain") {
-      enter(resolution);
-
-      return executeResolution(resolution, { extensions });
-    }
-
-    const { runChain } = await import("#engine/operations/runChain.ts");
-
-    await runChain(resolution.invocations, {
+    await executeRun(resolution, {
       session,
       context,
       extensions,
@@ -150,22 +146,19 @@ export async function runProgram(
     );
   }
 
-  async function fail(error: unknown) {
+  async function reportFailure(
+    error: unknown,
+    describeFailure: FailureDescriber | undefined,
+  ) {
     failed = true;
 
     await runOutput.ensureOpen();
-
-    if (signal.aborted) {
-      reporter.debug(describeError(error));
-
-      return void reportErrorStack(error, reporter);
-    }
 
     await reportRunFailure(error, {
       context,
       args,
       path: resolution?.path,
-      describe,
+      describe: describeFailure,
       verbosity,
       debugVariable,
       extensions,
@@ -173,25 +166,35 @@ export async function runProgram(
     });
   }
 
-  try {
-    await withRunContext(context, execute);
-  } catch (error) {
-    await fail(error);
-  } finally {
-    stopListening();
-  }
-
-  if (!signal.aborted) {
-    try {
-      await wrap();
-    } catch (error) {
-      await fail(error);
+  async function fail(error: unknown) {
+    if (!signal.aborted) {
+      return reportFailure(error, describe);
     }
+
+    await runOutput.ensureOpen();
+
+    reportAbort(error, reporter);
   }
 
-  if (signal.aborted && !isFailingExitCode(process.exitCode)) {
-    process.exitCode = interruptedExitCode;
-  }
+  const step = {
+    context,
+    deferrals,
+    onError: fail,
+  };
 
-  runOutput.finish();
+  try {
+    await runStep(execute, step);
+
+    if (!signal.aborted) {
+      await runStep(wrap, step);
+    }
+
+    if (signal.aborted && !isFailingExitCode(process.exitCode)) {
+      process.exitCode = interruptedExitCode;
+    }
+
+    await runOutput.finish();
+  } finally {
+    await stopListening();
+  }
 }

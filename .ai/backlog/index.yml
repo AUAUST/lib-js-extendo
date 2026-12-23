@@ -26,6 +26,7 @@ executables:
   purpose: "Running other programs from a program: child processes, their output, failures and test doubles, and programs written in other languages."
   entries:
     - BL-9d626a
+    - BL-c72549
 reports:
   purpose: "What a run reports: entries, printers, scenarios and how each output shows them."
   entries:

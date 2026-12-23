@@ -53,6 +53,11 @@ export function createPendingReporter(): PendingReporter {
     }
   }
 
+  /** @confined */
+  function isHolding() {
+    return pending.length > 0;
+  }
+
   return {
     reporter: {
       error: createReport("error"),
@@ -63,5 +68,6 @@ export function createPendingReporter(): PendingReporter {
       complete,
     },
     settle,
+    isHolding,
   };
 }

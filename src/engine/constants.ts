@@ -10,6 +10,13 @@ export const reservedKey = Symbol("reserved");
 export const interruptedExitCode = 130;
 
 /**
+ * How long after a first signal, in milliseconds, another is a copy of it that
+ * what launched the program sent: longer than a launcher takes, shorter than a
+ * person needs to ask again.
+ */
+export const copiedSignalWindow = 100;
+
+/**
  * The names a run measures its phases under in the performance timeline.
  */
 export const runPhases = {

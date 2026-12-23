@@ -25,4 +25,9 @@ export interface Run {
    * first read of it, even one made before `program` exists.
    */
   read<Value>(slot: RunSlot<Value>): Value;
+  /**
+   * Awaits `cleanup` before the run ends, as the `defer` function does, which
+   * fails clearly where an older copy of the library lacks this.
+   */
+  defer?(cleanup: () => unknown): AsyncDisposable;
 }

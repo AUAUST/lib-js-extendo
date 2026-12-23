@@ -12,7 +12,8 @@ import type { OwnedRun } from "#engine/apis";
 export function createRun({
   reporter,
   enableDebug,
-}: Pick<Run, "reporter" | "enableDebug">): OwnedRun {
+  defer,
+}: Required<Pick<Run, "reporter" | "enableDebug" | "defer">>): OwnedRun {
   const values = new Map<RunSlot<unknown>, unknown>();
 
   /** @confined */
@@ -26,6 +27,7 @@ export function createRun({
     reporter,
     enableDebug,
     read,
+    defer,
   };
 
   /** @confined */

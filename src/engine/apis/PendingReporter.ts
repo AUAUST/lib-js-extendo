@@ -12,4 +12,8 @@ export interface PendingReporter {
    * Replays the reports held on `reporter`, then sends it every later one.
    */
   settle(reporter: Reporter): void;
+  /**
+   * Whether it holds a report.
+   */
+  isHolding(): boolean;
 }

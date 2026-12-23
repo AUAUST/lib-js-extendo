@@ -5,6 +5,7 @@ export {
   commandMount,
   commandSource,
   CommandUsageError,
+  defer,
   extension,
   findRunContext,
   forwardingCommand,

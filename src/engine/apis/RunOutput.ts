@@ -25,7 +25,7 @@ export interface RunOutput {
    */
   print(entry: ReportEntry, kind: ReportKind): void;
   /**
-   * Ends the output, when it opened.
+   * Ends the output once, when it opened, opening it first for reports still held.
    */
-  finish(): void;
+  finish(): Promise<void>;
 }

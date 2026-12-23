@@ -1,0 +1,263 @@
+import { describe, expect, onTestFinished, test, vi } from "vitest";
+
+import {
+  command,
+  defer,
+  extension,
+  getRunContext,
+  program,
+  runProgram,
+} from "@auaust/extendo";
+import { chain } from "@auaust/extendo/chain";
+import { captureAction, captureProgram } from "@auaust/extendo/testing";
+import { noop } from "@auaust/toolkit";
+
+function deferReport(text: string, cleanup: () => unknown = noop) {
+  return defer(async () => {
+    await Promise.resolve();
+
+    getRunContext().reporter.log(text);
+
+    await cleanup();
+  });
+}
+
+describe("defer", () => {
+  test("runs what a succeeding action deferred, last first, awaiting each", async () => {
+    const { output, exitCode } = await captureAction(() => {
+      deferReport("first", () => deferReport("nested"));
+      deferReport("second");
+      getRunContext().reporter.log("action");
+    });
+
+    expect(output).toBe("action\nsecond\nfirst\nnested\n");
+    expect(exitCode).toBe(0);
+  });
+
+  test("runs what a failing action deferred before reporting its failure", async () => {
+    const { reports, exitCode } = await captureAction(() => {
+      deferReport("cleaned");
+
+      throw new Error("broken");
+    });
+
+    expect(reports.map(({ text }) => text)).toEqual([
+      "cleaned",
+      expect.stringContaining("broken"),
+    ]);
+
+    expect(exitCode).toBe(1);
+  });
+
+  test("runs what an aborted action deferred, reporting a failed one", async () => {
+    const controller = new AbortController();
+
+    const { output, exitCode } = await captureAction(
+      () => {
+        deferReport("cleaned");
+
+        defer(() => {
+          throw new Error("stuck lock");
+        });
+
+        controller.abort();
+      },
+      [],
+      { signal: controller.signal },
+    );
+
+    expect(output).toMatch(/^stuck lock\n[^]*cleaned\n$/u);
+    expect(exitCode).toBe(1);
+  });
+
+  test("reports each failing one, words it as its command does and runs the others", async () => {
+    const declared = program({
+      root: command({
+        name: "program",
+        subcommands: [
+          command({
+            name: "described",
+            describe: () => "described failure",
+            action() {
+              deferReport("cleaned");
+
+              defer(() => {
+                throw new Error("raw failure");
+              });
+            },
+          }),
+          command({ name: "other", action: noop }),
+        ],
+      }),
+    });
+
+    const { output, exitCode } = await captureProgram(
+      declared,
+      ["described", "--next", "other"],
+      { extensions: [chain] },
+    );
+
+    expect(output).toContain("described failure");
+    expect(output).not.toContain("raw failure");
+    expect(output).toMatch(/cleaned\n$/u);
+    expect(exitCode).toBe(1);
+  });
+
+  test("runs the others when the failure handler throws", async () => {
+    const cleanup = vi.fn();
+    const failure = new Error("handler");
+
+    await expect(
+      captureAction(
+        () => {
+          defer(cleanup);
+
+          defer(() => {
+            throw new Error("broken");
+          });
+        },
+        [],
+        {
+          onError() {
+            throw failure;
+          },
+        },
+      ),
+    ).rejects.toBe(failure);
+
+    expect(cleanup).toHaveBeenCalledOnce();
+  });
+
+  test("runs one ended early once, there", async () => {
+    const { output } = await captureAction(async () => {
+      {
+        await using lock = deferReport("released");
+
+        expect(lock).toBeDefined();
+      }
+
+      const early = deferReport("disposed");
+
+      await early[Symbol.asyncDispose]();
+
+      await early[Symbol.asyncDispose]();
+
+      getRunContext().reporter.log("action");
+    });
+
+    expect(output).toBe("released\ndisposed\naction\n");
+  });
+
+  test("runs what an extension reporting on the ended run defers", async () => {
+    const wrapping = extension({
+      name: "wrapping",
+      wrap: {
+        options: [],
+        verbosity: "default",
+        engine() {
+          deferReport("wrapped");
+        },
+      },
+    });
+
+    const { output } = await captureProgram(
+      program({
+        root: command({
+          name: "program",
+          action() {
+            deferReport("action");
+          },
+        }),
+      }),
+      [],
+      { extensions: [wrapping] },
+    );
+
+    expect(output).toBe("action\nwrapped\n");
+  });
+
+  test("fails clearly where the running copy cannot defer", async () => {
+    const { output, exitCode } = await captureAction(() => {
+      Object.assign(getRunContext().run, { defer: undefined });
+
+      defer(noop);
+    });
+
+    expect(output).toContain("too old to defer: align the versions");
+    expect(exitCode).toBe(1);
+  });
+
+  test("ends its output once, after what an interrupted run deferred", async () => {
+    const kill = vi.spyOn(process, "kill");
+    const events: string[] = [];
+
+    onTestFinished(() => {
+      process.exitCode = undefined;
+
+      kill.mockRestore();
+    });
+
+    function record() {
+      events.push("reported");
+    }
+
+    const reporter = {
+      error: record,
+      warn: record,
+      info: record,
+      log: record,
+      debug: record,
+      complete: record,
+    };
+
+    const interrupted = Promise.withResolvers<string>();
+
+    kill.mockImplementation((_pid, signal) => {
+      events.push(String(signal));
+      interrupted.resolve(String(signal));
+
+      return true;
+    });
+
+    const listeners = process.listeners("SIGTERM");
+
+    await runProgram(
+      program({
+        root: command({
+          name: "program",
+          async action() {
+            deferReport("cleaned");
+
+            const [receive] = process
+              .listeners("SIGTERM")
+              .filter((listener) => !listeners.includes(listener));
+
+            receive?.("SIGTERM");
+
+            await interrupted.promise;
+          },
+        }),
+      }),
+      {
+        argv: ["node", "program"],
+        extensions: [],
+        output: {
+          scenarios: [],
+          open() {
+            return Promise.resolve({
+              reporter,
+              print: record,
+              fork: () => reporter,
+              finish() {
+                events.push("finished");
+              },
+            });
+          },
+        },
+      },
+    );
+
+    expect(events).toEqual(["reported", "finished", "SIGTERM"]);
+    expect(process.listeners("SIGTERM")).toEqual(listeners);
+  });
+});

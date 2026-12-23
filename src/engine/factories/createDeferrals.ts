@@ -1,0 +1,79 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
+import { pull } from "@auaust/toolkit/array";
+
+import type { Deferrals } from "#engine/apis";
+
+interface Deferral {
+  end(): Promise<void>;
+  onFailure(error: unknown): Promise<void>;
+}
+
+/**
+ * Creates the deferrals of a run, holding none.
+ *
+ * @pure
+ */
+export function createDeferrals(): Deferrals {
+  const held: Deferral[] = [];
+
+  let settling: Promise<void> | undefined;
+
+  /** @observing */
+  function defer(
+    cleanup: () => unknown,
+    onFailure: (error: unknown) => Promise<void>,
+  ): AsyncDisposable {
+    const runCleanup = AsyncLocalStorage.bind(cleanup);
+
+    let ended: Promise<void> | undefined;
+
+    async function run() {
+      try {
+        await runCleanup();
+      } finally {
+        pull(held, deferral);
+      }
+    }
+
+    function end() {
+      ended ??= run();
+
+      return ended;
+    }
+
+    const deferral: Deferral = { end, onFailure };
+
+    held.push(deferral);
+
+    return { [Symbol.asyncDispose]: end };
+  }
+
+  /** @effectful */
+  async function settleHeld(): Promise<void> {
+    const last = held.at(-1);
+
+    if (last === undefined) {
+      return;
+    }
+
+    try {
+      await last.end();
+    } catch (error) {
+      await last.onFailure(error);
+    } finally {
+      await settleHeld();
+    }
+  }
+
+  /** @effectful */
+  async function settle() {
+    settling ??= settleHeld().finally(() => {
+      settling = undefined;
+    });
+
+    await settling;
+  }
+
+  return { defer, settle };
+}

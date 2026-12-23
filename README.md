@@ -90,6 +90,27 @@ node cli.ts --help
 
 `launch` turns on Node's compile cache, then loads the program. `runProgram`, from the main entry, runs a program already loaded. Either loads the engine: a module declaring commands never does.
 
+## Clean up
+
+```ts
+// buildSite.ts
+import { mkdtemp, rm } from "node:fs/promises";
+
+import { defer, getRunContext } from "@auaust/extendo";
+
+export async function buildSite(): Promise<void> {
+  const directory = await mkdtemp("site-");
+
+  defer(async () => {
+    await rm(directory, { recursive: true });
+
+    getRunContext().reporter.info(`Removed ${directory}`);
+  });
+}
+```
+
+A run awaits what an action or extension defers before it ends, the last deferred first: on success, on failure and on a first SIGINT, SIGTERM or SIGHUP, which does not wait for the action. A second signal ends the process at once, unless it follows within 100 ms, as the copy `pnpm` or `npm` sends does. The run's `signal` is aborted by then, so give a cleanup's own work another one. `await using lock = defer(release)` runs it as its scope ends instead.
+
 ## Extend it
 
 A run given no extensions uses `defaultExtensions`, from `/extensions`: help, chaining, verbosity, output choice and timings. Name your own to drop, replace or add some:

@@ -12,6 +12,7 @@ import { captureAction, captureProgram } from "@auaust/extendo/testing";
 import { isError } from "@auaust/toolkit";
 
 import { createFailingProgram } from "#tests/helpers/createFailingProgram.ts";
+import { stubTerminal } from "#tests/helpers/stubTerminal.ts";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -467,6 +468,18 @@ describe("runProgram", () => {
     }).not.toThrow();
 
     expect(process.exitCode).toBe(1);
+  });
+
+  test("ends quietly once its terminal closes", async () => {
+    stubTerminal(80);
+
+    await captureProgram(createFailingProgram(), ["failing"]);
+
+    const closed = Object.assign(new Error("write EIO"), { code: "EIO" });
+
+    expect(() => {
+      return process.stdout.emit("error", closed);
+    }).not.toThrow();
   });
 
   test("still raises other errors of its output streams", async () => {

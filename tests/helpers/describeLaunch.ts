@@ -15,7 +15,7 @@ function createExecutable(
 ) {
   return `import { getCompileCacheDir } from "node:module";
 
-import { command, getRunContext, program } from ${JSON.stringify(resolveEntry("@auaust/extendo"))};
+import { command, defer, getRunContext, program } from ${JSON.stringify(resolveEntry("@auaust/extendo"))};
 import { version } from ${JSON.stringify(resolveEntry("@auaust/extendo/version"))};
 import { launch } from ${JSON.stringify(resolveEntry("@auaust/extendo/launch"))};
 
@@ -85,6 +85,96 @@ export function describeLaunch(
         stdout: "aborted",
         stderr: "",
       });
+    });
+
+    test.each(["SIGINT", "SIGTERM", "SIGHUP"])(
+      "awaits what the action deferred on %s, ending by that signal",
+      async (signal) => {
+        const project = createTemporaryProject({
+          "cli.mjs": createExecutable(
+            resolveEntry,
+            "{}",
+            `async () => {
+  const { reporter } = getRunContext();
+
+  defer(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    reporter.log("cleaned");
+  });
+
+  process.kill(process.pid, "${signal}");
+
+  await new Promise((resolve) => setTimeout(resolve, 60_000));
+}`,
+          ),
+        });
+
+        await expect(
+          run(process.execPath, [project.resolve("cli.mjs")]),
+        ).rejects.toMatchObject({
+          signal,
+          stdout: "cleaned\n",
+          stderr: "",
+        });
+      },
+    );
+
+    test("takes a launcher's copy of the signal for no second one, even read late", async () => {
+      const project = createTemporaryProject({
+        "cli.mjs": createExecutable(
+          resolveEntry,
+          "{}",
+          `async () => {
+  defer(async () => {
+    process.kill(process.pid, "SIGINT");
+    process.kill(process.pid, "SIGTERM");
+
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
+
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    process.stdout.write("cleaned");
+  });
+
+  process.kill(process.pid, "SIGINT");
+
+  await new Promise((resolve) => setTimeout(resolve, 60_000));
+}`,
+        ),
+      });
+
+      await expect(
+        run(process.execPath, [project.resolve("cli.mjs")]),
+      ).rejects.toMatchObject({ signal: "SIGINT", stdout: "cleaned" });
+    });
+
+    test("ends at once on a second signal, whatever is still deferred", async () => {
+      const project = createTemporaryProject({
+        "cli.mjs": createExecutable(
+          resolveEntry,
+          "{}",
+          `async () => {
+  defer(async () => {
+    process.stdout.write("cleaning");
+
+    setInterval(() => {
+      process.kill(process.pid, "SIGTERM");
+    }, 50);
+
+    await new Promise((resolve) => setTimeout(resolve, 60_000));
+  });
+
+  process.kill(process.pid, "SIGINT");
+
+  await new Promise((resolve) => setTimeout(resolve, 60_000));
+}`,
+        ),
+      });
+
+      await expect(
+        run(process.execPath, [project.resolve("cli.mjs")]),
+      ).rejects.toMatchObject({ signal: "SIGTERM", stdout: "cleaning" });
     });
 
     test("leaves the compile cache off when opted out", async () => {

@@ -18,6 +18,7 @@ taps:
   - {id: FR-0628da, at: 2026-12-22T21:18:52Z, note: reading issues with gh issue view}
   - {id: FR-629d93, at: 2026-12-22T21:18:54Z, note: unquoted glob in zsh}
   - {id: FR-6e244e, at: 2026-12-23T13:25:11Z, note: zsh expands a word starting with =}
+  - {id: FR-f9728d, at: 2026-12-23T13:36:11Z, note: thrown-errors lint reads identifiers as prose}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index

@@ -18,17 +18,27 @@ export function createRunOutput(
   output: Output,
   readVerbosity: () => Verbosity,
 ): RunOutput {
-  const { reporter, settle } = createPendingReporter();
+  const { reporter, settle, isHolding } = createPendingReporter();
 
+  let opening: Promise<OpenOutput> | undefined;
   let opened: OpenOutput | undefined;
+  let finished = false;
 
   /** @effectful */
   async function open(request: Parameters<RunOutput["open"]>[0] = {}) {
-    opened = await output.open({
+    opening = output.open({
       ...request,
       verbosity: readVerbosity,
       readStart: readProcessStart,
     });
+
+    try {
+      opened = await opening;
+    } catch (error) {
+      opening = undefined;
+
+      throw error;
+    }
 
     settle(opened.reporter);
 
@@ -37,9 +47,7 @@ export function createRunOutput(
 
   /** @effectful */
   async function ensureOpen() {
-    if (opened === undefined) {
-      await open();
-    }
+    await (opening ?? open());
   }
 
   /** @effectful */
@@ -50,7 +58,17 @@ export function createRunOutput(
   }
 
   /** @effectful */
-  function finish() {
+  async function finish() {
+    if (isHolding()) {
+      await ensureOpen();
+    }
+
+    if (finished) {
+      return;
+    }
+
+    finished = true;
+
     opened?.finish();
   }
 
