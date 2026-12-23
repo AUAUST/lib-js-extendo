@@ -1,16 +1,13 @@
 import { phaseSeparator } from "#engine/constants";
+import { recordPhase } from "#engine/operations/recordPhase.ts";
 import type { PhaseTimer } from "#engine/apis";
-
-interface PhaseSpan {
-  readonly start: number;
-  readonly duration: number;
-}
+import type { PhaseSpan } from "#engine/types";
 
 /**
  * Creates a timer adding up the time spent in each phase across the stretches it
- * times, and recording in the performance timeline, once asked, one measure per
- * phase: starting with its first stretch, lasting their total, named after the
- * phase, behind `scope` and the phase separator when given.
+ * times, and recording, once asked, one span per phase: starting with its first
+ * stretch, lasting their total, named after the phase, behind `scope` and the
+ * phase separator when given.
  *
  * @pure
  */
@@ -57,10 +54,10 @@ export function createPhaseTimer(scope?: string): PhaseTimer {
 
   /** @effectful */
   function measure() {
-    for (const [phase, { start, duration }] of spans) {
-      performance.measure(
+    for (const [phase, span] of spans) {
+      recordPhase(
         scope === undefined ? phase : `${scope}${phaseSeparator}${phase}`,
-        { start, duration },
+        span,
       );
     }
 

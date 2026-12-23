@@ -1,6 +1,6 @@
 import { get } from "@auaust/toolkit/object";
 
-import type { CommandDeclaration } from "#declarations";
+import type { CommandDeclaration } from "#declarations/types";
 
 /**
  * Whether `value` is a command, whichever copy of the library declared it.

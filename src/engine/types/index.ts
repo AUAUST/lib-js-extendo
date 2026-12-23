@@ -10,6 +10,7 @@ export type * from "#engine/types/LoadTracker.ts";
 export type * from "#engine/types/Misspellings.ts";
 export type * from "#engine/types/Origin.ts";
 export type * from "#engine/types/ParseToken.ts";
+export type * from "#engine/types/PhaseSpan.ts";
 export type * from "#engine/types/ProvidedStep.ts";
 export type * from "#engine/types/ReservedSource.ts";
 export type * from "#engine/types/ResolutionSettings.ts";

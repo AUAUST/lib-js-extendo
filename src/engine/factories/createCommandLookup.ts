@@ -2,22 +2,22 @@ import { join, partition } from "@auaust/toolkit/array";
 import { getOrSet } from "@auaust/toolkit/maplike";
 import { freeze } from "@auaust/toolkit/object";
 
+import {
+  isCommand,
+  type CommandDeclaration,
+  type CommandEntry,
+  type CommandLookup,
+  type CommandMount,
+  type CommandPath,
+  type ParsingCommandDeclaration,
+  type SubcommandListing,
+  type SubcommandMatch,
+  type UnavailableCommand,
+} from "#declarations";
 import { createStepReader } from "#engine/factories/createStepReader.ts";
-import { isCommand } from "#engine/utils/isCommand.ts";
 import { loadLazy } from "#engine/utils/loadLazy.ts";
 import { mergeCommandSources } from "#engine/utils/mergeCommandSources.ts";
 import { splitSettled } from "#engine/utils/splitSettled.ts";
-import type {
-  CommandDeclaration,
-  CommandEntry,
-  CommandLookup,
-  CommandMount,
-  CommandPath,
-  ParsingCommandDeclaration,
-  SubcommandListing,
-  SubcommandMatch,
-  UnavailableCommand,
-} from "#declarations";
 import type { CommandMemory, LoadTracker } from "#engine/types";
 
 type DeclaredEntry =

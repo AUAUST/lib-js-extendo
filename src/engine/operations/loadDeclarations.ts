@@ -10,22 +10,22 @@ import type {
 import type { SourceReader } from "#engine/apis";
 import type { Gathered } from "#engine/types";
 
-function isOption(value: unknown): value is OptionDeclaration {
-  return get(value, "kind") === "option";
+interface DeclaredByKind {
+  readonly option: OptionDeclaration;
+  readonly argument: ArgumentDeclaration;
 }
 
-function isArgument(value: unknown): value is ArgumentDeclaration {
-  return get(value, "kind") === "argument";
-}
-
-async function gather<Declared>(
+async function gather<Kind extends keyof DeclaredByKind>(
   reader: SourceReader,
   { name }: Pick<ParsingCommandDeclaration, "name">,
   sources: readonly unknown[],
   path: CommandPath,
-  isDeclared: (value: unknown) => value is Declared,
-  kind: string,
-): Promise<Gathered<Declared>> {
+  kind: Kind,
+): Promise<Gathered<DeclaredByKind[Kind]>> {
+  function isDeclared(value: unknown): value is DeclaredByKind[Kind] {
+    return get(value, "kind") === kind;
+  }
+
   if (sources.every(isDeclared)) {
     return { values: sources, failures: [] };
   }
@@ -60,15 +60,8 @@ export async function loadDeclarations(
   path: CommandPath,
 ): Promise<LoadedDeclarations> {
   const [options, declared] = await Promise.all([
-    gather(reader, declaration, declaration.options, path, isOption, "option"),
-    gather(
-      reader,
-      declaration,
-      declaration.arguments,
-      path,
-      isArgument,
-      "argument",
-    ),
+    gather(reader, declaration, declaration.options, path, "option"),
+    gather(reader, declaration, declaration.arguments, path, "argument"),
   ]);
 
   return {

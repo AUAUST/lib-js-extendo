@@ -4,17 +4,21 @@ import {
   CommandUsageError,
   type ExtensionSplit,
   type OptionDeclaration,
-  type ProgramDeclaration,
   type Resolution,
 } from "#declarations";
-import { resolveInvocation } from "#engine/operations/resolveInvocation.ts";
+import { recordPhase } from "#engine/operations/recordPhase.ts";
+import { resolveCommand } from "#engine/operations/resolveCommand.ts";
 import { agreesInRun } from "#engine/utils/agreesInRun.ts";
 import { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
 import { disagreeingRunOption } from "#engine/utils/disagreeingRunOption.ts";
 import { findConflicts } from "#engine/utils/findConflicts.ts";
 import { loadLazy } from "#engine/utils/loadLazy.ts";
 import { recordValues } from "#engine/utils/recordValues.ts";
-import type { ResolutionSettings, RunResolution } from "#engine/types";
+import type {
+  CommandMemory,
+  ComposedProgram,
+  RunResolution,
+} from "#engine/types";
 
 /**
  * Records in `given` the options `values` holds, adding to `errors` each one
@@ -68,39 +72,37 @@ function listOutside(
 }
 
 async function measureInvocation(
-  program: ProgramDeclaration,
+  composed: ComposedProgram,
   args: readonly string[],
-  settings: ResolutionSettings,
+  memory: CommandMemory,
   position: number,
 ): Promise<Resolution> {
   const scope = `invocation ${position}`;
   const start = performance.now();
 
   try {
-    return await resolveInvocation(program, args, { ...settings, scope });
+    return await resolveCommand(composed, args, { memory, scope });
   } finally {
-    performance.measure(scope, { start });
+    recordPhase(scope, { start, duration: performance.now() - start });
   }
 }
 
 /**
- * Resolves each invocation `engine` splits `args` into on `separator`, from
- * the program's root; `options`, those of extensions, apply to the whole run:
- * they must agree and conflict with no option given to a command. An invocation
- * failing to resolve, or one `engine` refuses, fails the chain.
+ * Resolves each invocation `engine` splits `args` into on `separator`, from the
+ * root of `composed`; the options of extensions apply to the whole run: they must
+ * agree and conflict with no option given to a command. An invocation failing to
+ * resolve, or one `engine` refuses, fails the chain.
  */
 export async function resolveChain(
-  program: ProgramDeclaration,
+  composed: ComposedProgram,
   args: readonly string[],
   {
     engine,
     separator,
-    options,
   }: Pick<ExtensionSplit, "engine"> & {
     readonly separator: OptionDeclaration;
-    readonly options: readonly OptionDeclaration[];
   },
-  settings: ResolutionSettings,
+  memory: CommandMemory,
 ): Promise<RunResolution> {
   const splitter = await loadLazy(engine);
 
@@ -108,12 +110,12 @@ export async function resolveChain(
   const [only = [], ...others] = split;
 
   if (others.length === 0) {
-    return resolveInvocation(program, only, settings);
+    return resolveCommand(composed, only, { memory });
   }
 
   const resolutions = await Promise.all(
     split.map((invocation, index) => {
-      return measureInvocation(program, invocation, settings, index + 1);
+      return measureInvocation(composed, invocation, memory, index + 1);
     }),
   );
 
@@ -166,7 +168,7 @@ export async function resolveChain(
       scenario: first.kind === "takeOver" ? undefined : first.scenario,
     }),
     given,
-    values: recordValues(options, given),
+    values: recordValues([...composed.options.keys()], given),
   };
 
   if (errors.length > 0) {
@@ -176,7 +178,7 @@ export async function resolveChain(
       errors: freeze(errors),
       request: freeze({
         path: first.path,
-        commands: [program.root] as const,
+        commands: [composed.root] as const,
         errors,
         unnamed: false,
       }),

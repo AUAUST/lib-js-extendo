@@ -9,7 +9,6 @@ import type { CommandMemory } from "#engine/types";
 export function createCommandMemory(): CommandMemory {
   return {
     reader: createSourceReader(),
-    composed: new Map(),
     checked: new Map(),
     mounted: new Map(),
     found: new Map(),

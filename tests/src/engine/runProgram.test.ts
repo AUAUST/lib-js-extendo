@@ -9,7 +9,7 @@ import {
 } from "@auaust/extendo";
 import { styled } from "@auaust/extendo/reports";
 import { captureAction, captureProgram } from "@auaust/extendo/testing";
-import { isError } from "@auaust/toolkit";
+import { isError, noop } from "@auaust/toolkit";
 
 import { createFailingProgram } from "#tests/helpers/createFailingProgram.ts";
 import { stubTerminal } from "#tests/helpers/stubTerminal.ts";
@@ -527,4 +527,32 @@ describe("runProgram", () => {
       return process.stdout.emit("error", failure);
     }).toThrow(failure);
   });
+});
+
+test("refuses a root that is no command", () => {
+  expect(() => {
+    Reflect.apply(program, undefined, [{ root: undefined }]);
+  }).toThrow("The root of a program is no command");
+});
+
+test("names the position of a run extension that is none", async () => {
+  const { failure } = await captureProgram(
+    program({ root: command({ name: "tool", action: noop }) }),
+    [],
+    { extensions: JSON.parse('[{ "name": "bare" }]') },
+  );
+
+  expect(failure).toMatchObject({
+    message: expect.stringContaining("extension at position 1 is no extension"),
+  });
+});
+
+test("keeps its phases out of the performance timeline until a wrap reads them", async () => {
+  const before = performance.getEntriesByType("measure").length;
+
+  await captureProgram(
+    program({ root: command({ name: "tool", action: noop }) }),
+  );
+
+  expect(performance.getEntriesByType("measure")).toHaveLength(before);
 });

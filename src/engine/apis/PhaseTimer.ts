@@ -18,8 +18,7 @@ export interface PhaseTimer {
     task: () => Promise<Result>,
   ): Promise<Result>;
   /**
-   * Records one performance measure per phase timed since the last call,
-   * then forgets them.
+   * Records one span per phase timed since the last call, then forgets them.
    */
   measure(): void;
 }

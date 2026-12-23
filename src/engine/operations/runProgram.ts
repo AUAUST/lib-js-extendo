@@ -7,7 +7,6 @@ import { applySets } from "#engine/operations/applySets.ts";
 import { applyWraps } from "#engine/operations/applyWraps.ts";
 import { dropClosedOutput } from "#engine/operations/dropClosedOutput.ts";
 import { executeRun } from "#engine/operations/executeRun.ts";
-import { inspectProgram } from "#engine/operations/inspectProgram.ts";
 import { isDebugEnvironment } from "#engine/operations/isDebugEnvironment.ts";
 import { listenForAborts } from "#engine/operations/listenForAborts.ts";
 import { measureStartup } from "#engine/operations/measureStartup.ts";
@@ -106,13 +105,13 @@ export async function runProgram(
   }
 
   async function execute() {
-    const settings = { output, extensions };
+    const resolved = await resolveRun(program, args, { output, extensions });
 
-    resolution = await resolveRun(program, args, settings);
+    ({ resolution } = resolved);
 
     const { values } = resolution;
 
-    setProgram(await inspectProgram(program, settings, values));
+    setProgram(resolved.inspector);
 
     const scenario = await applySets(extensions, listGivenNames(resolution), {
       values,

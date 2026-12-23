@@ -29,3 +29,11 @@ entries:
     facts:
       - reporter.error(new Error("boo")) printed an empty line, exit 0 (dist probe, 2026-12-23).
     created: 2026-12-23T14:41:40Z
+  - id: BL-7b5fa8
+    title: Reporter states the same two overloads for five methods
+    sites:
+      - src/reports/ports/Reporter.ts
+    want: One interface holding both types them all, if the published shape may change
+    leads:
+      - About 25 lines fewer, estimated by reading (2026-12-23).
+    created: 2026-12-23T14:50:48Z

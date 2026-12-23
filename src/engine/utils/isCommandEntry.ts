@@ -1,7 +1,6 @@
 import { get } from "@auaust/toolkit/object";
 
-import { isCommand } from "#engine/utils/isCommand.ts";
-import type { CommandEntry } from "#declarations";
+import { isCommand, type CommandEntry } from "#declarations";
 
 /**
  * Whether `value` is a command or a mount, whichever copy of the library

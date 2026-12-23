@@ -34,11 +34,7 @@ export function createDeferrals(): Deferrals {
     let ended: Promise<void> | undefined;
 
     async function run() {
-      try {
-        await runCleanup();
-      } finally {
-        pull(held, deferral);
-      }
+      await runCleanup();
     }
 
     function end() {
@@ -51,12 +47,20 @@ export function createDeferrals(): Deferrals {
 
     held.push(deferral);
 
-    return { [Symbol.asyncDispose]: end };
+    return {
+      async [Symbol.asyncDispose]() {
+        try {
+          await end();
+        } finally {
+          pull(held, deferral);
+        }
+      },
+    };
   }
 
   /** @effectful */
   async function settleHeld(): Promise<void> {
-    const last = held.at(-1);
+    const last = held.pop();
 
     if (last === undefined) {
       return;

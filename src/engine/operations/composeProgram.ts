@@ -1,7 +1,8 @@
+import { inspect } from "node:util";
+
 import { isFunction } from "@auaust/toolkit";
 import { assemble } from "@auaust/toolkit/array";
-import { getOrSet } from "@auaust/toolkit/maplike";
-import { freeze } from "@auaust/toolkit/object";
+import { freeze, get } from "@auaust/toolkit/object";
 
 import {
   commandSource,
@@ -71,6 +72,17 @@ function checkTriggers(
 }
 
 /**
+ * @throws {TypeError} When `extension`, given at `index`, is none.
+ */
+function checkExtension(extension: unknown, index: number): void {
+  if (get(extension, "kind") !== "extension") {
+    throw new TypeError(
+      `The run's extension at position ${index + 1} is no extension: ${inspect(extension, { depth: 0 })}`,
+    );
+  }
+}
+
+/**
  * Records `declared`, the options of `extension`, by what each one does.
  *
  * @confined
@@ -101,10 +113,18 @@ function recordOptions(
   }
 }
 
-async function compose(
+/**
+ * Adds to `program` what the extensions of its run declare, reading their
+ * options through `reader`.
+ *
+ * @throws {TypeError} When two extensions, or one and the program's root, declare
+ * one command; when one acts on an option it does not declare, or is no extension.
+ * @throws {unknown} What an extension's options fail to load with.
+ */
+export async function composeProgram(
   program: ProgramDeclaration,
   { output, extensions = [] }: ResolutionSettings,
-  { reader }: CommandMemory,
+  { reader }: Pick<CommandMemory, "reader">,
 ): Promise<ComposedProgram> {
   const { root } = program;
   const options = new Map<OptionDeclaration, ExtensionDeclaration>();
@@ -117,7 +137,9 @@ async function compose(
     claimNames(owners, root.subcommands, `${root.name} program`);
   }
 
-  for (const extension of extensions) {
+  for (const [index, extension] of extensions.entries()) {
+    checkExtension(extension, index);
+
     const label = `${extension.name} extension`;
     const { commands } = extension;
 
@@ -172,22 +194,4 @@ async function compose(
     triggers,
     separators,
   };
-}
-
-/**
- * Adds to `program` what the extensions of its run declare, once for as long
- * as `memory` lives.
- *
- * @throws {TypeError} When two extensions, or one and the program's root, declare
- * one command; when one acts on an option it does not declare.
- * @throws {unknown} What an extension's options fail to load with.
- */
-export function composeProgram(
-  program: ProgramDeclaration,
-  settings: ResolutionSettings,
-  memory: CommandMemory,
-): Promise<ComposedProgram> {
-  return getOrSet(memory.composed, program, () => {
-    return compose(program, settings, memory);
-  });
 }

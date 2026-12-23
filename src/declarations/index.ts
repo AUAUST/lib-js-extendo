@@ -16,6 +16,7 @@ export { getRunContext } from "#declarations/operations/getRunContext.ts";
 export { getRunContexts } from "#declarations/operations/getRunContexts.ts";
 
 export { deferRejections } from "#declarations/utils/deferRejections.ts";
+export { isCommand } from "#declarations/utils/isCommand.ts";
 export { toOptionKey } from "#declarations/utils/toOptionKey.ts";
 
 // @barrel errors
