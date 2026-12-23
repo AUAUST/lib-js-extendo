@@ -8,7 +8,7 @@ import type { RunWatch } from "#engine/apis";
  * lets `wrap` report on it, `step.onError` handling each failure, then sets the
  * exit code of an aborted one not failing already.
  *
- * @throws {unknown} What `step.onError` throws.
+ * @throws {unknown} What `step.onError` returns throws.
  */
 export async function runSteps(
   {
@@ -37,7 +37,7 @@ export async function runSteps(
   }
 
   for (const error of watch.takeErrors()) {
-    await step.onError(error);
+    await step.onError(error)();
   }
 
   if (isAborted() && !isFailingExitCode(process.exitCode)) {

@@ -3,10 +3,10 @@ import type { RunContext } from "#declarations";
 import type { Deferrals } from "#engine/apis";
 
 /**
- * Calls `step` within `context`, awaits what the run deferred, then hands what
- * `step` threw to `onError`.
+ * Calls `step` within `context`, awaits what the run deferred, then what `onError`
+ * returns for what `step` threw, called as it throws.
  *
- * @throws {unknown} What `onError` throws.
+ * @throws {unknown} What `onError` returns throws.
  */
 export async function runStep(
   step: () => Promise<void>,
@@ -17,7 +17,7 @@ export async function runStep(
   }: {
     context: RunContext;
     deferrals: Deferrals;
-    onError(error: unknown): Promise<void>;
+    onError(error: unknown): () => Promise<void>;
   },
 ): Promise<void> {
   let recover: (() => Promise<void>) | undefined;
@@ -25,12 +25,8 @@ export async function runStep(
   try {
     await withRunContext(context, step);
   } catch (error) {
-    recover = () => onError(error);
+    recover = onError(error);
   }
 
-  try {
-    await deferrals.settle();
-  } finally {
-    await recover?.();
-  }
+  await deferrals.settle(recover);
 }

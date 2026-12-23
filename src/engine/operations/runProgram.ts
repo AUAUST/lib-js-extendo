@@ -42,6 +42,13 @@ function readDescriber(
   return invocation?.kind === "invocation" ? invocation.describe : undefined;
 }
 
+interface PrintedRunSettings extends RunSettings {
+  /**
+   * Where the run prints, opened once its scenario resolves.
+   */
+  readonly output: Output;
+}
+
 /**
  * Runs `program` on `argv`, the process's by default, within its run context,
  * printing through `output` at the verbosity its extensions set, else `debug`
@@ -56,12 +63,7 @@ export async function runProgram(
     argv = process.argv,
     signal: given,
     ...handlers
-  }: RunSettings & {
-    /**
-     * Where the run prints, opened once its scenario resolves.
-     */
-    readonly output: Output;
-  },
+  }: PrintedRunSettings,
 ): Promise<void> {
   const readPhases = measureStartup();
 
@@ -72,22 +74,18 @@ export async function runProgram(
   const debugVariable = toDebugVariable(program.root.name);
   const verbosity = createRunVerbosity(isDebugEnvironment(debugVariable));
   const runOutput = createRunOutput(output, verbosity.read);
-  const { reporter } = runOutput;
 
   const deferrals = createDeferrals();
 
   const aborts = listenForAborts(given, {
-    end() {
-      return deferrals.settle().finally(runOutput.finish);
-    },
+    end: () => deferrals.settle().finally(runOutput.finish),
     endAtOnce: runOutput.finishAtOnce,
   });
 
-  const { signal } = aborts;
   const watch = createRunWatch(aborts.fail);
 
   const { run, setProgram } = createRun({
-    reporter,
+    reporter: runOutput.reporter,
     enableDebug: verbosity.enableDebug,
     defer(cleanup) {
       const describeCleanup = readDescriber(entered);
@@ -100,8 +98,8 @@ export async function runProgram(
   });
 
   const context: RunContext = {
-    signal,
-    reporter,
+    signal: aborts.signal,
+    reporter: runOutput.reporter,
     run,
   };
 
@@ -109,21 +107,15 @@ export async function runProgram(
   let entered: Resolution | undefined;
   let failed = false;
 
-  function enter(invocation: Resolution) {
-    entered = invocation;
-  }
-
   async function execute() {
     const resolved = await resolveRun(program, args, { output, extensions });
 
     ({ resolution } = resolved);
 
-    const { values } = resolution;
-
     setProgram(resolved.inspector);
 
     const scenario = await applySets(extensions, listGivenNames(resolution), {
-      values,
+      values: resolution.values,
       setVerbosity: verbosity.set,
     });
 
@@ -135,7 +127,9 @@ export async function runProgram(
       session,
       context,
       extensions,
-      enter,
+      enter(invocation) {
+        entered = invocation;
+      },
     });
   }
 
@@ -175,14 +169,14 @@ export async function runProgram(
     });
   }
 
-  async function fail(error: unknown) {
-    if (!aborts.isAborted()) {
-      return reportFailure(error, readDescriber(entered));
+  function fail(error: unknown): () => Promise<void> {
+    if (aborts.isAborted()) {
+      return () => reportAbort(error, runOutput);
     }
 
-    await runOutput.ensureOpen();
+    const describeFailure = readDescriber(entered);
 
-    reportAbort(error, reporter);
+    return () => reportFailure(error, describeFailure);
   }
 
   try {

@@ -8,7 +8,12 @@ import { createTemporaryProject } from "#tests/helpers/createTemporaryProject.ts
 function runAction(
   resolveEntry: (specifier: string) => string,
   action: string,
-): Promise<{ code: unknown; stdout: string; stderr: string }> {
+): Promise<{
+  code: unknown;
+  signal: unknown;
+  stdout: string;
+  stderr: string;
+}> {
   const project = createTemporaryProject({
     "cli.mjs": `import { command, defer, getRunContext, option, program, runProgram } from ${JSON.stringify(resolveEntry("@auaust/extendo"))};
 
@@ -27,6 +32,7 @@ runProgram(program({ root: command({ name: "cli", ${action} }) }));
       (error, stdout, stderr) => {
         resolve({
           code: error?.code ?? 0,
+          signal: error?.signal,
           stdout,
           stderr,
         });
@@ -89,6 +95,22 @@ export function describeCrashes(
 
         expect(printed).not.toContain("Node.js v");
         expect(code).toBe(1);
+      });
+
+      test("reports a failure whose cleanup a signal interrupts", async () => {
+        const { signal, stderr } = await runAction(
+          resolveEntry,
+          `action() {
+          defer(async () => {
+            process.kill(process.pid, "SIGTERM");
+            await new Promise((resolve) => setTimeout(resolve, 50));
+          });
+          throw new Error("action broke");
+        }`,
+        );
+
+        expect(stderr).toContain("action broke");
+        expect(signal).toBe("SIGTERM");
       });
     },
   );

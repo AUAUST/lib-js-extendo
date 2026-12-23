@@ -15,12 +15,12 @@ export interface Deferrals {
   ): AsyncDisposable;
   /**
    * Runs what is held one by one, the last deferred first, what is deferred
-   * meanwhile included; calls made while one runs share it.
+   * meanwhile included, then `last`; calls made while one runs share it, each
+   * awaiting the `last` of those before it.
    *
-   * @throws {unknown} What an `onFailure` throws, once nothing is held.
+   * @throws {unknown} What an `onFailure` or `last` throws, once nothing is held.
    */
-  settle(): Promise<void>;
-
+  settle(last?: () => Promise<void>): Promise<void>;
   /**
    * Refuses what is deferred from then on, which nothing would run.
    */

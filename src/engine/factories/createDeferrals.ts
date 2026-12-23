@@ -76,12 +76,18 @@ export function createDeferrals(): Deferrals {
   }
 
   /** @effectful */
-  async function settle() {
-    settling ??= settleHeld().finally(() => {
-      settling = undefined;
-    });
+  async function settle(last?: () => Promise<void>) {
+    const turn = (settling ?? settleHeld()).finally(last);
 
-    await settling;
+    settling = turn;
+
+    try {
+      await turn;
+    } finally {
+      if (settling === turn) {
+        settling = undefined;
+      }
+    }
   }
 
   /** @confined */
