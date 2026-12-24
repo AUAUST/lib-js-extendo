@@ -1,5 +1,12 @@
 # @auaust/extendo
 
+## 0.2.1
+
+### Patch Changes
+
+- Change help, the description of `--next` included, to state which flags apply to one command and which to the whole run (f24b338f5)
+- Change the error for an unknown option given before a command's name to say that a command's option goes after that command (f24b338f5)
+
 ## 0.2.0
 
 ### Minor Changes
