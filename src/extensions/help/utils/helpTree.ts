@@ -194,7 +194,10 @@ function runOptionsNode(
     text: [
       styled("command", join(flags, " ")),
       "  ",
-      styled("muted", `full contract: ${program} --help`),
+      styled(
+        "muted",
+        `apply to the whole run; full contract: ${program} --help`,
+      ),
     ],
     children: [],
   };

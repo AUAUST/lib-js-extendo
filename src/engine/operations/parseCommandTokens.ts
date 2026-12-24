@@ -13,7 +13,9 @@ import { agreesInRun } from "#engine/utils/agreesInRun.ts";
 import { describeCommandUsage } from "#engine/utils/describeCommandUsage.ts";
 import { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
 import { disagreeingRunOption } from "#engine/utils/disagreeingRunOption.ts";
+import { findNegativeArguments } from "#engine/utils/findNegativeArguments.ts";
 import { indexOptions } from "#engine/utils/indexOptions.ts";
+import { isDeclaredFlag } from "#engine/utils/isDeclaredFlag.ts";
 import { parseUsageValue } from "#engine/utils/parseUsageValue.ts";
 import type {
   CommandTokens,
@@ -23,39 +25,7 @@ import type {
   ParseToken,
 } from "#engine/types";
 
-const negativeNumber = /^-(?:\d+|\d*\.\d+)(?:e[+-]?\d+)?$/u;
-
 type OptionToken = Extract<ParseToken, { kind: "option" }>;
-
-function findNegativeArguments(
-  args: readonly string[],
-  tokens: readonly ParseToken[],
-  known: ReadonlyMap<string, OptionDeclaration>,
-): ReadonlySet<number> {
-  const numbers = new Set<number>();
-
-  for (const token of tokens) {
-    if (
-      token.kind === "option" &&
-      negativeNumber.test(args[token.index] ?? "") &&
-      !isDeclaredFlag(known.get(token.name), token)
-    ) {
-      numbers.add(token.index);
-    }
-  }
-
-  return numbers;
-}
-
-function isDeclaredFlag(
-  option: OptionDeclaration | undefined,
-  token: OptionToken,
-): boolean {
-  return (
-    option !== undefined &&
-    !(option.type === "boolean" && token.inlineValue === true)
-  );
-}
 
 /**
  * Adds the usage error of an unknown option, noting the flags its suggestion
@@ -64,9 +34,9 @@ function isDeclaredFlag(
  * @confined
  */
 function rejectOption(
-  { name, rawName, inlineValue }: OptionToken,
+  { index, name, rawName, inlineValue }: OptionToken,
   raw: string,
-  { declaration, declared, known, path }: TokenContext,
+  { declaration, declared, firstName, known, path }: TokenContext,
   { errors, misspelled }: TokenReading,
 ): void {
   const isLong = rawName.startsWith("--");
@@ -79,8 +49,10 @@ function rejectOption(
     );
   }
 
+  const isEarly = !known.has(name) && index < firstName;
+
   const error = new CommandUsageError(
-    `unknown option '${inlineValue === true ? raw : rawName}'`,
+    `unknown option '${inlineValue === true ? raw : rawName}'${isEarly ? ": a command's option goes after that command" : ""}`,
   );
 
   errors.push(error);
@@ -109,6 +81,10 @@ interface TokenContext {
    * The indexes of the arguments that are negative numbers.
    */
   readonly numbers: ReadonlySet<number>;
+  /**
+   * The index of the first argument that may name a subcommand, -1 for none.
+   */
+  readonly firstName: number;
 }
 
 /**
@@ -401,6 +377,9 @@ export function parseCommandTokens(
     known,
     runs: new Set(runOptions),
     numbers: isGroup ? new Set() : findNegativeArguments(args, tokens, known),
+    firstName: isGroup
+      ? (tokens.find(({ kind }) => kind === "positional")?.index ?? -1)
+      : -1,
   };
 
   const reading: TokenReading = {

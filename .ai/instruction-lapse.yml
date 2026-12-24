@@ -79,3 +79,8 @@ entries:
     happened: grep --include=*.ts left unquoted, zsh refused it and the search ran again
     expected: literal arguments single-quoted
     created: 2026-12-23T16:36:35Z
+  - id: IL-d04940
+    subject: unverified claim told as fact
+    happened: told the user their extendo version was wrong from the installed package, without checking which copy engrenage run loads
+    expected: the version the command runs checked before contradicting the user
+    created: 2026-12-24T12:51:22Z

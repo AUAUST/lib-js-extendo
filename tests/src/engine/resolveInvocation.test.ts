@@ -183,6 +183,26 @@ describe("resolveInvocation", () => {
     },
   );
 
+  test("says where a command's option goes when an unknown one precedes a command's name", async () => {
+    const group = command({ name: "program", subcommands: [createLeaf()] });
+
+    await expect(resolve(group, "--bogus", "leaf")).resolves.toMatchObject({
+      kind: "failure",
+      errors: [
+        new CommandUsageError(
+          "unknown option '--bogus': a command's option goes after that command",
+        ),
+      ],
+    });
+
+    await expect(resolve(group, "--quiet=true", "leaf")).resolves.toMatchObject(
+      {
+        kind: "failure",
+        errors: [new CommandUsageError("unknown option '--quiet=true'")],
+      },
+    );
+  });
+
   test("names an unknown option matching a positional argument as positional, with the command's usage line", async () => {
     const group = command({ name: "program", subcommands: [createLeaf()] });
 

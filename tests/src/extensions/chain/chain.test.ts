@@ -206,6 +206,31 @@ describe("chaining", () => {
     expect(exitCode).toBe(1);
   });
 
+  test("applies a command's option to its own invocation alone", async () => {
+    const action = vi.fn<(options: { yes?: boolean | undefined }) => void>();
+
+    const declared = program({
+      root: command({
+        name: "program",
+        subcommands: [
+          command({
+            name: "push",
+            options: [option({ name: "yes", type: "boolean" })],
+            action: () => Promise.resolve(action),
+          }),
+        ],
+      }),
+    });
+
+    await runLine(declared, "push --next push --yes --next push");
+
+    expect(action.mock.calls).toEqual([
+      [{ yes: undefined }],
+      [{ yes: true }],
+      [{ yes: undefined }],
+    ]);
+  });
+
   test("takes --next as an option's value only when written inline", async () => {
     const action = vi.fn<(note: string) => void>();
 

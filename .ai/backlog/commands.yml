@@ -174,3 +174,12 @@ entries:
     facts:
       - The toolkit 0.10.1 evaluates five patterns and one RegExp on load, in dist/string/constants.mjs and its toTitleCase chunk, none used by extendo.
     created: 2026-12-23T14:51:01Z
+  - id: BL-56aa6d
+    title: Valid options after a command are reported unknown when an unknown option precedes it
+    sites:
+      - src/engine/operations/parseCommandTokens.ts
+    why: with --yes push --force, --force is also reported unknown, though push declares it
+    want: Only the misplaced option is reported
+    facts:
+      - An unknown option blocks routing, so later tokens are read as the group own (src/engine/operations/parseCommandTokens.ts, readOption).
+    created: 2026-12-24T12:50:47Z

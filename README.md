@@ -90,6 +90,16 @@ node cli.ts --help
 
 `launch` turns on Node's compile cache, then loads the program. `runProgram`, from the main entry, runs a program already loaded. Either loads the engine: a module declaring commands never does.
 
+## Chain commands
+
+`--next` runs several commands in one process, in order, the first failure stopping the rest. Here `push` and `deploy` ask for confirmation unless given `--yes`:
+
+```sh
+node cli.ts push theme --yes --next deploy app --yes --next greet Ada --quiet
+```
+
+A flag applies only to the command it follows, never past `--next`, so each command needing `--yes` takes its own. The flags `--help` lists as run options, as `--quiet`, apply to the whole line, wherever they stand.
+
 ## Say what is happening
 
 ```ts

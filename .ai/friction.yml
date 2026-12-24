@@ -26,6 +26,7 @@ taps:
   - {id: FR-640925, at: 2026-12-23T14:26:29Z, note: shell hook refusing zsh word splitting}
   - {id: FR-5139e4, at: 2026-12-23T14:27:32Z, note: agent brief refused}
   - {id: FR-6e244e, at: 2026-12-23T16:00:57Z, note: zsh expands a bare == separator}
+  - {id: FR-e9b27e, at: 2026-12-24T12:47:16Z, note: zsh expanding a word starting with =}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index

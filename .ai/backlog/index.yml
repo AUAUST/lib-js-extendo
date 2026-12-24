@@ -23,6 +23,7 @@ commands:
     - BL-2eeaf6
     - BL-7dcd63
     - BL-2f4fbe
+    - BL-56aa6d
 executables:
   purpose: "Running other programs from a program: child processes, their output, failures and test doubles, and programs written in other languages."
   entries:

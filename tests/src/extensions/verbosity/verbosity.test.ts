@@ -127,12 +127,16 @@ describe("verbosity", () => {
     expect(verbose.output).toBe("progressing\ndetail\n");
   });
 
-  test("keeps --verbose of one chained invocation for the whole run", async () => {
+  test.each([
+    "--verbose a --next b",
+    "a --verbose --next b",
+    "a --next b --verbose",
+  ])("applies --verbose to the whole chain (%s)", async (line) => {
     const declared = createStepProgram((step) => {
       getRunContext().reporter.info(`progressing ${step}`);
     });
 
-    const { output } = await runLine(declared, "a --verbose --next b");
+    const { output } = await runLine(declared, line);
 
     expect(output).toMatch(/progressing a\n.*progressing b/su);
   });
