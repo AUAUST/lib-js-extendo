@@ -27,6 +27,7 @@ taps:
   - {id: FR-5139e4, at: 2026-12-23T14:27:32Z, note: agent brief refused}
   - {id: FR-6e244e, at: 2026-12-23T16:00:57Z, note: zsh expands a bare == separator}
   - {id: FR-e9b27e, at: 2026-12-24T12:47:16Z, note: zsh expanding a word starting with =}
+  - {id: FR-e9b27e, at: 2026-12-25T23:35:15Z, note: zsh = expansion in echo separators}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -228,8 +229,8 @@ entries:
     tried: pnpm engrenage migrations right after upgrading
     stopped: no upgrade recorded until sync runs; passed --from 0.30.1
     created: 2026-12-25T23:27:53Z
-  - id: FR-7f824b
-    subject: zsh = expansion in echo separators
-    tried: an echo separator of equals signs
-    stopped: the hook refused it; reworded with quoted dashes
-    created: 2026-12-25T23:34:35Z
+  - id: FR-43548c
+    subject: shared scratchpad name collision
+    tried: copying dist to dist-before in the session scratchpad
+    stopped: the dispatcher had used that name, so the copy nested in it; moved it out
+    created: 2026-12-25T23:40:03Z

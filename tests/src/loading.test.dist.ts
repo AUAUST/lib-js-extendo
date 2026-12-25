@@ -1,3 +1,8 @@
 import { describeLoading } from "#tests/helpers/describeLoading.ts";
 
-describeLoading((specifier) => import.meta.resolve(specifier));
+describeLoading(
+  (specifier) => {
+    return import.meta.resolve(specifier);
+  },
+  [/\/@auaust\/toolkit\/dist\/inspect-/u],
+);

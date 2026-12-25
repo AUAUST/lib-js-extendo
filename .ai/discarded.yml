@@ -66,3 +66,10 @@ entries:
     facts:
       - "Parsing its source took about 1 ms, 0.15 ms without its property patterns. Source: nine Node 24 runs each, 2026-12-23."
     created: 2026-12-23T16:28:54Z
+  - id: DS-47c5a0
+    subject: rolldown entriesAware toolkit chunks
+    need: keep toolkit code only executables use out of a default start
+    reason: a default start loads 28 files instead of 16, or more bytes once small chunks merge
+    facts:
+      - A default start went from 16 files and 72,662 bytes to 28 and 72,461 (rolldown 1.5.1 build, 2026-12-26).
+    created: 2026-12-25T23:40:01Z

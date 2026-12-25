@@ -1,4 +1,5 @@
 import { join, partition } from "@auaust/toolkit/array";
+import { awaitAllSettled } from "@auaust/toolkit/async";
 import { getOrSet } from "@auaust/toolkit/maplike";
 import { freeze } from "@auaust/toolkit/object";
 
@@ -17,7 +18,6 @@ import {
 import { createStepReader } from "#engine/factories/createStepReader.ts";
 import { loadLazy } from "#engine/utils/loadLazy.ts";
 import { mergeCommandSources } from "#engine/utils/mergeCommandSources.ts";
-import { splitSettled } from "#engine/utils/splitSettled.ts";
 import type { CommandMemory, LoadTracker } from "#engine/types";
 
 type DeclaredEntry =
@@ -205,18 +205,16 @@ export function createCommandLookup(
       ({ origin }) => origin.reserved,
     );
 
-    const declared = splitSettled(
-      await Promise.allSettled(
-        [...first, ...last].map(({ entry }) => {
-          return inspect(entry, path);
-        }),
-      ),
+    const [declared, failures] = await awaitAllSettled(
+      [...first, ...last].map(({ entry }) => {
+        return inspect(entry, path);
+      }),
     );
 
     const commands: CommandDeclaration[] = [];
     const unavailable: UnavailableCommand[] = [];
 
-    for (const each of declared.values) {
+    for (const each of declared) {
       if (each.kind === "available") {
         commands.push(each.command);
       } else {
@@ -231,7 +229,7 @@ export function createCommandLookup(
         ...steps.flatMap((step) => {
           return step.kind === "failure" ? [step.error] : [];
         }),
-        ...declared.failures,
+        ...failures,
       ],
     };
   }

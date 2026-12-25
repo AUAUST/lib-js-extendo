@@ -69,14 +69,15 @@ entries:
     want: Lay each body out once if it takes no more code.
     created: 2026-12-22T04:54:47Z
   - id: BL-71c13d
-    title: Small toolkit helpers bring kilobytes of unrelated code into every program
+    title: Some small toolkit helpers bring kilobytes of unrelated code into programs
     sites:
       - AUAUST/lib-js-toolkit
     want: Toolkit helpers a bundler can separate, fixed in toolkit, never rewritten here.
     facts:
-      - "`capitalize` brings 2.5 kB, `defined` 1.8, `trim` 1.2 and `partition` 1.1, each bundled alone and minified (at f17d114)."
+      - "`partition` brings 1.7 kB, `trim` 1.2, `defined` 0.6 and `capitalize` 0.2, each bundled alone and minified (toolkit 0.11.0, rolldown 1.5.1)."
+      - "`toError` and `toMessage` bring 5.2 kB each, nearly all `inspect`, bundled alone and minified (toolkit 0.11.0, rolldown 1.5.1)."
     leads:
-      - Untested native stand-ins for the four took up to 4.7 kB off the engine at import (analysis at f17d114, 2026-12-22).
+      - "`partition` and `groupByToMap` reach `applyWith` and `toStringOrTag` through their member reader (bundle of each alone, toolkit 0.11.0, 2026-12-26)."
     created: 2026-12-22T13:04:27Z
   - id: BL-449598
     title: A function loading a command's options does not type-check unless its path parameter is annotated
@@ -115,14 +116,6 @@ entries:
       - src/launch/operations/launch.ts
     why: Engrenage reports it in its own loader; the program name must be known before the program loads
     want: launch reports a failing load with the debug variable of the program and an explain hook
-    created: 2026-12-22T19:14:14Z
-  - id: BL-95f6db
-    title: Toolkit offers no helper splitting settled results into values and failures
-    sites:
-      - src/engine/utils/splitSettled.ts
-    want: A toolkit helper replacing splitSettled
-    facts:
-      - partition of toolkit 0.9 splits but does not unwrap settled values and reasons (2026-12-06)
     created: 2026-12-22T19:14:14Z
   - id: BL-c0d670
     title: A command has no canonical way to call another command of its program in process

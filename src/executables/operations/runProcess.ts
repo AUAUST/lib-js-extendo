@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { stat } from "node:fs/promises";
 
 import { noop } from "@auaust/toolkit";
-import { toError } from "@auaust/toolkit/error";
+import { isError } from "@auaust/toolkit/error";
 import { attempt } from "@auaust/toolkit/function";
 import { defined } from "@auaust/toolkit/object";
 
@@ -123,8 +123,12 @@ export async function runProcess(
   });
 
   if (child === undefined) {
+    if (!isError(error)) {
+      throw error;
+    }
+
     return readAnswer(call, {
-      unstarted: await explainUnstarted(toError(error), cwd),
+      unstarted: await explainUnstarted(error, cwd),
     });
   }
 

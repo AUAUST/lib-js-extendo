@@ -191,7 +191,10 @@ const cases: readonly {
   },
 ];
 
-export function describeLoading(resolveEntry: ResolveEntry): void {
+export function describeLoading(
+  resolveEntry: ResolveEntry,
+  unused: readonly RegExp[] = [],
+): void {
   function resolvePath(entry: string): string {
     return resolveEntry(`${manifest.name}${entry.slice(1)}`);
   }
@@ -275,7 +278,12 @@ await runProgram(
 
       expect(loaded).toContain("/src/reports/adapters/densePrinter.ts");
 
-      for (const excluded of [...loadedPrinters, environment, costlyBuiltins]) {
+      for (const excluded of [
+        ...loadedPrinters,
+        environment,
+        costlyBuiltins,
+        ...unused,
+      ]) {
         expect(loaded).not.toMatch(excluded);
       }
     });

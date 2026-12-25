@@ -1,7 +1,8 @@
+import { awaitAllSettled } from "@auaust/toolkit/async";
+
 import { loadChoices } from "#engine/operations/loadChoices.ts";
 import { loadDeclarations } from "#engine/operations/loadDeclarations.ts";
 import { findMisplacedArgument } from "#engine/utils/findMisplacedArgument.ts";
-import { splitSettled } from "#engine/utils/splitSettled.ts";
 import type { CommandPath, ParsingCommandDeclaration } from "#declarations";
 import type { SourceReader } from "#engine/apis";
 import type { CommandLayers } from "#engine/types";
@@ -19,12 +20,10 @@ export async function loadCommandLayers(
 ): Promise<CommandLayers> {
   const loaded = await loadDeclarations(reader, declaration, path);
 
-  const choices = splitSettled(
-    await Promise.allSettled(
-      [...loaded.options, ...loaded.arguments].map(async (declared) => {
-        return [declared, await loadChoices(reader, declared, path)] as const;
-      }),
-    ),
+  const [choices, choiceFailures] = await awaitAllSettled(
+    [...loaded.options, ...loaded.arguments].map(async (declared) => {
+      return [declared, await loadChoices(reader, declared, path)] as const;
+    }),
   );
 
   const misplaced = findMisplacedArgument(declaration, loaded.arguments);
@@ -32,14 +31,14 @@ export async function loadCommandLayers(
   const failures = [
     ...loaded.failures.options,
     ...loaded.failures.arguments,
-    ...choices.failures,
+    ...choiceFailures,
     ...(misplaced === undefined ? [] : [misplaced]),
   ];
 
   return {
     options: loaded.options,
     arguments: loaded.arguments,
-    choices: new Map(choices.values),
+    choices: new Map(choices),
     ...(failures.length > 0 && {
       failure: { error: failures[0] },
     }),
