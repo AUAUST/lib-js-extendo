@@ -228,3 +228,8 @@ entries:
     tried: pnpm engrenage migrations right after upgrading
     stopped: no upgrade recorded until sync runs; passed --from 0.30.1
     created: 2026-12-25T23:27:53Z
+  - id: FR-7f824b
+    subject: zsh = expansion in echo separators
+    tried: an echo separator of equals signs
+    stopped: the hook refused it; reworded with quoted dashes
+    created: 2026-12-25T23:34:35Z

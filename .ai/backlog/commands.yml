@@ -164,16 +164,6 @@ entries:
     leads:
       - The status line reads the width at each draw and rests at its line start, so it should survive resizing (src read, 2026-12-23).
     created: 2026-12-23T14:50:53Z
-  - id: BL-2f4fbe
-    title: The toolkit chunk compiles unused Unicode patterns on every start, about 1 ms
-    sites:
-      - AUAUST/lib-js-toolkit#324
-      - tsdown.config.ts
-    why: Its module of string patterns runs when any string helper loads, and bundling keeps it; the fix is in the linked issue
-    want: Once a toolkit release fixes it, extendo upgrades and its build evaluates none of those patterns
-    facts:
-      - The toolkit 0.10.1 evaluates five patterns and one RegExp on load, in dist/string/constants.mjs and its toTitleCase chunk, none used by extendo.
-    created: 2026-12-23T14:51:01Z
   - id: BL-56aa6d
     title: Valid options after a command are reported unknown when an unknown option precedes it
     sites:

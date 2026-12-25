@@ -199,8 +199,8 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0(eslint@10.17.0(jiti@2.7.0))(jiti@2.7.0)(magicast@0.5.5)(typescript@6.0.3)
       '@auaust/toolkit':
-        specifier: ^0.10.1
-        version: 0.10.1
+        specifier: ^0.11.0
+        version: 0.11.0
       '@changesets/cli':
         specifier: ^3.0.0
         version: 3.2.0
@@ -307,8 +307,8 @@ packages:
       eslint:
         optional: true
 
-  '@auaust/toolkit@0.10.1':
-    resolution: {integrity: sha512-c/aVQHOcxeYxEZsd3OakcrEObkMKSW0HXz01euRDIiP0Or4h9Mx2lqZHlNDjjwituA0msytJ+ge7Ex0XB/fuTA==}
+  '@auaust/toolkit@0.11.0':
+    resolution: {integrity: sha512-A78ng+V3MAhxw30PF9cFI3zkpTV6/DsCrqquEiufeetBwl0eUxRuIqGZEbBoWNkzrQmjczNiCGbHKE/T+AxAog==}
     engines: {node: '>=22'}
 
   '@babel/helper-string-parser@7.29.20':
@@ -2480,7 +2480,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@auaust/toolkit@0.10.1': {}
+  '@auaust/toolkit@0.11.0': {}
 
   '@babel/helper-string-parser@7.29.20': {}
 
