@@ -10,7 +10,7 @@ Review a diff, from its agent's dispatch base to its tree, or a merger's files a
 - **Siblings.** The diff duplicates a helper, test or fixture of work landed beside it, or handles a shared concern apart.
 - **Reuse.** The diff adds what the code it touches or a current dependency provides.
 - **Correctness.** The changed code holds a bug.
-- **Release.** The changeset the Environment table requires is missing.
+- **Release.** Release work the project's instructions require is missing.
 
 Judge what the specification leaves to its agent only by these, the design criteria and the project's rules. List every finding before sorting: a plan finding when only a change to an issue or the plan resolves it, otherwise a work finding; route both by your skill.
 

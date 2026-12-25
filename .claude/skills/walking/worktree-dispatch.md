@@ -9,13 +9,13 @@ The working branch: the main checkout's branch your skill commits to. An agent's
 ## Dispatch
 
 - Dispatch from the working branch's `HEAD`, its dispatch base, briefed as `Base: <dispatch base>`: at K = 1 in the main checkout, whatever else uses it; past it, each in the background with `isolation: "worktree"`.
-- Resume the same agent with an answer, its review's gaps, a gate's failing output or a conflict (§Committing work, step 3), at most twice per cause; instead of a third, dispatch a new agent to continue its work as a remainder (`dispatching.md`), or hold it (§Holding work) while it waits on a decision.
+- Resume the same agent with an answer, its review's gaps, a gate's failing output or a conflict (§Committing work, step 3), at most twice per cause; instead of a third, dispatch a new agent to continue its work as after a `Thoroughness stop:` (`dispatching.md`), or hold it (§Holding work) while it waits on a decision.
 - Complete an agent's work on its final report. Between agent events, end your turn or wait with the longest timeout; never poll.
 
 ## Committing work
 
 1. **Bring it in.** From a worktree, cherry-pick its commits unchanged and apply its uncommitted rest, both without its changes to the agent logs' files, which conflict: re-add its new entries by §Dropping work, steps 1 and 3, and cite them by the IDs the main checkout gives them. Stash the main checkout's uncommitted records by path around this step, never other files.
-2. **Commit** the rest as your skill sets, empty when none is left.
+2. **Commit** the rest as your skill sets.
 3. **On a conflict or a refused commit**, undo the work in the main checkout as §Dropping work, step 2, keeps the worktree, then resume the agent to rebase onto the working branch's `HEAD`, its new dispatch base, or with the gate's output.
 4. **Once committed**, move its unconsumed reports into the main checkout's `.ai/reports/`, then remove its worktree.
 
@@ -27,7 +27,7 @@ The working branch: the main checkout's branch your skill commits to. An agent's
 
 ## Dropping work
 
-Hold work continuing a remainder first (§Holding work), so its predecessor's part is kept.
+Hold work continuing another agent's first (§Holding work), keeping that agent's part.
 
 1. Run `pnpm metalbrain <log> list` for each agent log and the backlog in the agent's checkout, on its hold branch when held, and keep the output.
 2. Return the main checkout to the working branch as it stood before the agent:

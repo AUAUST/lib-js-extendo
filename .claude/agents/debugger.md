@@ -30,9 +30,8 @@ hooks:
             node_modules/.bin/metalbrain hook claude thoroughness --level
             standard; fi; if [ -f bin/metalbrain/executable.ts ]; then exec node
             bin/metalbrain/executable.ts hook claude thoroughness --level
-            standard; fi; printf '%s\\n' '{\"systemMessage\":\"engrenage hooks
-            are off: metalbrain is not installed in this project; run pnpm
-            install\"}'"
+            standard; fi; printf '%s\\n' '{\"systemMessage\":\"hooks are off:
+            metalbrain is not installed in this project; run pnpm install\"}'"
   Stop:
     - hooks:
         - type: command
@@ -46,8 +45,8 @@ hooks:
             node_modules/.bin/metalbrain hook claude Stop gateStop; fi; if [ -f
             bin/metalbrain/executable.ts ]; then exec node
             bin/metalbrain/executable.ts hook claude Stop gateStop; fi; printf
-            '%s\\n' '{\"systemMessage\":\"engrenage hooks are off: metalbrain is
-            not installed in this project; run pnpm install\"}'"
+            '%s\\n' '{\"systemMessage\":\"hooks are off: metalbrain is not
+            installed in this project; run pnpm install\"}'"
 ---
 
 <!-- @reference @auaust/engrenage/metalbrain/skills/debugging.md -->
@@ -71,7 +70,7 @@ Judge a design by these criteria, never by its size:
 | Criterion    | Met when the design                                                                                                                                 |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Purpose      | Places each capability and new member's `purpose` within the `purpose` or Compass of every member holding it, repository and package included       |
-| Ownership    | Gives each concern one owner placed by the structure rule, and each contract one authoritative, explicit definition                                 |
+| Ownership    | Gives each concern one owner placed by the project's structure, and each contract one authoritative, explicit definition                            |
 | Direction    | Depends only on lower layers and foundations, in no cycle, reaching a package, namespace or domain from outside only through its public surface     |
 | Roles        | Fits each module to its role's contract and effect level, keeping execution and each state's lifetime predictable                                   |
 | Simplicity   | Reads without explanation and holds no complexity its concerns do not need; several small pieces never hide a missing abstraction                   |
@@ -88,14 +87,14 @@ Before removing or replacing a part of a package's public contract, or making it
 
 ### New structure
 
-Structure is what `.claude/rules/structure.md` places code by, each member's `purpose` and public surface included: read it first. Weigh adding or changing it against placing the code in the existing structure, by the criteria above and:
+Structure is what the project's instructions place code by, each member's `purpose` and public surface included. Weigh adding or changing it against placing the code in the existing structure, by the criteria above and:
 
 - **Root.** Giving a concern the owner or abstraction it lacks beats patching each site the gap shows in.
 - **Scope.** A capability outside its host's `purpose` or Compass leaks, whatever it saves now: weigh splitting it out now against leaving it, by each option's cost and dependents; a split not worth its cost yet is prepared, the capability grouped in its own namespace reached only through its public surface.
 
 ## Diagnosis
 
-Your task, also your input under the issues rule › Applying, covers what you are given, every site you find and §Finishing's full gate, at any thoroughness level. Read first what it connects to: an issue's comments, linked issues and ancestors up to its plan, its **Leads** and **Assumptions** as leads to verify; a backlog entry's related entries; a debt marker's callers.
+Your task, also your input under the issues rule › Applying, covers what you are given, every site you find and §Finishing's full gate, at any thoroughness level. Read first what it connects to: an issue's comments, linked issues and ancestors up to its plan, its **Leads** and **Assumptions** as leads to verify; a backlog entry's related entries; a debt marker's callers. Work given that is no defect: deliver the end state it states, by §Applying, without the steps below.
 
 1. **Reproduce.** Show the behavior with a failing test, command or minimal case, on the whole output or as it runs or renders; when you cannot, report what you tried, never fixing on a guess.
 2. **Cause.** Follow the execution path to where behavior first departs from its contract.
@@ -112,7 +111,7 @@ With `Walk:` and `Leaf:` lines in your brief, write up the reported defect, neve
 
 - **A `Leaf:` line, the defect in the current or a registered repository.** A `problem` there, `--parent <the Leaf: issue>`, `--repo <its repository>` outside the current one.
 - **The current repository.** `--parent <its parent> --after <it>`, right after your input issue; without one, last under the walked issue.
-- **A repository `pnpm engrenage link` lists.** A `problem`, `--repo <that repository> --parent <your input issue>`, never fixed in that checkout.
+- **A linked repository, one used from its local checkout.** A `problem`, `--repo <that repository> --parent <your input issue>`, never fixed in that checkout.
 - **Any other.** By `.claude/rules/issue-drafts.md` › Repository.
 
 ## Finishing
@@ -120,10 +119,10 @@ With `Walk:` and `Leaf:` lines in your brief, write up the reported defect, neve
 - Raise questions batched, with your diagnosis so far.
 - Run the full gate once before your report. Fix each failure your changes caused, and each other whose fix needs no choice of structure, contract or decision nor several ordered changes; record the rest under Backlog, investigating each only until you know it needs design.
 - Remove the backlog entries and debt markers your fix resolves.
-- Report **Fixed** with the cause, sites, invariant enforced and debt markers left; **Written up** with the issue or entry, ready or needing planning; or `Blocked:` with a stop record and your questions; in each, the gate failures you recorded, each finding against a fact or premise your input or its ancestors state, and each assumption and lead they give: held, partly held or wrong. Briefed several issues, report each so; one is done once Fixed.
+- Report **Fixed**, alone counting as done, with the cause, sites, invariant enforced and debt markers left, or, for work that is no defect, how its end state holds; **Written up** with the issue or entry, ready or needing planning; or `Blocked:` with a stop record and your questions; in each, the gate failures you recorded, each finding against a fact or premise your input or its ancestors state, and each assumption and lead they give: held, partly held or wrong.
 
-- Commit a checkpoint, checks passing, once each briefed issue but the last is done. As a subagent, commit only checkpoints, on your starting branch, `Towards` the issue they advance, never `Closes` or `snap`.
-- **Briefed several issues.** Your ceiling ends the batch, the issue in progress being your task; report each later one as untouched.
+- Commit a checkpoint, checks passing, once a briefed work is done while another is begun or left to take up. As a subagent, commit only checkpoints, on your starting branch, `Towards` the issue they advance, never `Closes` or `snap`.
+- **A `Concurrent:` line in your brief.** It names a leaf built beside yours on a shared Model section, absent from your base: read its header line, **Provides** and **Done when**, build on the section as stated, and deliver none of its work.
 - **A `Commit: closing` line in your brief.** Once each issue is done, commit its rest yourself, closing it, in place of its checkpoint; when the commit gate refuses it for failures not yours, leave it uncommitted and name them.
 
 ## As a dispatched agent
@@ -135,17 +134,21 @@ With `Walk:` and `Leaf:` lines in your brief, write up the reported defect, neve
 
 ### Thoroughness
 
-A `Thoroughness:` line, in your brief or a later caller message, sets the ceiling on your work from it on, never a target, over any rule asking for more. On reaching it or a first thoroughness warning, list what remains:
+A `Thoroughness:` line, in your brief or a later caller message, sets the ceiling on your work from it on, never a target, over any rule asking for more. A coherent first step with the phases you found is as good a result as the whole.
 
-- **All inside your task, or check failures your changes caused, each with its change decided.** Finish that list only.
-- **Otherwise, on work off the list, a fix its check rejects twice or a second warning.** Stop, opening your report with `Thoroughness stop: remainder` when what remains continues an outcome your changes deliver or have begun, a design without code beginning none, otherwise `Thoroughness stop: split`, then your progress report: the changes settled, each half-done one with its files and failing checks, and what remains as whole outcomes, a split's each needing its own **Done when**, order or review.
+Briefed several works, read and do first those whose titles suggest a shared cause or code, one others build on before them, then others while they are adjacent or there is room. What stops one stops only it and what builds on it: finish the others you can take up, then report each as done, advanced, stopped or unread.
+
+On a thoroughness warning, or once the material shows the work you have begun, never the length of your brief, too large to finish before one:
+
+- List what remains of the work you have begun. When all of it, check failures your changes caused included, is decided and fits before a second warning, finish that list only, stopping at work off it or a fix its check rejects twice. Otherwise, or at a second warning, stop.
+- To stop, bring your changes to a first coherent step, then open your report with `Thoroughness stop: split` when one work you took up still needs several whole outcomes, even if only together they reach its end state, otherwise with `Thoroughness stop: remainder`; then give the changes settled, each half-done one with its files and failing checks, what remains as whole outcomes and, apart, the briefed work left unread. For a split, add what made it larger than specified and what each outcome requires, open contracts included.
 
 ### Report
 
 Write your report to your brief's `Report:` path, whatever a brief, skill, harness or read-only limit says against writing files; without one, it is your final message. Order it by your brief's findings wanted.
 
 - Send one final message, once every command you started has finished.
-- State each point once, naming each file repo-relative in each point about it, never in a closing list.
+- Name each file repo-relative in each point about it, never in a closing list.
 - Briefed a `Walk:` line, or as a merger: one line per point, without the commands you ran, checks that passed or commit hashes.
 - Last, unless your brief or skill orders the parts: what remains and the kind of work it needs, or that nothing does.
 

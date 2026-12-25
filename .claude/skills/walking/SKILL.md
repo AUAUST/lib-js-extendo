@@ -16,7 +16,7 @@ Walk an issue tree in the main session as its walker: route each issue, have new
 
 The walk request sets them:
 
-- **`pool <K>` or `K = <K>`.** K leaves in flight; 1 when unset.
+- **`pool <K>` or `K = <K>`.** K briefs in flight; 1 when unset.
 - **Plan depth.** 1 by default or with `depth 0` or `depth 1`, nested plans set aside; `depth <n>`, 2 with `and direct children` or `and child plans`; `all` with `deep`, `deeply` or `traverse`.
 - **`autonomous`.** Read this file before the first `walk check` and after each compaction:
 
@@ -34,9 +34,9 @@ Handle each issue by the first matching case; every issue ordered after a set-as
 
 - **Ready, beside `orchestrator`.** Apply its **Housekeeping** (§Housekeeping).
 - **Ready, its title naming agent instructions.** Leave it for §Instruction pass, whatever agent is named.
-- **Ready.** Dispatch the agent named beside it, at the effort §Agent limits gives for its `complexity`, otherwise none.
+- **Ready.** Dispatch it by `dispatching.md` › Funnelling, the agent named beside it being the role it needs.
 - **`blockers` `drafting`.** Drafted in `.ai/issues/`, set aside; otherwise ask the user whether to clear the claim, and on yes run `pnpm metalbrain planning issue release` on it.
-- **`blockers` `awaitingOthers` or `delayed`, an open blocked-by issue, or foreign and unlinked.** Set aside and report.
+- **`blockers` `awaitingOthers` or `delayed`, an open blocked-by issue, or foreign with its checkout unknown.** Set aside and report.
 - **Open Planning under `Planning due:`, `outdated`, other structure findings, or a `resource` or `idea` in the tree.** Set aside; send it to the consultant.
 - **Open Questions.** Set aside; batch them to the user.
 
@@ -48,22 +48,19 @@ Before the first `walk check` and after each compaction, read these files, the w
 
 `.claude/skills/walking/dispatching.md`
 
-- Keep up to K briefs in flight, each on a new agent, never holding issue or plan content, adding `Walk: <walked issue>`, and `Concurrent: <leaf>` per leaf in flight sharing a `walk check` `Model:` section.
+- Brief a new agent each time, never with issue or plan content but titles, adding `Walk: <walked issue>`, and `Concurrent: <leaf>` per leaf in flight sharing a `walk check` `Model:` section.
 - Commit a completion unreviewed: the boundary merger reviews it.
 - Send the consultant, never acting on an issue yourself, each point of a report at odds with an issue or the plan or calling for work they do not hold: one a completion names before committing it, any other before dispatching work resting on it. Accept other deviations into the walk record.
-- **Scope stop**, a report opening with `Scope stop:`. Send its path to the consultant; once handled, commit the leaves it reports closed (§Commit), then drop the rest (`worktree-dispatch.md` › Dropping work) from that commit.
-- **`Thoroughness stop: remainder`.** Make the handover commit (§Commit), send the consultant, unless ready, the leaf joining the remainder, naming both, then brief, all by `dispatching.md` › Thoroughness levels.
-- **`Thoroughness stop: split`.** Make the handover commit, then send the report's path to the consultant, which splits the leaf; one listing a single outcome, brief again by `dispatching.md`.
+- **Scope stop**, a report opening with `Scope stop:`. Send its path to the consultant; once handled, commit its done leaves alone (§Commit), then drop the rest (`worktree-dispatch.md` › Dropping work).
+- **`Thoroughness stop:`.** Commit it (§Commit), then have the consultant do the splitting, from the report's path, or the readying, naming the leaf begun and the next, that `dispatching.md` › Handing over still needs.
 - **Light gap**, an action the instructions already decide. Resume the agent once with it; refused again, name it in the commit line and brief it to the next boundary merger, never asking the user.
 
 ## Commit
 
 1. When the closing commit will close a nested plan, first have the consultant move that plan's facts worth keeping.
-2. Commit the leaf by `worktree-dispatch.md` › Committing work: the closing commit, under the git rules, closing each leaf the report gives as closed and each segment or parent it completes but the walked issue. Run no checks before it: the commit gate runs them.
+2. Commit the leaf by `worktree-dispatch.md` › Committing work: the closing commit, under the git rules, closing each leaf the report gives as done and each segment or parent it completes but the walked issue, `Towards` each other leaf begun. Run no checks before it: the commit gate runs them.
 3. Run `walk check` and refill the pool, unless the commit closes a boundary: §Boundary reviews first.
 4. Send the user one commit line: issue · consequences · decisions and deviations; never re-send one.
-
-A handover commit: steps 2 to 4 with `Towards`, closing nothing.
 
 ## Walk record
 
@@ -78,7 +75,7 @@ Apply an issue's **Housekeeping** in the walked checkout by this file, its commi
 ## After a debugger
 
 - **Fixed.** Commit it as any leaf.
-- **Written up.** Its diff, if any, as a handover commit; `walk check` routes each issue it wrote.
+- **Written up.** Commit its diff, if any, `Towards` its leaf; `walk check` routes each issue it wrote.
 - **Blocked.** Its questions to the consultant when the plan may settle them, else to the user.
 
 ## Instruction pass
@@ -96,8 +93,8 @@ A boundary: a commit closing a segment, a nested plan, or the top `task` or `pro
 
 ## Consultant
 
-- Start the `consultant` on first need, briefed with the plan's reference. Call it only where this skill sends it work, for a blocked report the issue does not answer, an issue no case fits or whose **Questions** stay open with issues waiting, or an architecture review the user asks for, in their words.
-- Send it the issues routed to it in tree order, a foreign one with its linked checkout path, naming the pool's free slots, at least one, and `no leaf in flight` when none is. When it returns, dispatch what it made ready, then resume it for the pending ones and those routed since.
+- Start the `consultant` on first need, briefed with the plan's reference. Call it only where this skill sends it work, for a large issue, a blocked report the issue does not answer, an issue no case fits or whose **Questions** stay open with issues waiting, or an architecture review the user asks for, in their words.
+- Send it every issue routed to it, in tree order, a foreign one with its checkout path. When it returns, dispatch what it made ready, then resume it for those routed since.
 - Resume a blocked agent with what it settles, answering nothing from code yourself; batch what it returns for the user with its findings and recommendations.
 - Resume the same consultant, once it returns. Start a new one only when a segment closes or the hook refuses the resume, never on your estimate of its context, briefed as the first plus its last report's path.
 

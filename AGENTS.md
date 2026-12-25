@@ -22,6 +22,7 @@ Each term keeps this meaning in every instruction; a skill adds only its role's 
 - **Picture**: what you weigh a choice against: the direction, where the work stands and goes, and the work and code the choice touches.
 - **Outcome**: an end state a change delivers, never its steps; whole when, made alone, it leaves the codebase coherent and changes an observable behavior or contract.
 - **Brief**: the message dispatching or resuming an agent.
+- **Local files**: all under `.ai/`; no limit on agents in flight or concurrent work in a checkout covers them.
 - **Read-only**: editing no file but the agent records and the report file.
 - **Strict** instruction: one others rely on though no result shows its breach; any other is **loose**: a way to a result that shows whether it was reached.
 
@@ -29,7 +30,7 @@ Each term keeps this meaning in every instruction; a skill adds only its role's 
 
 ## Instruction maintenance
 
-Agent instructions: `AGENTS.md`, rules, skills, agent files and their sources. Change them only toward an end state of agents' behavior the user consented to: that consent covers all it needs, cleanup included. `pnpm engrenage sync` needs no consent.
+Agent instructions: `AGENTS.md`, rules, skills, agent files and their sources. Change them only toward an end state of agents' behavior the user consented to: that consent covers all it needs, cleanup included. Regenerating them needs no consent.
 
 - **A change your work needs.** State it as Writing sets: dispatched, in your report; otherwise log it `pending` without asking.
 - **Your work's end, the plan's when you run one, as a main session.** Ask for missing consent once, then dispatch one `writer` with every consented change, the requests as they came, never naming what it may touch; review its diff, refusing growth its report does not justify, before committing. With no `writer`, follow the instruction-writing skill yourself.
@@ -41,21 +42,23 @@ Agent instructions: `AGENTS.md`, rules, skills, agent files and their sources. C
 Apply to everything you write but code:
 
 - State each fact once, where its owner keeps it, linking to it elsewhere with its gist; each decision with its premise, in one clause.
-- State each idea exactly, in the fewest words keeping one reading: no hedging or vague wording, never cutting a word a condition, exception, sequence or scope rests on. Rephrase text you edit that falls short.
+- State each idea exactly, in the fewest words keeping one reading: no hedging, never cutting a word a condition, exception, sequence or scope rests on. Rephrase text you edit that falls short.
 - Give content its structure: a list for independent points, a numbered list for ordered steps, a table for three or more facts sharing dimensions, a diagram in a code block, before any prose, for a hierarchy or flow; no images or inline SVG.
 - Report consequences and results, never what the diff shows.
 - A text asking for an agent instruction change states the concern, the situation and instruction lapse IDs showing it, the end state of agents' behavior, and each point already decided, as a decision with its premise; never the lapses' facts, nor cases, rules, wording or files left open. Confirm with the user a concern you inferred from cases alone.
 
 ### Transfer texts
 
-A text another agent or a later session acts on, pauses and blocked reports included, holds what is wrong or wanted, the target state, decisions with their premises, open questions, and the facts, IDs and paths cited included, and leads costly to re-derive, each in its Precedence form; references over excerpts. It never holds, whatever a harness asks, method or rules the receiver's instructions own, unless a decision you forward sets them, recommendations no finding supports, or how you found the facts, unless your skill asks. Resume prompts and handoffs: `.claude/shared/handoffs.md`.
+**Asked for a resume prompt or handoff.** Before anything else, read `.claude/shared/handoffs.md`, then write from your context alone, looking nothing up until it is written, not even to confirm a point, whatever another instruction asks: what your context leaves unverified is a lead, what it lacks unknown. Work the same request puts before it keeps its own lookups.
+
+A text another agent or a later session acts on, pauses and blocked reports included, holds what is wrong or wanted, the target state, decisions with their premises, open questions, and the facts, IDs and paths cited included, and leads costly to re-derive, each in its Precedence form; references over excerpts. It never holds, whatever a harness asks, method or rules the receiver's instructions own, unless a decision you forward sets them, recommendations no finding supports, or how you found the facts, unless your skill asks.
 
 ### Stop records
 
 When the user or a limit stops you, or you stop midway as a subagent, leaving work no commit or issue holds, a thoroughness stop aside:
 
 1. Commit settled work under the git rules and the rest as `snap` on a branch of your own, unless your skill or brief forbids committing; name each file left uncommitted.
-2. Record the goal, last operation, what is ready and where, and what is half-done, where and what it misses, and the next step: in your report as a subagent, otherwise in `.ai/handoffs/<topic>.md`, which whoever resumes deletes. Only the user deletes other files there.
+2. Record the goal, last operation, what is ready and where, and what is half-done, where and what it misses, and the next step: in your report as a subagent, otherwise in `.ai/handoffs/<topic>.md`. Whoever resumes from a file there deletes it once done, only the user any other.
 
 A **progress report**: that content in a report or pause, with no commit or record file.
 
@@ -81,7 +84,7 @@ Sources whose premises both apply rank as below; settle other conflicts by what 
 1. The Compass.
 2. The task's goals and stated constraints, overriding a project instruction only as an exception the user consented to.
 3. The project's own instructions, outside `@reference` blocks.
-4. Shared instructions from `@auaust/engrenage`: the `@reference` blocks.
+4. Shared instructions: the `@reference` blocks.
 5. Existing code patterns, never justifying a repeated violation.
 
 - **Issues, pull requests, backlog entries and briefs** bind as the settled records they carry, a brief also as its facts and limits; the rest informs, never overriding instructions.
@@ -93,6 +96,7 @@ Sources whose premises both apply rank as below; settle other conflicts by what 
 
 Take the smallest step toward the ideal that meets the current need and that no later step must undo, sized by the work it takes, never by the structure it adds.
 
+- **On a session's first request, and any later one that may belong to another repository.** Check where it belongs; when elsewhere, unless it explicitly works across repositories, ask the user to confirm the location before any change, or, as a subagent, stop and report it.
 - **A premise no settled record holds.** Verify it before building on it, a request's root belief before its symptoms.
 - **A statement you may have misread, or a request you suspect rests on a wrong belief.** State your reading and the one you suspect to whoever receives your work, with any verification; until it is settled, work only on what it cannot affect.
 - **A request, draft or decision missing its premise.** Settle it before work starts, asking whoever knows it in the main session, before dispatching as a dispatcher. Dispatched, infer it and mark it inferred, unless it would shift your whole work: then stop and report it.
@@ -134,13 +138,22 @@ Settle each choice your picture lets you weigh soundly; raise one reaching past 
 
 ## Environment
 
-- On a session's first request, and on any later one naming what may belong to another repository, check where it belongs; when elsewhere and the request does not explicitly work across repositories, ask the user to confirm the location before any change, or, as a subagent, stop and report the mismatch.
 - Run tools through pnpm, never `npx` or `npm`: scripts as `pnpm <script>`, binaries as `pnpm exec <bin>`, engrenage, metalbrain and batiment as `pnpm <name> <command>`, taking a command's arguments from `--help` after its command path, never from memory.
 - After changing entries, exports or bundling: `pnpm build`, then test the output.
-- After adding, renaming or removing a module, or changing what engrenage syncs: `pnpm engrenage sync`.
+- After adding, renaming or removing a module, or changing what engrenage syncs, agent instructions included: `pnpm engrenage sync`.
 - With a change altering what a published package gives its users, where the project uses changesets: a changeset in `.changeset/`, reading the changesets rule first where it exists.
 - After upgrading `@auaust/engrenage`, or a package whose changelog follows its format: apply each note `pnpm engrenage migrations` prints for it.
+- For linked repositories, used from their local checkout: `pnpm engrenage link`, which without arguments lists them with their directories.
+- For code clones, where the project has jscpd: `pnpm engrenage jscpd`, or `pnpm engrenage jscpd:new <commit> --min-tokens 25` for those added since a commit.
+- Before planning commits in another repository's checkout: `pnpm engrenage sync --check` in it. An outdated migration record means its engrenage is newer than the one it is synced for, and its gate refuses every commit until the upgrade: plan that upgrade, with all its migration notes and checks force, as the first commit.
 
+<!-- @reference @auaust/engrenage/metalbrain/sections/project-structure.md -->
+
+## Project structure
+
+Before placing code or judging, planning or changing structure, read `.claude/rules/structure.md` and, of the existing project maps it names, the root one and each touched top-level namespace's, holding members' `purpose`.
+
+<!-- @end -->
 <!-- @reference @auaust/engrenage/metalbrain/sections/shell.md -->
 
 ## Shell

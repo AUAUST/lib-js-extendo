@@ -18,23 +18,23 @@ Stage 0 also loads `.ai/issues/` and the open-issue index (`.claude/rules/issue-
 
 ## Analysers
 
-Dispatch each as an `analyser` briefed read-only, in the main checkout and in the background, or, without that agent, run its part yourself. First read:
+Dispatch one `analyser` on all the parts of a stage, briefed read-only, in the main checkout and in the background, or, without that agent, run them yourself. First read:
 
 `.claude/skills/curation/dispatching.md`
 
-Brief each with the paths it reads and commands it runs, never their content, to match against the backlog:
+Brief it with the paths it reads and commands it runs, never their content, to match against the backlog:
 
 - **Records**, stage 0, unless no note or log entry exists. Reads the scratchpad, the `friction`, `instruction-lapse` and `missing` logs and the `discarded` stats. Back: per note, what it touches, the entries covering or overlapping it, and any conflict or missing fact as a question; per log subject, one name for its variants, its IDs, count and tracking entry.
-- **Debt**, stage 0, unless no marker or clone exists: one per batch of markers grouped by directory, a clone joining its first file's batch. Back: groups by matter across wording and files, with their sites, other sites a fix would benefit, the covering entry and any obvious fix; what is not debt, with why; groups reaching past the batch.
+- **Debt**, stage 0, unless no marker or clone exists. Back: groups by matter across wording and files, with their sites, other sites a fix would benefit, the covering entry and any obvious fix; what is not debt, with why.
 - **Triage**, stage 4, unless the run touched no entry: `Thoroughness: standard`, on every touched entry, against the default branch. Back: per entry, related entries and what the request and current state add, with sites; per question, its answer with evidence or candidate answers; entries that are one matter or hold several.
 
 Read beyond the stage-0 files only what a report points to, and check each finding against the entries this run wrote. Resume an analyser whose report misses what its brief asked once, then keep the gap as a question.
 
 ## Stages
 
-0. **Load.** Run `pnpm metalbrain backlog categories` and the logs' `stats`; read the scratchpad. Write `pnpm metalbrain debt --output json` and `pnpm engrenage jscpd` output to temporary files outside the repository, keeping in context only the marker count per directory. Dispatch the records and debt analysers together.
+0. **Load.** Run `pnpm metalbrain backlog categories` and the logs' `stats`; read the scratchpad. Write `pnpm metalbrain debt --output json` output and the clones the project's clone finder lists to temporary files outside the repository, never into context. Dispatch the analyser.
 1. **Notes.** Record each note as an entry or apply its edit; keep one conflicting with entries or lacking facts, with its question. Remove only the notes recorded, covered or applied, never the file; the sentence after `<!-- scratchpad-placeholder -->` is no note. When none remains, add after the placeholder an exact, thought-provoking quote with its author or, for a fictional one, its work: in French or English as written, otherwise in its canonical English translation.
-2. **Debt.** Merge groups sharing a matter across batches; set aside what is not debt; extend the covering entry, or write the group as an entry in the category owning the code, with `sites`, `facts`, its code state as `leads`, and `want` only for an obvious fix.
+2. **Debt.** Merge groups sharing a matter across reports; set aside what is not debt; extend the covering entry, or write the group as an entry in the category owning the code, with `sites`, `facts`, its code state as `leads`, and `want` only for an obvious fix.
 3. **Logs.** Rename variant entries to the report's name with their log's `update`. Turn each subject `stats` flags as recurring in the `friction` or `missing` log into a backlog entry, or extend the one tracking it; report recurring discarded and instruction-lapse subjects without filing work.
 4. **Triage.** Dispatch the triage analyser. Apply only what it found; keep as a question what it could not settle, with its findings.
 5. **Overlaps.** The triage analyser also finds duplicates, overlaps, misplaced parents and issues the pushed default branch satisfies, grepping the issue file for cited paths and names.

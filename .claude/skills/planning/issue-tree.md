@@ -24,7 +24,7 @@ Proposals are `idea` issues the plan relates to, never sub-issues. Before a plan
 
 ## Splitting a task
 
-A task covers its option or contract, implementation, tests and whatever releasing it requires: closing it leaves the codebase coherent and tested, nothing half-wired. Split a task by the issue-drafts rule › Splits: a part meaningful beyond this task becomes a task of its own earlier in the tree, one meaningful only in its result a sub-issue, and one unverifiable without another candidate task is merged with it.
+A task covers its option or contract, implementation, tests and whatever releasing it requires: closing it leaves the codebase coherent and tested, nothing half-wired. Split a task by the issue-drafts rule › Splits: a part meaningful beyond this task becomes a task of its own earlier in the tree, one meaningful only in its result a sub-issue.
 
 - Design the final shape before migrating the sites its **Done when** needs moved, so each moves once; move no other (§Reach).
 - Split one level at a time, a deeper split's design staying under **Planning** until the walk reaches it.
@@ -43,14 +43,14 @@ The walker runs a segment's members at once and a sequence's one at a time. Orde
 - **An item needs of another only a piece the other does not use itself.** Move the piece into it, both then in one segment, when each stays one feature, verifiable without the other.
 - **It needs more.** Order it after all its dependencies, after their segment when they are in one, or merge it with the one it forms one feature with.
 - **Housekeeping (issue-drafts rule › Bodies) needs other work first.** That work becomes sub-issues of an issue holding it under **Housekeeping**, applied after them without a dispatch, never an item.
-- Never add or split an item only to run work concurrently: each item adds a dispatch, a merge and a review.
+- Never add or split an item only to run work concurrently.
 
 ## Deepening an item
 
 Deepen an item until it is ready for its agent (§Readiness):
 
 1. **Read** the item, its ancestors, the nearest plan's **Compass**, the plan sections its header names, its prerequisites and its siblings' gists.
-2. **Ground** each contract it fixes or relies on against the code and each owner against the project maps; write under **Assumptions** what else its direction rests on unverified, the rest being its worker's.
+2. **Ground** each contract it fixes or relies on against the code and each owner against the project's structure; write under **Assumptions** what else its direction rests on unverified, the rest being its worker's.
 3. **Write** its **Facts**, **Leads**, **Decisions**, **Done when**, the **Tests** cases it needs and its **Provides** (issue-drafts rule › Bodies); **Fix** for a `problem` whose cause is identified and fix decided; **Housekeeping** for an item whose own work after its sub-issues is only that; split it under §Splitting a task. Remove **Planning** once settled, keeping under it only design resting on code another open item writes beyond Model-section contracts and the code, as it stands, of a stopped item whose remainder it joins.
 4. **Review** the item and each sub-issue you wrote under §Readiness.
 
@@ -58,7 +58,7 @@ Deepen an item until it is ready for its agent (§Readiness):
 
 An item is ready for its agent when `pnpm metalbrain planning issue check`, for that agent, passes on the published item and, read with its ancestors:
 
-- its **Done when** meets the issue-drafts rule's item row;
+- its **Done when** meets the issue-drafts rule's item row, and, when large, it is split (issue-drafts rule › Splits);
 - each contract other items or users rely on is stated, in a Model section or its **Provides**;
 - it names each capability's owner and fixes no procedure (issue-drafts rule › Bodies, Owners);
 - its **Facts** hold only facts, each with its source, and what its direction rests on unverified is under **Assumptions**, each suspicion marked.

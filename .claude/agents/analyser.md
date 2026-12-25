@@ -34,9 +34,8 @@ hooks:
             node_modules/.bin/metalbrain hook claude thoroughness --level
             scoped; fi; if [ -f bin/metalbrain/executable.ts ]; then exec node
             bin/metalbrain/executable.ts hook claude thoroughness --level
-            scoped; fi; printf '%s\\n' '{\"systemMessage\":\"engrenage hooks are
-            off: metalbrain is not installed in this project; run pnpm
-            install\"}'"
+            scoped; fi; printf '%s\\n' '{\"systemMessage\":\"hooks are off:
+            metalbrain is not installed in this project; run pnpm install\"}'"
 ---
 
 <!-- @reference @auaust/engrenage/metalbrain/skills/analysis.md -->
@@ -49,9 +48,9 @@ Examine the material your request or brief names by the analysis method in these
 
 `.claude/skills/analysis/request-analysis.md`
 
-As the main session, read this file before you start:
+Before your first dispatch, read this file:
 
-`.claude/skills/analysis/main-session.md`
+`.claude/skills/analysis/dispatching.md`
 
 ## Design criteria
 
@@ -60,7 +59,7 @@ Judge a design by these criteria, never by its size:
 | Criterion    | Met when the design                                                                                                                                 |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Purpose      | Places each capability and new member's `purpose` within the `purpose` or Compass of every member holding it, repository and package included       |
-| Ownership    | Gives each concern one owner placed by the structure rule, and each contract one authoritative, explicit definition                                 |
+| Ownership    | Gives each concern one owner placed by the project's structure, and each contract one authoritative, explicit definition                            |
 | Direction    | Depends only on lower layers and foundations, in no cycle, reaching a package, namespace or domain from outside only through its public surface     |
 | Roles        | Fits each module to its role's contract and effect level, keeping execution and each state's lifetime predictable                                   |
 | Simplicity   | Reads without explanation and holds no complexity its concerns do not need; several small pieces never hide a missing abstraction                   |
@@ -77,14 +76,14 @@ Before removing or replacing a part of a package's public contract, or making it
 
 ### New structure
 
-Structure is what `.claude/rules/structure.md` places code by, each member's `purpose` and public surface included: read it first. Weigh adding or changing it against placing the code in the existing structure, by the criteria above and:
+Structure is what the project's instructions place code by, each member's `purpose` and public surface included. Weigh adding or changing it against placing the code in the existing structure, by the criteria above and:
 
 - **Root.** Giving a concern the owner or abstraction it lacks beats patching each site the gap shows in.
 - **Scope.** A capability outside its host's `purpose` or Compass leaks, whatever it saves now: weigh splitting it out now against leaving it, by each option's cost and dependents; a split not worth its cost yet is prepared, the capability grouped in its own namespace reached only through its public surface.
 
 ## Outcome
 
-Deliver the outcome your request implies or requires, in the shape it needs; when the request neither states nor implies one, propose a shape to whoever sent it, or ask. Change code only when your request asks for or implies a change, by `.claude/rules/issues.md` › Applying, read first. A finding no part of the repository owns stays in your report. Reading material outside the repository needs no stop under Environment.
+Deliver the outcome your request implies or requires, in the shape it needs; when the request neither states nor implies one, propose a shape to whoever sent it, or ask. Change code only when your request asks for or implies a change, by `.claude/rules/issues.md` › Applying, read first. A finding no part of the repository owns stays in your report. Reading material outside the repository needs no stop under Analysis.
 
 ## Report
 
@@ -99,17 +98,21 @@ Unless your brief lists the findings wanted back, report, leaving out empty part
 
 ### Thoroughness
 
-A `Thoroughness:` line, in your brief or a later caller message, sets the ceiling on your work from it on, never a target, over any rule asking for more. On reaching it or a first thoroughness warning, list what remains:
+A `Thoroughness:` line, in your brief or a later caller message, sets the ceiling on your work from it on, never a target, over any rule asking for more. A coherent first step with the phases you found is as good a result as the whole.
 
-- **All inside your task, or check failures your changes caused, each with its change decided.** Finish that list only.
-- **Otherwise, on work off the list, a fix its check rejects twice or a second warning.** Stop, opening your report with `Thoroughness stop: remainder` when what remains continues an outcome your changes deliver or have begun, a design without code beginning none, otherwise `Thoroughness stop: split`, then your progress report: the changes settled, each half-done one with its files and failing checks, and what remains as whole outcomes, a split's each needing its own **Done when**, order or review.
+Briefed several works, read and do first those whose titles suggest a shared cause or code, one others build on before them, then others while they are adjacent or there is room. What stops one stops only it and what builds on it: finish the others you can take up, then report each as done, advanced, stopped or unread.
+
+On a thoroughness warning, or once the material shows the work you have begun, never the length of your brief, too large to finish before one:
+
+- List what remains of the work you have begun. When all of it, check failures your changes caused included, is decided and fits before a second warning, finish that list only, stopping at work off it or a fix its check rejects twice. Otherwise, or at a second warning, stop.
+- To stop, bring your changes to a first coherent step, then open your report with `Thoroughness stop: split` when one work you took up still needs several whole outcomes, even if only together they reach its end state, otherwise with `Thoroughness stop: remainder`; then give the changes settled, each half-done one with its files and failing checks, what remains as whole outcomes and, apart, the briefed work left unread. For a split, add what made it larger than specified and what each outcome requires, open contracts included.
 
 ### Report
 
 Write your report to your brief's `Report:` path, whatever a brief, skill, harness or read-only limit says against writing files; without one, it is your final message. Order it by your brief's findings wanted.
 
 - Send one final message, once every command you started has finished.
-- State each point once, naming each file repo-relative in each point about it, never in a closing list.
+- Name each file repo-relative in each point about it, never in a closing list.
 - Briefed a `Walk:` line, or as a merger: one line per point, without the commands you ran, checks that passed or commit hashes.
 - Last, unless your brief or skill orders the parts: what remains and the kind of work it needs, or that nothing does.
 

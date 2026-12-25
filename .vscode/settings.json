@@ -30,31 +30,31 @@
       "severity": "info"
     },
     {
-      "rule": "auaust/doc-length",
+      "rule": "engrenage/doc-length",
       "severity": "info"
     },
     {
-      "rule": "auaust/documented",
+      "rule": "engrenage/documented",
       "severity": "info"
     },
     {
-      "rule": "auaust/import-effect-hints",
+      "rule": "batiment/import-effect-hints",
       "severity": "info"
     },
     {
-      "rule": "auaust/naming-convention",
+      "rule": "engrenage/naming-convention",
       "severity": "info"
     },
     {
-      "rule": "auaust/no-redundant-types",
+      "rule": "engrenage/no-redundant-types",
       "severity": "info"
     },
     {
-      "rule": "auaust/no-unnecessary-type-parameters",
+      "rule": "engrenage/no-unnecessary-type-parameters",
       "severity": "info"
     },
     {
-      "rule": "auaust/no-unused-vars",
+      "rule": "engrenage/no-unused-vars",
       "severity": "info"
     },
     {

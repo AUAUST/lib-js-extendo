@@ -1,6 +1,6 @@
 {
   "extends": "../tsconfig.json",
-  "include": ["../*.config.ts", "../.*.ts", "**/*.ts"],
+  "include": ["../*.config.ts", "../.*.ts", "../.config/*.ts", "**/*.ts"],
   "compilerOptions": {
     "incremental": true,
     "tsBuildInfoFile": "../node_modules/.cache/typescript/tsconfig.tooling.tsbuildinfo",

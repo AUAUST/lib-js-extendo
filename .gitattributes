@@ -1,13 +1,14 @@
 # @attributes
 
-/.engrenage/sync.json linguist-generated
+/.config/engrenage/sync.json linguist-generated
 /**/CHANGELOG.md linguist-generated
-/.engrenage/migrations.json linguist-generated
-/.engrenage/github.json linguist-generated
+/.config/engrenage/migrations.json linguist-generated
+/.config/eslint.d.ts linguist-generated
 /.claude/rules/project-map.md linguist-generated
 /.claude/rules/project-map/**/*.md linguist-generated
 /.claude/rules/planning-sheet.md linguist-generated
 /.claude/rules/planning-sheet/**/*.md linguist-generated
+/.config/metalbrain/github.json linguist-generated
 /pnpm-lock.yaml linguist-generated -diff
 /.ai/backlog/*.yml merge=union
 /.ai/friction.yml merge=union

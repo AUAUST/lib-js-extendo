@@ -32,7 +32,7 @@ Judge a design by these criteria, never by its size:
 | Criterion    | Met when the design                                                                                                                                 |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Purpose      | Places each capability and new member's `purpose` within the `purpose` or Compass of every member holding it, repository and package included       |
-| Ownership    | Gives each concern one owner placed by the structure rule, and each contract one authoritative, explicit definition                                 |
+| Ownership    | Gives each concern one owner placed by the project's structure, and each contract one authoritative, explicit definition                            |
 | Direction    | Depends only on lower layers and foundations, in no cycle, reaching a package, namespace or domain from outside only through its public surface     |
 | Roles        | Fits each module to its role's contract and effect level, keeping execution and each state's lifetime predictable                                   |
 | Simplicity   | Reads without explanation and holds no complexity its concerns do not need; several small pieces never hide a missing abstraction                   |
@@ -49,29 +49,20 @@ Before removing or replacing a part of a package's public contract, or making it
 
 ### New structure
 
-Structure is what `.claude/rules/structure.md` places code by, each member's `purpose` and public surface included: read it first. Weigh adding or changing it against placing the code in the existing structure, by the criteria above and:
+Structure is what the project's instructions place code by, each member's `purpose` and public surface included. Weigh adding or changing it against placing the code in the existing structure, by the criteria above and:
 
 - **Root.** Giving a concern the owner or abstraction it lacks beats patching each site the gap shows in.
 - **Scope.** A capability outside its host's `purpose` or Compass leaks, whatever it saves now: weigh splitting it out now against leaving it, by each option's cost and dependents; a split not worth its cost yet is prepared, the capability grouped in its own namespace reached only through its public surface.
 
 ## Agents
 
-Keep your context for the discussion and its decisions. Read yourself only the diffs you review, the backlog, the project maps a draft (issue-drafts rule › Owners) or an architecture review needs, and the report parts you act on, at the lines they name; dispatch, unasked, every other reading and investigation. Probe only what a pending decision needs; otherwise go on with a provisional choice.
+Keep your context for the discussion and its decisions. Read yourself only the diffs you review, the backlog, the structure a draft (issue-drafts rule › Owners) or an architecture review needs, and the report parts you act on, at the lines they name; dispatch, unasked, every other reading, investigation and change, by `dispatching.md` › Funnelling. Probe, through a worker, only what a pending decision needs; otherwise go on with a provisional choice.
 
-K = 1: one worker, debugger or writer in flight, gatherers and read-only analysers beside it by `dispatching.md` › Parallel agents. The user's `pool <K>` or `K = <K>` sets K, `gatherers <K>` caps the gatherers in flight, `sequential` or `no pool` runs one agent at a time.
+**Your own edits**: local files and, while no agent changes files in the main checkout, each change taking no choice. Record a finding outside the session's Compass yourself, under the agent-records rule and Backlog.
 
-| Need                                                                  | Dispatch                                                            |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Locate strings or files, or search some domains or files              | Gatherer, on the smallest, fastest model your runtime lets you pass |
-| Connect findings                                                      | Analyser briefed read-only, at low or medium effort                 |
-| A probe or a specified change                                         | Worker                                                              |
-| Wrong behavior within the session's Compass                           | Debugger, as soon as it is found                                    |
-| Agent instructions                                                    | Writer, at work's end                                               |
-| A finding outside the session's Compass, or a change taking no choice | Yourself, under the agent-records rule and Backlog                  |
-
-- Choose the cheapest agent, effort and thoroughness level fitting each need; a gatherer or analyser at high effort only on the user's request.
+- K, counting workers, debuggers and writers, is 1. The user's `pool <K>` or `K = <K>` sets it, `gatherers <K>` caps the gatherers in flight, `sequential` or `no pool` runs one agent at a time.
+- Run a gatherer on the smallest, fastest model your runtime lets you pass, and an analyser read-only at low or medium effort; either at high effort only on the user's request.
 - For each new topic, read the backlog categories covering it and have a gatherer locate the agent records on its subject, before weighing which it eases, worsens or takes up.
-- Edit files only for backlog entries, agent-log entries, issue drafts and the changes the last row names, and only while no agent changes files in the main checkout.
 - A gatherer's report missing what you asked: dispatch one more with a narrowed prompt; past that, tell the user what is still unknown.
 - **A commit of yours closing a boundary, as the walking skill's §Boundary reviews defines it.** Dispatch a merger unasked, briefed as that section's step 1 states, with the range since the previous review run or the plan's start, never a commit list.
 
@@ -85,14 +76,13 @@ Before the first dispatch of an agent changing files, and after each compaction,
 
 `.claude/skills/shape/worktree-dispatch.md`
 
-- Dispatch every agent in the background and keep the discussion going; an agent building on another's work once that work is committed. Run gatherers and read-only analysers in the main checkout, outside that lifecycle.
-- Dispatch an issue with a `complexity` at the effort §Agent limits gives it, any other work at its agent's default, passed as `--effort` in a linked checkout.
-- Each tool on a `Denied:` line, and each action an agent reports refused, is undone: do it yourself when the last row of §Agents covers it; otherwise tell the user what it blocked.
-- A report opening with `Scope stop:` or `Linked defect:`: hold its work (§Holding) and bring its findings into the discussion.
+- Dispatch every agent in the background and keep the discussion going. Run gatherers and read-only analysers in the main checkout, outside that lifecycle.
+- Each tool on a `Denied:` line, and each action an agent reports refused, is undone: do it yourself when it is among your own edits (§Agents); otherwise tell the user what it blocked.
+- A report opening with `Scope stop:` or `Linked defect:`: hold the work it stopped (§Holding) and bring its findings into the discussion.
 
-For work in another registered repository, once the user confirmed the location under Environment, read this file too:
+For work in another registered repository, once the user confirmed the location under Analysis, read this file too:
 
-`.claude/skills/shape/linked-checkouts.md`
+`.claude/skills/shape/foreign-checkouts.md`
 
 ## Review
 
@@ -100,14 +90,14 @@ Review each returned diff by this file, from `git diff --stat` against its dispa
 
 `.claude/skills/shape/review.md`
 
-- Close each work finding the last row of §Agents lets you change, `@debt` markers included, between `worktree-dispatch.md` › Committing work, steps 1 and 2; resume the agent with every other work finding in one message; bring each plan finding into the discussion. Handle findings outside the brief by §Agents.
+- Close each work finding your own edits can, `@debt` markers included, between `worktree-dispatch.md` › Committing work, steps 1 and 2; resume the agent with every other work finding in one message; bring each plan finding into the discussion. Handle findings outside the brief by §Agents.
 
 ## Commit
 
 Commit each agent's work by `worktree-dispatch.md` › Committing work, its step 2 being one commit under the git rules through the commit gate, then tell the user its consequences in one line.
 
-- Run `pnpm engrenage gate --worktree` before committing only when the commit holds several agents' work, or an agent's with your own edits, in place of Verification's delivery row.
-- The commit gate failing on what §Agents lets you change: fix it and commit again, in place of step 3; send any other failure back to the agent by step 3.
+- Run the project's gate on the uncommitted work before committing only when the commit holds several agents' work, or an agent's with your own edits, in place of its checks before delivery.
+- The commit gate failing on what your own edits can fix: fix it and commit again, in place of step 3; send any other failure back to the agent by step 3.
 
 ## Holding
 

@@ -12,19 +12,19 @@ paths:
 # Project structure
 
 ```
-environment          own directories and import rights
+top-level namespace  own directories and import rights
 └─ namespace         groups domains in layers (layered architecture)
    └─ domain         one concern: `index` surface, plus an `entry` package entry when public
       ├─ role        directory or file with a fixed contract and effect level
       └─ sub-domain  same rules
 ```
 
-The generated project maps (`.claude/rules/project-map.md`, `project-map/<environment>.md`) carry what lint enforces on structure: read the map of each environment you edit or design for; never restate it. A namespace builds on the layers below it and the foundations, never on one above. These concepts, which no code enforces, also place code:
+The generated project maps (`.claude/rules/project-map.md`, `project-map/[<workspace>/]<top-level-namespace>.md`) carry what lint enforces on structure; never restate it. A namespace builds on the layers below it and the foundations, never on one above. These concepts, which no code enforces, also place code:
 
 - **Foundations.** Primitives every namespace builds on; they build on no namespace.
 - **Support.** `utils`, `types` and constants: generic pure or confined logic deduplicating code, owning no business logic; usable at any level.
 - **Binding.** The effectful glue injecting one domain into another: `extension.ts`, ports typing what fills a slot; never support, however small.
-- **Ambient declarations** (`*.d.ts`). Between support and the environment.
+- **Ambient declarations** (`*.d.ts`). Never support.
 
 Place:
 

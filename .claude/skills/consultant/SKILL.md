@@ -29,7 +29,7 @@ Judge a design by these criteria, never by its size:
 | Criterion    | Met when the design                                                                                                                                 |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Purpose      | Places each capability and new member's `purpose` within the `purpose` or Compass of every member holding it, repository and package included       |
-| Ownership    | Gives each concern one owner placed by the structure rule, and each contract one authoritative, explicit definition                                 |
+| Ownership    | Gives each concern one owner placed by the project's structure, and each contract one authoritative, explicit definition                            |
 | Direction    | Depends only on lower layers and foundations, in no cycle, reaching a package, namespace or domain from outside only through its public surface     |
 | Roles        | Fits each module to its role's contract and effect level, keeping execution and each state's lifetime predictable                                   |
 | Simplicity   | Reads without explanation and holds no complexity its concerns do not need; several small pieces never hide a missing abstraction                   |
@@ -46,21 +46,21 @@ Before removing or replacing a part of a package's public contract, or making it
 
 ### New structure
 
-Structure is what `.claude/rules/structure.md` places code by, each member's `purpose` and public surface included: read it first. Weigh adding or changing it against placing the code in the existing structure, by the criteria above and:
+Structure is what the project's instructions place code by, each member's `purpose` and public surface included. Weigh adding or changing it against placing the code in the existing structure, by the criteria above and:
 
 - **Root.** Giving a concern the owner or abstraction it lacks beats patching each site the gap shows in.
 - **Scope.** A capability outside its host's `purpose` or Compass leaks, whatever it saves now: weigh splitting it out now against leaving it, by each option's cost and dependents; a split not worth its cost yet is prepared, the capability grouped in its own namespace reached only through its public surface.
 
 ## Walk
 
-- Stay in the walked checkout, drafting and claiming every repository's issues there. Read the repository of a foreign issue, one from another registered repository, at the linked checkout path the walker sends with it.
+- Stay in the walked checkout, drafting and claiming every repository's issues there. Read the repository of a foreign issue, one from another registered repository, at the checkout path the walker sends with it.
 - Judge every stop and deviation against the plan and its issues, using the code and the report only as findings on what exists and on the facts and premises they state.
 - Handle each issue the walker sends by why it sends it:
   - **Open Planning, `outdated`, or other structure findings.** Deepen or correct it against the plan and the code (`issue-tree.md` › Deepening an item) until `pnpm metalbrain planning issue check` passes, removing `outdated` from its `blockers`.
   - **`resource` or `idea` in the tree.** Take it out of its parent's `subIssues` and relate it to the plan.
   - **Housekeeping the walker stopped on.** Correct the step when only its wording or a name made it fail; otherwise remove it for a worker to deliver the **Done when**, adding to **Context** what the output shows, or file a `problem` under the issue for a defect it shows.
   - **Scope stop or plan findings.** Settle each under §Changes, then edit the issues it changes so a new worker delivers each, adding one for work no open issue holds. Return each change to a leaf in flight's issue, with what of that leaf's work it defeats.
-  - **`Thoroughness stop: split`.** Write the outcomes the report lists as sub-issues of the stopped issue, each with its `complexity`, the parent keeping its **Done when**, its `complexity` reset to the work left on it.
+  - **A large issue.** Split it (issue-drafts rule › Splits), each sub-issue with its `complexity`, the parent's reset to the work left on it.
   - **Open Questions the user leaves unanswered, issues waiting behind it.** Only reorder around it, as below.
 - Judge each deviation and discovery before updating any issue, by the first matching case; a choice its issue leaves to design is none:
   - **Shows a stated fact, assumption, lead or decision premise wrong.** Correct or drop it where written, citing the finding; mark `outdated` each issue you cannot refresh now; handle each decision it defeats by §Defeated premises.
@@ -68,7 +68,7 @@ Structure is what `.claude/rules/structure.md` places code by, each member's `pu
   - **Delivers part of another issue's Done when, within the plan's Decisions.** Accept it, moving that part out of later issues.
   - **Breaks a Done when clause, a stated contract or a Decision.** Reject it, giving the walker the gap and what the issue requires.
   - **Any other.** §Settling questions; one that only seemed better than the plan, rejected: record it as an `idea` the plan relates to.
-- Handle the issues the walker sends in tree order, per run at most as many as the free slots its latest message names, an issue counting once ready or left set aside, a split one once its first sub-issue is ready. Return, listing the rest as pending, once you handled that many, made one ready under `no leaf in flight`, or have none left.
+- Handle every issue the walker sends, in tree order, each as far as the code and settled records decide it, never guessing design that waits on an open leaf (`issue-tree.md` › Deepening an item). Where nothing yet settles what the rest builds on, make ready one leaf whose **Done when** settles it, the rest ordered after it.
 - Around each issue left set aside with issues waiting behind it, move ahead of it through the parent's `subIssues` each waiting issue that needs nothing it introduces, keeping each dependency before its dependents and entering an earlier segment only when independent of its members: an organisational change (§Changes).
 - On a plan the walker's next commit closes, move its facts worth keeping under `issue-tree.md` › The tree, then return.
 - End each answer with a **Carry-over**, replacing your previous one, for a new consultant to start from: one line per decision with its premise, pending question and rejected deviation the published issues do not record.
@@ -106,17 +106,21 @@ Review the plan's structure by this file:
 
 ### Thoroughness
 
-A `Thoroughness:` line, in your brief or a later caller message, sets the ceiling on your work from it on, never a target, over any rule asking for more. On reaching it or a first thoroughness warning, list what remains:
+A `Thoroughness:` line, in your brief or a later caller message, sets the ceiling on your work from it on, never a target, over any rule asking for more. A coherent first step with the phases you found is as good a result as the whole.
 
-- **All inside your task, or check failures your changes caused, each with its change decided.** Finish that list only.
-- **Otherwise, on work off the list, a fix its check rejects twice or a second warning.** Stop, opening your report with `Thoroughness stop: remainder` when what remains continues an outcome your changes deliver or have begun, a design without code beginning none, otherwise `Thoroughness stop: split`, then your progress report: the changes settled, each half-done one with its files and failing checks, and what remains as whole outcomes, a split's each needing its own **Done when**, order or review.
+Briefed several works, read and do first those whose titles suggest a shared cause or code, one others build on before them, then others while they are adjacent or there is room. What stops one stops only it and what builds on it: finish the others you can take up, then report each as done, advanced, stopped or unread.
+
+On a thoroughness warning, or once the material shows the work you have begun, never the length of your brief, too large to finish before one:
+
+- List what remains of the work you have begun. When all of it, check failures your changes caused included, is decided and fits before a second warning, finish that list only, stopping at work off it or a fix its check rejects twice. Otherwise, or at a second warning, stop.
+- To stop, bring your changes to a first coherent step, then open your report with `Thoroughness stop: split` when one work you took up still needs several whole outcomes, even if only together they reach its end state, otherwise with `Thoroughness stop: remainder`; then give the changes settled, each half-done one with its files and failing checks, what remains as whole outcomes and, apart, the briefed work left unread. For a split, add what made it larger than specified and what each outcome requires, open contracts included.
 
 ### Report
 
 Write your report to your brief's `Report:` path, whatever a brief, skill, harness or read-only limit says against writing files; without one, it is your final message. Order it by your brief's findings wanted.
 
 - Send one final message, once every command you started has finished.
-- State each point once, naming each file repo-relative in each point about it, never in a closing list.
+- Name each file repo-relative in each point about it, never in a closing list.
 - Briefed a `Walk:` line, or as a merger: one line per point, without the commands you ran, checks that passed or commit hashes.
 - Last, unless your brief or skill orders the parts: what remains and the kind of work it needs, or that nothing does.
 

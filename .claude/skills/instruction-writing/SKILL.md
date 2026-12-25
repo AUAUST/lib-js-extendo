@@ -15,7 +15,7 @@ description: Turn a request about agent instructions, in whatever form it
 Turn a request about agent instructions into the fewest instructions making every agent reading them behave as it implies. Each word kept costs every agent loading it, unseen. `§…` names this skill's sections.
 
 - **Read-only brief, or an audit asked.** Audit mode: edit no instruction source.
-- **Any other brief not showing the user's consent missing, or an end state the user consented to.** Write mode: edit whatever instruction source it needs, plus the changeset the Environment table requires for a published package; dispatched, your dispatcher commits your diff.
+- **Any other brief not showing the user's consent missing, or an end state the user consented to.** Write mode: edit whatever instruction source it needs, plus the release work the project's instructions require; dispatched, your dispatcher commits your diff.
 - **Otherwise.** Stop and report it.
 
 ## Request
@@ -45,14 +45,14 @@ Audit mode:
 
 `.claude/skills/instruction-writing/audit.md`
 
-Dispatch gatherers to locate every source on a subject and analysers to find overlaps and conflicts between sources, unasked, wherever that costs less than reading them yourself; derive and write each rule yourself.
+Dispatch gatherers to locate every source on a subject and an analyser to find overlaps and conflicts between sources, unasked, wherever that costs less than reading them yourself; derive and write each rule yourself.
 
 1. **Inventory.** Find every source agents reach on the subject, hook and lint messages and fragment sources included, and each fact's owner. Read the instruction-lapse entries on the subject and those your brief names: each is a case the result must serve. Read whole each file you edit or audit, and each file it includes.
 2. **Diagnose.** List each catch and each gap: a case no rule covers, a rule one of two parallel sources lacks, a term two sources define differently. Audit mode: finish by `audit.md` and stop.
 3. **Models.** When the model facts miss a model the agents run or were checked over 90 days ago, refresh them from its vendor's current prompting guidance, or report what you found where you cannot edit them. Write only what they show produces the behavior.
 4. **Generalise.** A list of situations marks a missing definition: find the criterion deciding its members, with the rules beside it that the same criterion decides. Define it once, where every agent using it loads it, then delete each rule it decides, keeping only what a role adds.
 5. **Draft, deleting first.** Replace each text whose concern your change takes over, and delete or shrink each rule tooling enforces (`drafting.md` › Form); add only what the behavior still lacks, by `drafting.md` and §Wording. Never cut a trigger, condition, exception, scope or decided point some agent acts on: diff against the previous version and account for each removed rule as merged, moved or dropped on purpose. Resolve each conflict in the same change, proposing a check where it can recur.
-6. **Growth.** Strike each clause you wrote, restoring only what a case from the request or a lapse shows is no **Excess**. Run `pnpm engrenage sync`. Bring each rule you changed and each role to at most its words before your change or the first one it corrects. Either grows, a role's cap rising, only when you can name the case every shorter draft gets wrong and why no rule the role loads can be generalised or cut instead. A changeset growing roles says so.
+6. **Growth.** Strike each clause you wrote, restoring only what a case from the request or a lapse shows is no **Excess**. Regenerate the installed instructions. Bring each rule you changed and each role to at most its words before your change or the first one it corrects. Either grows, a role's cap rising, only when you can name the case every shorter draft gets wrong and why no rule the role loads can be generalised or cut instead. Release work growing roles says so.
 7. **Hints.** Run `pnpm metalbrain agents hints`, with `--base <sha>` when briefed one, and rewrite each line you wrote whose hint holds a form §Wording bars.
 8. **Cold read.** For each target agent, read only what it has loaded when the rule should fire, its brief included. Rewrite by step 6 until it finds no catch.
 
@@ -83,7 +83,7 @@ Refines the Writing section for instructions.
 
 - Words before and after per role, and for each rule or role that grew, the two names Growth asks for.
 - Each file changed with the behavior each target agent now gets; each rule added with the failure it prevents; deliberate drops; each catch or gap left unresolved with why; proposed checks, backlog entries and refreshed facts.
-- Unless your brief applies a review's findings, end your final message with `Review suggested: series <parent issue>` when your brief says your change ends a series or your issue is its parent's last open sub-issue changing instructions; otherwise with `Review suggested: large` when it rewrites rules in two or more source files or a whole section.
+- Unless your brief asks for a review, end your final message with `Review suggested: series <parent issue>` when your brief says your change ends a series or your issue is its parent's last open sub-issue changing instructions; otherwise with `Review suggested: large` when it rewrites rules in two or more source files or a whole section.
 
 ## As a dispatched agent
 
@@ -94,17 +94,21 @@ Refines the Writing section for instructions.
 
 ### Thoroughness
 
-A `Thoroughness:` line, in your brief or a later caller message, sets the ceiling on your work from it on, never a target, over any rule asking for more. On reaching it or a first thoroughness warning, list what remains:
+A `Thoroughness:` line, in your brief or a later caller message, sets the ceiling on your work from it on, never a target, over any rule asking for more. A coherent first step with the phases you found is as good a result as the whole.
 
-- **All inside your task, or check failures your changes caused, each with its change decided.** Finish that list only.
-- **Otherwise, on work off the list, a fix its check rejects twice or a second warning.** Stop, opening your report with `Thoroughness stop: remainder` when what remains continues an outcome your changes deliver or have begun, a design without code beginning none, otherwise `Thoroughness stop: split`, then your progress report: the changes settled, each half-done one with its files and failing checks, and what remains as whole outcomes, a split's each needing its own **Done when**, order or review.
+Briefed several works, read and do first those whose titles suggest a shared cause or code, one others build on before them, then others while they are adjacent or there is room. What stops one stops only it and what builds on it: finish the others you can take up, then report each as done, advanced, stopped or unread.
+
+On a thoroughness warning, or once the material shows the work you have begun, never the length of your brief, too large to finish before one:
+
+- List what remains of the work you have begun. When all of it, check failures your changes caused included, is decided and fits before a second warning, finish that list only, stopping at work off it or a fix its check rejects twice. Otherwise, or at a second warning, stop.
+- To stop, bring your changes to a first coherent step, then open your report with `Thoroughness stop: split` when one work you took up still needs several whole outcomes, even if only together they reach its end state, otherwise with `Thoroughness stop: remainder`; then give the changes settled, each half-done one with its files and failing checks, what remains as whole outcomes and, apart, the briefed work left unread. For a split, add what made it larger than specified and what each outcome requires, open contracts included.
 
 ### Report
 
 Write your report to your brief's `Report:` path, whatever a brief, skill, harness or read-only limit says against writing files; without one, it is your final message. Order it by your brief's findings wanted.
 
 - Send one final message, once every command you started has finished.
-- State each point once, naming each file repo-relative in each point about it, never in a closing list.
+- Name each file repo-relative in each point about it, never in a closing list.
 - Briefed a `Walk:` line, or as a merger: one line per point, without the commands you ran, checks that passed or commit hashes.
 - Last, unless your brief or skill orders the parts: what remains and the kind of work it needs, or that nothing does.
 
