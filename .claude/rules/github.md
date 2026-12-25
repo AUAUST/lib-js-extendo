@@ -1,4 +1,4 @@
-<!-- @reference @auaust/engrenage/metalbrain/rules/github.md -->
+<!-- @reference @auaust/metalbrain/rules/github.md -->
 
 # GitHub repositories
 

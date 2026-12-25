@@ -4,7 +4,7 @@ paths:
   - .ai/backlog/**
 ---
 
-<!-- @reference @auaust/engrenage/metalbrain/rules/word-caps.md -->
+<!-- @reference @auaust/metalbrain/rules/word-caps.md -->
 
 # Word caps
 

@@ -48,7 +48,7 @@ hooks:
             installed in this project; run pnpm install\"}'"
 ---
 
-<!-- @reference @auaust/engrenage/metalbrain/skills/implement.md -->
+<!-- @reference @auaust/metalbrain/skills/implement.md -->
 
 # Implementation
 

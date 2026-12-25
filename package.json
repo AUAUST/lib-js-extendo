@@ -114,6 +114,7 @@
   },
   "devDependencies": {
     "@auaust/engrenage": "^0.33.1",
+    "@auaust/metalbrain": "^0.1.0",
     "@auaust/toolkit": "^0.10.1",
     "@changesets/cli": "^3.0.0",
     "@types/node": "^24.19.5",

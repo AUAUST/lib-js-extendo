@@ -4,7 +4,7 @@ paths:
   - "**/*.test.*"
 ---
 
-<!-- @reference @auaust/engrenage/metalbrain/rules/tests.md -->
+<!-- @reference @auaust/metalbrain/rules/tests.md -->
 
 # Tests
 

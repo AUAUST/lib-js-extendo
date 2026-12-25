@@ -218,3 +218,13 @@ entries:
     tried: importing stripVTControlCharacters in a module every run loads
     stopped: the loading test refused it; matched escape sequences with a pattern instead
     created: 2026-12-23T16:28:56Z
+  - id: FR-090b79
+    subject: metalbrain hooks off while its options move
+    tried: created .config/metalbrain.ts before moving the options sync names
+    stopped: every hook was refused until agents.compass and github.labels moved; moved them in the next command
+    created: 2026-12-25T23:27:51Z
+  - id: FR-e53f24
+    subject: engrenage migrations before the first sync
+    tried: pnpm engrenage migrations right after upgrading
+    stopped: no upgrade recorded until sync runs; passed --from 0.30.1
+    created: 2026-12-25T23:27:53Z
