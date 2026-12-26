@@ -1,5 +1,11 @@
 # @auaust/extendo
 
+## 0.2.2
+
+### Patch Changes
+
+- Change startup to load slightly less code, and to stop compiling text patterns no run uses (e6ed20ba7)
+
 ## 0.2.1
 
 ### Patch Changes
