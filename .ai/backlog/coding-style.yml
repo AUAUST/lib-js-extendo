@@ -26,13 +26,3 @@ entries:
       why: needs an engrenage release after 0.35.0
       read: 68a1b13255d2
     created: 2026-12-27T14:52:21Z
-  - id: BL-3de3c5
-    title: Programs built on extendo have no lint for its use
-    sites:
-      - src/declarations
-      - src/launch/operations/launch.ts
-      - AUAUST/lib-js-toolkit#366
-      - AUAUST/lib-js-toolkit#224
-    why: "Compass, agreed: lint released with extendo holds programs built on it to being fast to start, sound to run and clear to read in help; it judges only the use of extendo and costs nothing to a program that does not lint"
-    want: "Needs planning: one plugin at ./eslint, assembled from isolated parts, core and one per extension, so the core names no extension; an extension rule judges only code importing its entry"
-    created: 2026-12-27T22:11:03Z

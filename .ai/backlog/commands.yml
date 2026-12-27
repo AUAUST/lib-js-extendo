@@ -22,6 +22,9 @@ entries:
     created: 2026-12-22T04:13:47Z
   - id: BL-81182f
     title: Tests cannot load every action of a program without running it
+    sites:
+      - src/testing
+      - AUAUST/lib-js-extendo#33
     want: A `/testing` helper that finds actions failing to import, once a lazy loader can be told from an action before the call.
     leads:
       - Interscript `tests/helpers/loadProgramActions.ts` works around it.
@@ -97,13 +100,6 @@ entries:
       - src/engine/operations/parseCommandTokens.ts
     why: mpa does not suggest map, and --check=x fails as an unknown option without suggesting --check
     want: Suggestions catching transpositions and a boolean flag given an inline value
-    created: 2026-12-22T19:14:14Z
-  - id: BL-0dbabb
-    title: "Help has no overview mode: every argument of every command is listed"
-    sites:
-      - src/extensions/help
-    why: Help is the list agents choose a command from, where every argument is noise
-    want: An overview listing only the description and consider line of a chosen set of commands, likely every root command; depth to decide
     created: 2026-12-22T19:14:14Z
   - id: BL-a2888c
     title: No declaration for an argument given positionally or as a flag
