@@ -16,6 +16,7 @@ import { createProgramInspector } from "#engine/factories/createProgramInspector
 import { createRun } from "#engine/factories/createRun.ts";
 import { createStepReader } from "#engine/factories/createStepReader.ts";
 import { composeProgram } from "#engine/operations/composeProgram.ts";
+import { loadChoices } from "#engine/operations/loadChoices.ts";
 import { loadCommandLayers } from "#engine/operations/loadCommandLayers.ts";
 import { readCommandMemory } from "#engine/operations/readCommandMemory.ts";
 import { throwFailures } from "#engine/operations/throwFailures.ts";
@@ -223,6 +224,33 @@ async function checkSubcommands(
 }
 
 /**
+ * The mistakes in what the options extensions add load, which no command's own
+ * checks meet, each blaming its extension.
+ */
+async function checkExtensionOptions({
+  composed,
+  reader,
+}: Pick<CheckContext, "composed" | "reader">): Promise<readonly Error[]> {
+  const found = await awaitAll(
+    map([...composed.options], async ([option, extension]) => {
+      const [, failures] = await awaitAllSettled<unknown>([
+        checkDescription(option, [], reader),
+        loadChoices(reader, option, []),
+      ]);
+
+      return map(failures, (cause) => {
+        return new Error(
+          `The declaration of the '${extension.name}' extension is mistaken`,
+          { cause },
+        );
+      });
+    }),
+  );
+
+  return flatMap(found, (mistakes) => mistakes);
+}
+
+/**
  * Checks the command at `position` and those below it, a group holding
  * itself only once.
  */
@@ -312,7 +340,15 @@ export async function checkDeclarations(
       },
     );
 
-    return joinFindings([{ mistakes: misdeclared, unavailable: [] }, checked]);
+    const unread = await checkExtensionOptions({
+      composed,
+      reader: memory.reader,
+    });
+
+    return joinFindings([
+      { mistakes: [...misdeclared, ...unread], unavailable: [] },
+      checked,
+    ]);
   });
 
   throwFailures(mistakes);

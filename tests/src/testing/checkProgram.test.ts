@@ -175,6 +175,28 @@ describe("checkProgram", () => {
     expect(mistakes).not.toContain("conflicting");
   });
 
+  it("reports what the options of an extension fail to load", async () => {
+    const mistakes = await readMistakes(demo(leaf("site")), {
+      extensions: [
+        extension({
+          name: "unread",
+          options: [
+            option({
+              name: "theme",
+              type: "string",
+              description: reject,
+              choices: () => toPromise([1] as never),
+            }),
+          ],
+        }),
+      ],
+    });
+
+    expect(mistakes).toContain("The declaration of the 'unread' extension");
+    expect(mistakes).toContain("unreadable");
+    expect(mistakes).toContain("choices of 'theme' load no list of strings");
+  });
+
   it("lists an unavailable mount without loading it", async () => {
     const load = vi.fn(reject);
 
