@@ -1,5 +1,7 @@
 import type { PerformanceEntry } from "node:perf_hooks";
 
+import { findLast, toSorted } from "@auaust/toolkit/array";
+
 import { phaseSeparator } from "#engine/constants";
 import {
   formatDuration,
@@ -21,7 +23,7 @@ function findParent(
   ) {
     const prefix = name.slice(0, end);
 
-    const parent = entries.findLast((other) => {
+    const parent = findLast(entries, (other) => {
       return (
         other !== entry &&
         other.name === prefix &&
@@ -42,7 +44,7 @@ function findParent(
  * @confined
  */
 export function timingsEntry(entries: readonly PerformanceEntry[]): TableEntry {
-  const sorted = entries.toSorted((first, second) => {
+  const sorted = toSorted(entries, (first, second) => {
     return first.startTime - second.startTime;
   });
 

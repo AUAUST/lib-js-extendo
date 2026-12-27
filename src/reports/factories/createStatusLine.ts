@@ -1,6 +1,7 @@
 import { stripVTControlCharacters, styleText } from "node:util";
 
 import { max } from "@auaust/toolkit/math";
+import { trim } from "@auaust/toolkit/string";
 
 import { fitColumns } from "#reports/utils/fitColumns.ts";
 import { formatElapsed } from "#reports/utils/formatElapsed.ts";
@@ -21,9 +22,9 @@ const lineStart = "\r";
 const eraseBelow = "\u001B[J";
 
 function readLine({ text }: ProgressEntry): string {
-  return stripVTControlCharacters(readReportText(text))
-    .replaceAll(/[\s\p{Cc}]+/gu, " ")
-    .trim();
+  const plain = stripVTControlCharacters(readReportText(text));
+
+  return trim(plain.replaceAll(/[\s\p{Cc}]+/gu, " "));
 }
 
 function describeCount({ settled, total }: ProgressEntry): string | undefined {

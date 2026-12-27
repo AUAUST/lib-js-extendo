@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 
+import { trim } from "@auaust/toolkit/string";
+
 import { binaryTimeout } from "#tests/helpers/binaryTimeout.ts";
 import { runScript } from "#tests/helpers/runScript.ts";
 
@@ -53,7 +55,7 @@ export function describeLaunch(
     test("runs the loaded program with the compile cache on", async () => {
       const { stdout, stderr } = await launchVersion(resolveEntry, "{}");
 
-      expect(stdout.trim()).toBe("1.2.3");
+      expect(trim(stdout)).toBe("1.2.3");
       expect(stderr).not.toBe("undefined");
     });
 
@@ -149,7 +151,7 @@ export function describeLaunch(
         stderr,
       } = await launchVersion(resolveEntry, "{ compileCache: false }");
 
-      expect(stdout.trim()).toBe("1.2.3");
+      expect(trim(stdout)).toBe("1.2.3");
       expect(stderr).toBe("undefined");
     });
   });

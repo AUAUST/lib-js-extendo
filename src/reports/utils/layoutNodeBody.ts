@@ -1,6 +1,7 @@
 import { isString } from "@auaust/toolkit";
-import { assemble } from "@auaust/toolkit/array";
+import { assemble, filter, flatMap, last, map } from "@auaust/toolkit/array";
 import { max } from "@auaust/toolkit/math";
+import { repeat } from "@auaust/toolkit/string";
 
 import {
   listSpans,
@@ -47,7 +48,7 @@ function paintLines(
 ): PaintedLine[] {
   return wrapReportText(spans, painter.measure, width).map((line, index) => {
     return {
-      painted: `${index === 0 ? painter.mark(lead) : " ".repeat(lead.length)}${painter.text(line)}`,
+      painted: `${index === 0 ? painter.mark(lead) : repeat(" ", lead.length)}${painter.text(line)}`,
       width: lead.length + painter.measure(line),
     };
   });
@@ -90,23 +91,23 @@ function closeLines(
 
   const closing = paintMuted(trailer, painter);
 
-  const last = lines.at(-1);
+  const lastLine = last(lines);
 
   if (
-    last === undefined ||
+    lastLine === undefined ||
     (width !== undefined &&
-      last.width + fieldGap.length + closing.width > width)
+      lastLine.width + fieldGap.length + closing.width > width)
   ) {
     return [...lines, closing];
   }
 
   return [
     ...lines.slice(0, -1),
-    last.width === 0
+    lastLine.width === 0
       ? closing
       : {
-          painted: `${last.painted}${fieldGap}${closing.painted}`,
-          width: last.width + fieldGap.length + closing.width,
+          painted: `${lastLine.painted}${fieldGap}${closing.painted}`,
+          width: lastLine.width + fieldGap.length + closing.width,
         },
   ];
 }
@@ -116,7 +117,8 @@ function paragraph(
   width: number | undefined,
   painter: TextPainter,
 ): string[] {
-  return paintLines(splitCodeSpans(reported), width, "", painter).map(
+  return map(
+    paintLines(splitCodeSpans(reported), width, "", painter),
     ({ painted }) => {
       return painted;
     },
@@ -128,16 +130,16 @@ function fieldLines(
   width: number | undefined,
   painter: TextPainter,
 ): string[] {
-  const shown = fields.filter(({ audience }) => audience !== "machine");
+  const shown = filter(fields, ({ audience }) => audience !== "machine");
 
   const ordered = [
-    ...shown.filter(({ role }) => role === "content"),
-    ...shown.filter(({ role }) => role === "reference"),
+    ...filter(shown, ({ role }) => role === "content"),
+    ...filter(shown, ({ role }) => role === "reference"),
   ];
 
   const nameWidth = max(
     0,
-    ...ordered.map(({ name }) => {
+    ...map(ordered, ({ name }) => {
       return painter.measure(name);
     }),
   );
@@ -146,7 +148,7 @@ function fieldLines(
 
   const valueWidth = width === undefined ? undefined : width - valueColumn;
 
-  return ordered.flatMap((field) => {
+  return flatMap(ordered, (field) => {
     const lines = closeLines(
       valueLines(field, valueWidth, painter),
       field.trailer,
@@ -156,16 +158,16 @@ function fieldLines(
 
     const name = painter.text(mute(field.name));
 
-    const padding = " ".repeat(valueColumn - painter.measure(field.name));
+    const padding = repeat(" ", valueColumn - painter.measure(field.name));
 
-    return lines.map(({ painted, width: used }, index) => {
+    return map(lines, ({ painted, width: used }, index) => {
       if (used === 0) {
         return index === 0 ? name : "";
       }
 
       return index === 0
         ? `${name}${padding}${painted}`
-        : `${" ".repeat(valueColumn)}${painted}`;
+        : `${repeat(" ", valueColumn)}${painted}`;
     });
   });
 }

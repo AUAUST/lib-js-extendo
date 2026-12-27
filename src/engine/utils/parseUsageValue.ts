@@ -1,4 +1,4 @@
-import { join } from "@auaust/toolkit/array";
+import { filter, includes, join, map } from "@auaust/toolkit/array";
 import { split, trim } from "@auaust/toolkit/string";
 
 import { CommandUsageError } from "#declarations";
@@ -9,9 +9,9 @@ function splitValue(value: string, separator: string | undefined): string[] {
     return [value];
   }
 
-  return split(value, separator)
-    .map((item) => trim(item))
-    .filter((item) => item !== "");
+  const items = map(split(value, separator), (item) => trim(item));
+
+  return filter(items, (item) => item !== "");
 }
 
 /**
@@ -52,7 +52,7 @@ export function parseUsageValue(
   let failed = false;
 
   for (const item of splitValue(value, separator)) {
-    if (choices !== undefined && !choices.includes(item)) {
+    if (choices !== undefined && !includes(choices, item)) {
       errors.push(
         new CommandUsageError(
           `${invalid(item)} Allowed choices are ${join(choices, ", ")}.`,

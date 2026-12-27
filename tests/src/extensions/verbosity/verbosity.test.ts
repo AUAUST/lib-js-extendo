@@ -7,6 +7,8 @@ import {
   option,
   program,
 } from "@auaust/extendo";
+import { map } from "@auaust/toolkit/array";
+import { toPromise } from "@auaust/toolkit/async";
 
 import { createFailingProgram } from "#tests/helpers/createFailingProgram.ts";
 import { runLine } from "#tests/helpers/runLine.ts";
@@ -15,7 +17,7 @@ function createGroupProgram(name: string, action: () => void) {
   return program({
     root: command({
       name: "program",
-      subcommands: [command({ name, action: () => Promise.resolve(action) })],
+      subcommands: [command({ name, action: () => toPromise(action) })],
     }),
   });
 }
@@ -25,7 +27,7 @@ function createStepProgram(action: (step: string) => void) {
     root: command({
       name: "program",
       arguments: [argument({ name: "step" })],
-      action: () => Promise.resolve(action),
+      action: () => toPromise(action),
     }),
   });
 }
@@ -84,7 +86,7 @@ describe("verbosity", () => {
 
     const { reports } = await runLine(declared, "reporting --quiet");
 
-    expect(reports.map(({ text }) => text)).toEqual(["warning"]);
+    expect(map(reports, ({ text }) => text)).toEqual(["warning"]);
   });
 
   test("prints the completion line but not the result under --quiet", async () => {

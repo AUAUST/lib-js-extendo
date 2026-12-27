@@ -10,6 +10,8 @@ import {
 import { styled } from "@auaust/extendo/reports";
 import { captureAction, captureProgram } from "@auaust/extendo/testing";
 import { isError, noop } from "@auaust/toolkit";
+import { every } from "@auaust/toolkit/array";
+import { toPromise } from "@auaust/toolkit/async";
 
 import { createFailingProgram } from "#tests/helpers/createFailingProgram.ts";
 import { stubTerminal } from "#tests/helpers/stubTerminal.ts";
@@ -264,7 +266,7 @@ describe("runProgram", () => {
   });
 
   test("prints a usage error alone and loads no action", async () => {
-    const action = vi.fn(() => Promise.resolve(() => {}));
+    const action = vi.fn(() => toPromise(() => {}));
 
     const declared = program({
       root: command({
@@ -349,7 +351,7 @@ describe("runProgram", () => {
 
   test("calls no action once aborted before it starts, inline or loaded", async () => {
     const run = vi.fn();
-    const load = vi.fn(() => Promise.resolve(run));
+    const load = vi.fn(() => toPromise(run));
 
     for (const action of [run, load]) {
       const { exitCode, failure } = await captureProgram(
@@ -465,7 +467,7 @@ describe("runProgram", () => {
     });
 
     expect(programs).toHaveLength(4);
-    expect(programs.every((each) => each === first)).toBe(true);
+    expect(every(programs, (each) => each === first)).toBe(true);
   });
 
   test("creates a slot's value once per run when it is undefined", async () => {

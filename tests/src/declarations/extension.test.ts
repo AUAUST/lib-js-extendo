@@ -18,6 +18,9 @@ import {
 import { defaultExtensions } from "@auaust/extendo/extensions";
 import { helpNotes } from "@auaust/extendo/help";
 import { captureProgram } from "@auaust/extendo/testing";
+import { map } from "@auaust/toolkit/array";
+import { toPromise } from "@auaust/toolkit/async";
+import { trim } from "@auaust/toolkit/string";
 import type { Printer } from "@auaust/extendo/reports";
 
 import { createPrinterOutput } from "#tests/helpers/createPrinterOutput.ts";
@@ -474,7 +477,7 @@ describe("extension", () => {
       wrap: {
         options: ["tint"],
         engine: (): Promise<{ default(): void }> => {
-          return Promise.resolve(JSON.parse('{ "default": 1 }'));
+          return toPromise(JSON.parse('{ "default": 1 }'));
         },
       },
     });
@@ -597,7 +600,7 @@ describe("extension", () => {
       ],
     });
 
-    expect(output.trim()).toBe(
+    expect(trim(output)).toBe(
       "option '--show <value>' argument 'c' is invalid. Allowed choices are a, b.",
     );
 
@@ -650,7 +653,7 @@ describe("extension", () => {
           reporter.log(
             [
               String(run.program.values.help),
-              ...listing.commands.map((each) => {
+              ...map(listing.commands, (each) => {
                 return `${each.name}: ${notes.read(each).example ?? "none"}`;
               }),
             ].join("; "),

@@ -1,5 +1,5 @@
 import { isString } from "@auaust/toolkit";
-import { assemble } from "@auaust/toolkit/array";
+import { assemble, filter, map } from "@auaust/toolkit/array";
 
 import { listSpans, type ReportField, type TreeNode } from "#entries";
 
@@ -34,12 +34,10 @@ export function listChildNodes({
   text,
   children,
 }: TreeNode): TreeNode[] {
+  const shown = filter(fields, ({ audience }) => audience !== "person");
+
   return assemble(
-    fields
-      .filter(({ audience }) => {
-        return audience !== "person";
-      })
-      .map(toFieldNode),
+    map(shown, toFieldNode),
     text !== undefined && [{ label: text, children: [] }],
     children,
   );

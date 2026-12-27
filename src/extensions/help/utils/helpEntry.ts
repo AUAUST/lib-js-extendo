@@ -1,4 +1,5 @@
-import { assemble, join } from "@auaust/toolkit/array";
+import { assemble, flatMap, join, map } from "@auaust/toolkit/array";
+import { trim } from "@auaust/toolkit/string";
 
 import {
   dataEntry,
@@ -38,7 +39,7 @@ function valueRow(
   return {
     cells: [
       name,
-      `${item.description ?? ""}${describeRules(listHelpRules(item))}`.trim(),
+      trim(`${item.description ?? ""}${describeRules(listHelpRules(item))}`),
     ],
     depth,
   };
@@ -71,7 +72,7 @@ function afterRows({ after }: HelpFacts, depth: number): TableRow[] {
 function describeTitle(listing: HelpListing, program: string): ReportSpan[] {
   const { paths, usage, description } = listing;
 
-  const named = paths.map((path) => {
+  const named = map(paths, (path) => {
     return path.length === 0 ? [program] : path;
   });
 
@@ -89,7 +90,7 @@ function listingEntry(listing: HelpListing, program: string): ReportContent {
   const rows = [
     ...factRows({ ...listing, aliases: [] }, 0),
     ...afterRows(listing, 0),
-    ...listing.mounts.flatMap(({ paths, description = "", ...facts }) => {
+    ...flatMap(listing.mounts, ({ paths, description = "", ...facts }) => {
       return [
         { cells: [`${describeHelpPaths(paths)}:`, description] },
         ...factRows(facts, 1),
@@ -131,7 +132,7 @@ export function helpEntry(contract: HelpContract): DataEntry {
         columns,
         rows: runOptions.map((option) => valueRow(option.flags, option, 0)),
       }),
-      ...listings.map((listing) => listingEntry(listing, program)),
+      ...map(listings, (listing) => listingEntry(listing, program)),
     ],
     { person: [helpTree(contract)] },
   );

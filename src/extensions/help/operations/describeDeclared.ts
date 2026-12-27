@@ -1,3 +1,5 @@
+import { awaitAll } from "@auaust/toolkit/async";
+
 import { loadHelpText } from "#extensions/help/operations/loadHelpText.ts";
 import { recordHelpFailure } from "#extensions/help/utils/recordHelpFailure.ts";
 import type { ArgumentDeclaration, OptionDeclaration } from "#declarations";
@@ -14,7 +16,7 @@ export async function describeDeclared(
   readonly description: string | undefined;
   readonly choices: readonly string[] | undefined;
 }> {
-  const [description, choices] = await Promise.all([
+  const [description, choices] = await awaitAll([
     loadHelpText(
       declared.description,
       reading,

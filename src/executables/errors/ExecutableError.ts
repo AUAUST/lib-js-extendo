@@ -1,5 +1,6 @@
 import { join } from "@auaust/toolkit/array";
 import { defined } from "@auaust/toolkit/object";
+import { trim } from "@auaust/toolkit/string";
 
 import type { ExecutableAnswer, ExecutableCall } from "#executables/types";
 
@@ -15,7 +16,7 @@ function describeEnd(
     ? `exited with code ${exitCode}`
     : `was killed by ${signal}`;
 
-  const details = stderr.trim();
+  const details = trim(stderr);
 
   return `${commandLine} ${end}${details === "" ? "" : `: ${details}`}`;
 }

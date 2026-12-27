@@ -1,5 +1,7 @@
 import { expect, test, vi } from "vitest";
 
+import { toPromise } from "@auaust/toolkit/async";
+
 import { argument, command, option } from "#declarations";
 import { createSourceReader } from "#engine/factories/createSourceReader.ts";
 import { loadCommandLayers } from "#engine/operations/loadCommandLayers.ts";
@@ -14,7 +16,7 @@ test("keeps every layer that loads beside the first failing one", async () => {
       argument({
         name: "first",
         choices: () => {
-          return Promise.resolve(["a", "b"]);
+          return toPromise(["a", "b"]);
         },
       }),
       argument({
@@ -30,7 +32,7 @@ test("keeps every layer that loads beside the first failing one", async () => {
         return Promise.reject(new Error("unreadable options"));
       },
       () => {
-        return Promise.resolve([loaded]);
+        return toPromise([loaded]);
       },
     ],
     action: vi.fn(),

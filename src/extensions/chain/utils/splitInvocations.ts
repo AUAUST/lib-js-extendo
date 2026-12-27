@@ -1,3 +1,5 @@
+import { last } from "@auaust/toolkit/array";
+
 import { invocationSeparator } from "#extensions/chain/constants";
 
 /**
@@ -11,7 +13,7 @@ export function splitInvocations(args: readonly string[]): string[][] {
 
   for (const [index, arg] of args.entries()) {
     if (arg === "--") {
-      invocations.at(-1)?.push(...args.slice(index));
+      last(invocations)?.push(...args.slice(index));
 
       break;
     }
@@ -19,7 +21,7 @@ export function splitInvocations(args: readonly string[]): string[][] {
     if (arg === invocationSeparator) {
       invocations.push([]);
     } else {
-      invocations.at(-1)?.push(arg);
+      last(invocations)?.push(arg);
     }
   }
 

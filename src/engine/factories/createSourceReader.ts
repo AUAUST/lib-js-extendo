@@ -1,5 +1,6 @@
 import { isArray, isFunction } from "@auaust/toolkit";
-import { join } from "@auaust/toolkit/array";
+import { flatMap, join } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
 import { getOrSet } from "@auaust/toolkit/maplike";
 
 import { deferRejections, type CommandPath } from "#declarations";
@@ -51,17 +52,17 @@ export function createSourceReader(): SourceReader {
         return { values: [value], failures: [] };
       }
 
-      const gathered = await Promise.all(
+      const gathered = await awaitAll(
         value.map((child) => {
           return gather(child, path);
         }),
       );
 
       return {
-        values: gathered.flatMap(({ values }) => {
+        values: flatMap(gathered, ({ values }) => {
           return values;
         }),
-        failures: gathered.flatMap(({ failures }) => {
+        failures: flatMap(gathered, ({ failures }) => {
           return failures;
         }),
       };

@@ -12,6 +12,8 @@ import {
   scenarioOutput,
   type ScenarioPrinters,
 } from "@auaust/extendo/scenarios";
+import { join } from "@auaust/toolkit/array";
+import { toPromise } from "@auaust/toolkit/async";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -50,7 +52,7 @@ function createReportingProgram() {
         command({
           name: "report",
           action() {
-            return Promise.resolve(() => {
+            return toPromise(() => {
               getRunContext().reporter.log("result");
             });
           },
@@ -110,7 +112,7 @@ describe("runProgram scenarios", () => {
                 command({
                   name: "report",
                   action() {
-                    return Promise.resolve(() => {
+                    return toPromise(() => {
                       getRunContext().reporter.log("result");
                     });
                   },
@@ -156,7 +158,7 @@ describe("runProgram scenarios", () => {
       return () => {
         return {
           print(entry) {
-            printed.push(`${scenario} ${renderDenseEntry(entry).join("")}`);
+            printed.push(`${scenario} ${join(renderDenseEntry(entry), "")}`);
           },
         };
       };
@@ -172,11 +174,11 @@ describe("runProgram scenarios", () => {
           reporter.log("first");
           reporter.warn("second");
 
-          return Promise.resolve([option({ name: "loaded", type: "boolean" })]);
+          return toPromise([option({ name: "loaded", type: "boolean" })]);
         },
       ],
       action() {
-        return Promise.resolve(() => {
+        return toPromise(() => {
           getRunContext().reporter.log("third");
         });
       },
@@ -216,7 +218,7 @@ describe("runProgram scenarios", () => {
       return command({
         name,
         action() {
-          return Promise.resolve(() => {
+          return toPromise(() => {
             now += duration;
             getRunContext().reporter.complete(name);
           });

@@ -15,6 +15,8 @@ import {
 import { directorySource } from "@auaust/extendo/discovery";
 import { helpNotes } from "@auaust/extendo/help";
 import { captureProgram, fakeExecutables } from "@auaust/extendo/testing";
+import { from, toReversed } from "@auaust/toolkit/array";
+import { toPromise } from "@auaust/toolkit/async";
 
 import { getFixture } from "#tests/helpers/getFixture.ts";
 
@@ -22,7 +24,7 @@ function createCommand(name: string, action = vi.fn()) {
   return command({
     name,
     action: () => {
-      return Promise.resolve(action);
+      return toPromise(action);
     },
   });
 }
@@ -30,7 +32,7 @@ function createCommand(name: string, action = vi.fn()) {
 function createLoader(...commands: CommandDeclaration[]) {
   return vi.fn<() => Promise<readonly CommandDeclaration[] | CommandSource>>(
     () => {
-      return Promise.resolve(commands);
+      return toPromise(commands);
     },
   );
 }
@@ -48,7 +50,7 @@ function run(
 
 describe("command loaders", () => {
   test("reads no other form of a group once an inline command matches", async () => {
-    const load = vi.fn(() => Promise.resolve(createCommand("y")));
+    const load = vi.fn(() => toPromise(createCommand("y")));
     const loader = createLoader(createCommand("z"));
     const action = vi.fn();
 
@@ -62,7 +64,7 @@ describe("command loaders", () => {
       createCommand("x", action),
     ];
 
-    await run(subcommands.toReversed(), "x");
+    await run(toReversed(subcommands), "x");
 
     expect(action).toHaveBeenCalledOnce();
     expect(load).not.toHaveBeenCalled();
@@ -77,7 +79,7 @@ describe("command loaders", () => {
     const nested = createLoader(createCommand("wave"));
 
     const load = vi.fn(() => {
-      return Promise.resolve([createCommand("greet"), nested]);
+      return toPromise([createCommand("greet"), nested]);
     });
 
     const { output } = await run([load], "gret");
@@ -89,10 +91,10 @@ describe("command loaders", () => {
   });
 
   test("loads one declaration of a hundred mounts", async () => {
-    const load = vi.fn((name: string) => Promise.resolve(createCommand(name)));
+    const load = vi.fn((name: string) => toPromise(createCommand(name)));
 
     const { exitCode } = await run(
-      Array.from({ length: 100 }, (_, index) => {
+      from({ length: 100 }, (_, index) => {
         const name = `command-${index}`;
 
         return commandMount({
@@ -187,7 +189,7 @@ describe("command loaders", () => {
     const shadowable = vi.fn<
       () => Promise<readonly CommandDeclaration[] | CommandSource>
     >(() => {
-      return Promise.resolve(
+      return toPromise(
         commandSource({
           commands: [createCommand("x"), createCommand("z")],
           shadowable: true,
@@ -210,14 +212,14 @@ describe("command loaders", () => {
     const shadowable = vi.fn<
       () => Promise<readonly CommandDeclaration[] | CommandSource>
     >(() => {
-      return Promise.resolve(
+      return toPromise(
         commandSource({
           commands: [
             command({
               name: "x",
               aliases: ["w"],
               action: () => {
-                return Promise.resolve(shadowed);
+                return toPromise(shadowed);
               },
             }),
           ],
@@ -272,7 +274,7 @@ describe("command loaders", () => {
         name: "leaf",
         options: [option({ name: "kept", type: "boolean" }), fail],
         action: () => {
-          return Promise.resolve(() => {});
+          return toPromise(() => {});
         },
       }),
       commandSource({ label: "extensions", commands: fail }),
@@ -570,11 +572,11 @@ describe("directory sources", () => {
     const { output } = await run(
       [
         () => {
-          return Promise.resolve(
+          return toPromise(
             command({
               name: "greet",
               action: () => {
-                return Promise.resolve(() => {});
+                return toPromise(() => {});
               },
             }),
           );

@@ -1,4 +1,5 @@
 import { isString } from "@auaust/toolkit";
+import { startsWith } from "@auaust/toolkit/string";
 
 /**
  * Checks that routing can match each of `names`, a command's name and aliases,
@@ -14,7 +15,7 @@ export function checkCommandNames(
   const source = origin === undefined ? "" : `; it loads from ${origin}`;
 
   for (const name of names) {
-    if (!isString(name) || name === "" || name.startsWith("-")) {
+    if (!isString(name) || name === "" || startsWith(name, "-")) {
       throw new TypeError(
         `A command is named ${JSON.stringify(name)}, which no argument can match: name it by a text starting with no dash${source}`,
       );

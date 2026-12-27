@@ -2,6 +2,9 @@ import { stripVTControlCharacters } from "node:util";
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import { at } from "@auaust/toolkit/array";
+import { endsWith, split, trim } from "@auaust/toolkit/string";
+
 import {
   createTimedReporter,
   type Printer,
@@ -128,7 +131,7 @@ describe("the rich printer's status", () => {
     log("done");
 
     expect(stdout()).toBe("\n done\n");
-    expect(stderr().endsWith(erased)).toBe(true);
+    expect(endsWith(stderr(), erased)).toBe(true);
 
     progress?.("Publishing");
     printer.finish();
@@ -136,7 +139,7 @@ describe("the rich printer's status", () => {
     const ended = stderr();
 
     expect(ended).toContain("Publishing");
-    expect(ended.endsWith(erased)).toBe(true);
+    expect(endsWith(ended, erased)).toBe(true);
 
     progress?.("Late");
     vi.advanceTimersByTime(5000);
@@ -187,7 +190,7 @@ describe("createStatusLine", () => {
     const line = createStatusLine(process.stderr);
 
     function readShown() {
-      return stripVTControlCharacters(stderr()).split("\r").at(-2)?.trim();
+      return trim(at(split(stripVTControlCharacters(stderr()), "\r"), -2));
     }
 
     return { line, readShown };

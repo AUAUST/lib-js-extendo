@@ -1,6 +1,7 @@
 import { pathToFileURL } from "node:url";
 
 import { isFunction, noop } from "@auaust/toolkit";
+import { toPromise } from "@auaust/toolkit/async";
 import { defined, get } from "@auaust/toolkit/object";
 import type { MaybePromise } from "@auaust/toolkit/types";
 
@@ -72,7 +73,7 @@ function mountProgram(
     load() {
       return kind === "entry"
         ? loadProgramRoot(file)
-        : Promise.resolve(forwardExecutable(name, file));
+        : toPromise(forwardExecutable(name, file));
     },
   });
 }

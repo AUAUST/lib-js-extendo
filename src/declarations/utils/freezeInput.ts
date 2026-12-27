@@ -1,5 +1,4 @@
-import { isArray } from "@auaust/toolkit";
-import { freeze } from "@auaust/toolkit/object";
+import { freeze, isArray } from "@auaust/toolkit";
 
 import { deferRejections } from "#declarations/utils/deferRejections.ts";
 

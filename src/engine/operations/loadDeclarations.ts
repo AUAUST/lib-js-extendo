@@ -1,3 +1,4 @@
+import { awaitAll } from "@auaust/toolkit/async";
 import { get } from "@auaust/toolkit/object";
 
 import type {
@@ -59,7 +60,7 @@ export async function loadDeclarations(
   >,
   path: CommandPath,
 ): Promise<LoadedDeclarations> {
-  const [options, declared] = await Promise.all([
+  const [options, declared] = await awaitAll([
     gather(reader, declaration, declaration.options, path, "option"),
     gather(reader, declaration, declaration.arguments, path, "argument"),
   ]);

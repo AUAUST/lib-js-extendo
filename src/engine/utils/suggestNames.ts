@@ -1,3 +1,5 @@
+import { awaitAll } from "@auaust/toolkit/async";
+
 import { CommandUsageError } from "#declarations";
 import { suggestName } from "#engine/utils/suggestName.ts";
 import type { Misspellings } from "#engine/types";
@@ -11,7 +13,7 @@ export function suggestNames(
   errors: readonly CommandUsageError[],
   misspelled: Misspellings,
 ): Promise<CommandUsageError[]> {
-  return Promise.all(
+  return awaitAll(
     errors.map(async (error) => {
       const misspelling = misspelled.get(error);
 

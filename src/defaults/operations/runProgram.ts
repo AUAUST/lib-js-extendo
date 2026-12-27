@@ -1,3 +1,5 @@
+import { awaitAll } from "@auaust/toolkit/async";
+
 import type { ExtensionDeclaration, ProgramDeclaration } from "#declarations";
 import type { ProgramRunSettings } from "#defaults/types";
 import type { Output } from "#scenarios";
@@ -25,7 +27,7 @@ export async function runProgram(
   program: ProgramDeclaration,
   { output, extensions, ...settings }: ProgramRunSettings = {},
 ): Promise<void> {
-  const [engine, runOutput, runExtensions] = await Promise.all([
+  const [engine, runOutput, runExtensions] = await awaitAll([
     import("#engine"),
     output === undefined ? loadOutput() : output,
     extensions === undefined ? loadExtensions() : extensions,

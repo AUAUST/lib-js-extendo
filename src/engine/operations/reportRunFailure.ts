@@ -1,3 +1,5 @@
+import { find } from "@auaust/toolkit/array";
+
 import { reportCommandError } from "#engine/operations/reportCommandError.ts";
 import { isCommandUsageError } from "#engine/utils/isCommandUsageError.ts";
 import type {
@@ -61,7 +63,7 @@ export async function reportRunFailure(
       reporter,
       debug: verbosity.read() === "debug",
       debugVariable,
-      debugOption: extensions.find(({ set }) => {
+      debugOption: find(extensions, ({ set }) => {
         return set?.debugOption !== undefined;
       })?.set?.debugOption,
     };

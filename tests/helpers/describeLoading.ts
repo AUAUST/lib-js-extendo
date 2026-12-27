@@ -3,8 +3,20 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, test } from "vitest";
 
-import { includes } from "@auaust/toolkit/array";
+import {
+  filter,
+  flatMap,
+  includes,
+  join,
+  map,
+  toSorted,
+} from "@auaust/toolkit/array";
 import { keys } from "@auaust/toolkit/object";
+import {
+  raw,
+  split,
+  includes as toolkitIncludes,
+} from "@auaust/toolkit/string";
 
 import { binaryTimeout } from "#tests/helpers/binaryTimeout.ts";
 import { runScript } from "#tests/helpers/runScript.ts";
@@ -14,28 +26,28 @@ import manifest from "../../package.json" with { type: "json" };
 type ResolveEntry = (specifier: string) => string;
 
 function readSources(url: string): readonly string[] {
-  const map = new URL(`${url}.map`);
+  const sourceMap = new URL(`${url}.map`);
 
   if (
-    url.includes("/node_modules/") ||
-    map.protocol !== "file:" ||
-    !existsSync(map)
+    toolkitIncludes(url, "/node_modules/") ||
+    sourceMap.protocol !== "file:" ||
+    !existsSync(sourceMap)
   ) {
     return [url];
   }
 
-  const {
-    sources,
-  }: { sources: readonly string[] } = JSON.parse(readFileSync(map, "utf-8"));
+  const { sources }: {
+    sources: readonly string[];
+  } = JSON.parse(readFileSync(sourceMap, "utf-8"));
 
-  return [url, ...sources.map((source) => new URL(source, map).href)];
+  return [url, ...map(sources, (source) => new URL(source, sourceMap).href)];
 }
 
 async function listLoaded(script: string): Promise<string> {
   const {
     code,
     stderr,
-  } = await runScript(String.raw`import { registerHooks } from "node:module";
+  } = await runScript(raw`import { registerHooks } from "node:module";
 
 const loaded = [];
 
@@ -58,11 +70,9 @@ process.stderr.write([...loaded, ...builtins].join("\n"));
 
   expect(code, stderr).toBe(0);
 
-  return stderr
-    .split("\n")
-    .filter((line) => URL.canParse(line))
-    .flatMap(readSources)
-    .join("\n");
+  const urls = filter(split(stderr, "\n"), (line) => URL.canParse(line));
+
+  return join(flatMap(urls, readSources), "\n");
 }
 
 function listKnownModules(): string {
@@ -72,7 +82,9 @@ function listKnownModules(): string {
     ...readdirSync(fileURLToPath(source), { recursive: true }).map((path) => {
       return new URL(String(path), source).href;
     }),
-    ...keys(manifest.dependencies).map((name) => `/node_modules/${name}/`),
+    ...map(keys(manifest.dependencies), (name) => {
+      return `/node_modules/${name}/`;
+    }),
   ].join("\n");
 }
 
@@ -148,7 +160,7 @@ const cases: readonly {
     entry: "./launch",
     excluded: [/\/node_modules\//u, /\/src\/(?!launch\/)[^/\n]+\//u],
   },
-  ...extensions.map((name) => {
+  ...map(extensions, (name) => {
     return {
       entry: `./${name}`,
       excluded: [
@@ -161,7 +173,7 @@ const cases: readonly {
           "launch",
           "testing",
         ),
-        new RegExp(String.raw`/src/extensions/(?!${name}/)[^/\n]+/`, "u"),
+        new RegExp(raw`/src/extensions/(?!${name}/)[^/\n]+/`, "u"),
       ],
     };
   }),
@@ -207,11 +219,11 @@ export function describeLoading(
     test("covers every entry, each pattern matching a module that exists", () => {
       const known = listKnownModules();
 
-      expect(cases.map(({ entry }) => entry).toSorted()).toEqual(
-        keys(manifest.exports).toSorted(),
+      expect(toSorted(map(cases, ({ entry }) => entry))).toEqual(
+        toSorted(keys(manifest.exports)),
       );
 
-      for (const pattern of cases.flatMap(({ excluded }) => excluded)) {
+      for (const pattern of flatMap(cases, ({ excluded }) => excluded)) {
         expect(known).toMatch(pattern);
       }
     });
@@ -227,7 +239,7 @@ export function describeLoading(
           expect(loaded).not.toMatch(pattern);
         }
 
-        expect(loaded.includes("/src/executables/")).toBe(
+        expect(toolkitIncludes(loaded, "/src/executables/")).toBe(
           includes(["./executables", "./testing"], entry),
         );
       },
@@ -264,7 +276,7 @@ await runProgram(
 
 process.exitCode = 0;`);
 
-        expect(loaded.includes("/node_modules/leven/")).toBe(suggests);
+        expect(toolkitIncludes(loaded, "/node_modules/leven/")).toBe(suggests);
       },
     );
 
@@ -315,7 +327,7 @@ await runProgram(
 
         expect(loaded).toContain("/src/reports/adapters/createRichPrinter.ts");
 
-        expect(loaded.includes("/createStatusLine.ts")).toBe(shows);
+        expect(toolkitIncludes(loaded, "/createStatusLine.ts")).toBe(shows);
       },
     );
 

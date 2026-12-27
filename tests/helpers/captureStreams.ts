@@ -1,5 +1,7 @@
 import { onTestFinished, vi } from "vitest";
 
+import { join, map } from "@auaust/toolkit/array";
+
 function captureStream(stream: NodeJS.WriteStream): () => string {
   const write = vi
     .spyOn(stream, "write")
@@ -10,7 +12,12 @@ function captureStream(stream: NodeJS.WriteStream): () => string {
     write.mockRestore();
   });
 
-  return () => write.mock.calls.map(([chunk]) => String(chunk)).join("");
+  return () => {
+    return join(
+      map(write.mock.calls, ([chunk]) => String(chunk)),
+      "",
+    );
+  };
 }
 
 export function captureStreams() {

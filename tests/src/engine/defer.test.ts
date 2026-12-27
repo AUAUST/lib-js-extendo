@@ -11,6 +11,7 @@ import {
 import { chain } from "@auaust/extendo/chain";
 import { captureAction, captureProgram } from "@auaust/extendo/testing";
 import { noop } from "@auaust/toolkit";
+import { find, includes, map } from "@auaust/toolkit/array";
 import type { Printer } from "@auaust/extendo/reports";
 import type { MaybePromise } from "@auaust/toolkit/types";
 
@@ -72,9 +73,10 @@ function interceptKill(onKill: (signal: string) => void) {
 }
 
 function findReceiver(before: readonly NodeJS.SignalsListener[]) {
-  return process
-    .listeners("SIGTERM")
-    .find((listener) => !before.includes(listener));
+  return find(
+    process.listeners("SIGTERM"),
+    (listener) => !includes(before, listener),
+  );
 }
 
 describe("defer", () => {
@@ -96,7 +98,7 @@ describe("defer", () => {
       throw new Error("broken");
     });
 
-    expect(reports.map(({ text }) => text)).toEqual([
+    expect(map(reports, ({ text }) => text)).toEqual([
       "cleaned",
       expect.stringContaining("broken"),
     ]);

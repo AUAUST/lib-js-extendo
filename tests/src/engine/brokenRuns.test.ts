@@ -13,6 +13,7 @@ import {
 import { defaultExtensions } from "@auaust/extendo/extensions";
 import { captureProgram } from "@auaust/extendo/testing";
 import { noop } from "@auaust/toolkit";
+import { split } from "@auaust/toolkit/string";
 
 import { captureStreams } from "#tests/helpers/captureStreams.ts";
 
@@ -82,7 +83,7 @@ afterEach(() => {
 });
 
 describe.each(paths)("a run of %s failing to load", (path) => {
-  const args = path.split(" ");
+  const args = split(path, " ");
 
   test("prints nothing under --silent, wherever it stands", async () => {
     const after = await captureProgram(broken, [...args, "--silent"]);

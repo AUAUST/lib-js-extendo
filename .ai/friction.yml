@@ -259,3 +259,8 @@ entries:
     tried: several queries through a loop variable
     stopped: a hook refuses unquoted text; gave each query as a literal
     created: 2026-12-27T18:42:42Z
+  - id: FR-5a475d
+    subject: engrenage worktree gate passes a lint error its own formatting causes
+    tried: gate --worktree after an autofix
+    stopped: prettier wrapped an arrow after eslint ran; only gate --all reported it
+    created: 2026-12-27T18:48:40Z

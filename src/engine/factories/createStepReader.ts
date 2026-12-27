@@ -1,4 +1,5 @@
-import { partition } from "@auaust/toolkit/array";
+import { flat, includes, partition } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
 import { defined } from "@auaust/toolkit/object";
 
 import { createSourceWalker } from "#engine/factories/createSourceWalker.ts";
@@ -66,7 +67,7 @@ export function createStepReader(
       const origin = describePosition(source, index);
 
       for await (const step of walk(source, origin, path, name)) {
-        if (step.kind === "failure" || listNames(step.entry).includes(name)) {
+        if (step.kind === "failure" || includes(listNames(step.entry), name)) {
           yield step;
         }
       }
@@ -118,13 +119,13 @@ export function createStepReader(
     group: ParsingCommandDeclaration,
     path: CommandPath,
   ): Promise<readonly Step[]> {
-    const steps = await Promise.all(
+    const steps = await awaitAll(
       group.subcommands.map((source, index) => {
         return collect(source, describePosition(source, index), path);
       }),
     );
 
-    return steps.flat();
+    return flat(steps);
   }
 
   return {

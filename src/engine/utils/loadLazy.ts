@@ -1,13 +1,13 @@
 import { isFunction, isObject } from "@auaust/toolkit";
-import { join } from "@auaust/toolkit/array";
-import { getOwn, keys } from "@auaust/toolkit/object";
+import { includes, join } from "@auaust/toolkit/array";
+import { getOwn, getTag, keys } from "@auaust/toolkit/object";
 
 import type { Lazy, Loadable } from "#declarations";
 
 function isModuleNamespace<T>(
   loaded: Loadable<T>,
 ): loaded is { readonly default: T } {
-  if (Object.prototype.toString.call(loaded) === "[object Module]") {
+  if (getTag(loaded) === "[object Module]") {
     return true;
   }
 
@@ -34,7 +34,7 @@ export async function loadLazy<T, Parameters extends readonly unknown[] = []>(
 
   const names = keys(loaded);
 
-  if (!names.includes("default")) {
+  if (!includes(names, "default")) {
     throw new TypeError(
       `A lazily loaded module exporting ${names.length === 0 ? "nothing" : join(names, ", ")} has no default export: export its value as default, or select the export by name in the loader, as in \`const { name } = await import("…"); return name;\``,
     );

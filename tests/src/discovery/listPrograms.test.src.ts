@@ -3,6 +3,8 @@ import { once } from "node:events";
 
 import { beforeEach, expect, test, vi } from "vitest";
 
+import { includes } from "@auaust/toolkit/string";
+
 import { command, commandSource, program } from "#declarations";
 import { directorySource, listPrograms } from "#discovery";
 import { pathExists } from "#discovery/operations/pathExists.ts";
@@ -112,7 +114,7 @@ runProgram(program({ root: command({ name: "cli", subcommands: [
     child.stdout.setEncoding("utf-8").on("data", (chunk: string) => {
       printed += chunk;
 
-      if (chunk.includes("ready")) {
+      if (includes(chunk, "ready")) {
         child.kill("SIGTERM");
       }
     });

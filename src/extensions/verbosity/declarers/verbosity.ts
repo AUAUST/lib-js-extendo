@@ -1,3 +1,4 @@
+import { filter } from "@auaust/toolkit/array";
 import { entries, keys } from "@auaust/toolkit/object";
 
 import { extension, option } from "#declarations";
@@ -21,7 +22,7 @@ export const verbosity = extension({
       name,
       type: "boolean",
       description,
-      conflicts: keys(flags).filter((other) => other !== name),
+      conflicts: filter(keys(flags), (other) => other !== name),
     });
   }),
   set: {

@@ -1,4 +1,4 @@
-import { join, partition } from "@auaust/toolkit/array";
+import { flatMap, join, partition } from "@auaust/toolkit/array";
 import { awaitAllSettled } from "@auaust/toolkit/async";
 import { getOrSet } from "@auaust/toolkit/maplike";
 import { freeze } from "@auaust/toolkit/object";
@@ -226,7 +226,7 @@ export function createCommandLookup(
       commands,
       unavailable,
       failures: [
-        ...steps.flatMap((step) => {
+        ...flatMap(steps, (step) => {
           return step.kind === "failure" ? [step.error] : [];
         }),
         ...failures,

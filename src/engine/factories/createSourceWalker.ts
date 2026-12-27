@@ -1,5 +1,6 @@
 import { isArray } from "@auaust/toolkit";
-import { join } from "@auaust/toolkit/array";
+import { flat, includes, join } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
 import { getOrSet } from "@auaust/toolkit/maplike";
 import { capitalize } from "@auaust/toolkit/string";
 
@@ -53,7 +54,7 @@ function readAnswer(
   path: CommandPath,
   name: string,
 ): Step {
-  if (isCommandEntry(answer) && listNames(answer).includes(name)) {
+  if (isCommandEntry(answer) && includes(listNames(answer), name)) {
     return {
       kind: "entry",
       entry: answer,
@@ -215,13 +216,13 @@ export function createSourceWalker(
 
     const { origin, list } = expansion;
 
-    const steps = await Promise.all(
+    const steps = await awaitAll(
       list.map((child) => {
         return collect(child, origin, path);
       }),
     );
 
-    return steps.flat();
+    return flat(steps);
   }
 
   return {

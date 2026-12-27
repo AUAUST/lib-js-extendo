@@ -1,4 +1,5 @@
 import { isString } from "@auaust/toolkit";
+import { split } from "@auaust/toolkit/string";
 
 import { listSpans, styled, type ReportSpan, type ReportText } from "#entries";
 
@@ -14,7 +15,7 @@ export function splitCodeSpans(text: ReportText): ReportSpan[] {
       return [span];
     }
 
-    return span.split(/`([^`]+)`/u).flatMap((part, index): ReportSpan[] => {
+    return split(span, /`([^`]+)`/u).flatMap((part, index): ReportSpan[] => {
       if (index % 2 === 1) {
         return [styled("command", part)];
       }

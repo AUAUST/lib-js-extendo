@@ -1,14 +1,12 @@
-import { isArray } from "@auaust/toolkit";
-import { join } from "@auaust/toolkit/array";
-import { isError } from "@auaust/toolkit/error";
+import { isArray, isError, isString } from "@auaust/toolkit";
+import { join, map } from "@auaust/toolkit/array";
 import { get } from "@auaust/toolkit/object";
-import { isString } from "@auaust/toolkit/string";
 
 function describeUnnamed(error: Error): string {
   const errors = get(error, "errors");
 
   return isArray(errors) && errors.length > 0
-    ? join(errors.map(describeThrown), "; ")
+    ? join(map(errors, describeThrown), "; ")
     : error.name;
 }
 

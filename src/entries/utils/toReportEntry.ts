@@ -1,5 +1,4 @@
-import { isArray, isObject, isString } from "@auaust/toolkit";
-import { isError } from "@auaust/toolkit/error";
+import { isArray, isError, isObject, isString } from "@auaust/toolkit";
 import { get } from "@auaust/toolkit/object";
 
 import { lineEntry } from "#entries/utils/lineEntry.ts";

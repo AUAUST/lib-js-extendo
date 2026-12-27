@@ -1,8 +1,9 @@
 import type { styleText } from "node:util";
 
 import { isString } from "@auaust/toolkit";
-import { includes, join } from "@auaust/toolkit/array";
+import { includes, join, map, some } from "@auaust/toolkit/array";
 import { getOwn } from "@auaust/toolkit/object";
+import { split } from "@auaust/toolkit/string";
 
 import {
   listSpans,
@@ -67,7 +68,7 @@ const leads = {
 function isFailure(text: ReportText): boolean {
   return (
     !isString(text) &&
-    text.some((span) => {
+    some(text, (span) => {
       return !isString(span) && span.style === "failure";
     })
   );
@@ -107,11 +108,11 @@ function createPainter(
     const spans = listSpans(reported);
 
     if (dimmed) {
-      return style("dim", join(spans.map(show), ""));
+      return style("dim", join(map(spans, show), ""));
     }
 
     return join(
-      spans.map((span) => {
+      map(spans, (span) => {
         return isString(span)
           ? span
           : style(getOwn(spanFormats, span.style), show(span));
@@ -121,7 +122,7 @@ function createPainter(
   }
 
   function measure(reported: ReportText): number {
-    return measureColumns(join(listSpans(reported).map(show), ""));
+    return measureColumns(join(map(listSpans(reported), show), ""));
   }
 
   function badge(format: TextFormat, plain: string): string {
@@ -273,11 +274,9 @@ export function createRichPrinter(): Required<Printer> {
 
     const spaced = printed !== "line" || block;
 
-    const inset = join(lines, "\n")
-      .split("\n")
-      .map((line) => {
-        return line === "" ? line : `${margin}${line}`;
-      });
+    const inset = map(split(join(lines, "\n"), "\n"), (line) => {
+      return line === "" ? line : `${margin}${line}`;
+    });
 
     stream.write(`${spaced ? "\n" : ""}${join(inset, "\n")}\n`);
 

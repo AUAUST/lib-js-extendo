@@ -2,7 +2,8 @@ import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { isArray, isString } from "@auaust/toolkit";
-import { includes } from "@auaust/toolkit/array";
+import { filter, flat, includes, toSorted } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
 import { entries, get } from "@auaust/toolkit/object";
 
 import { pathExists } from "#discovery/operations/pathExists.ts";
@@ -34,7 +35,7 @@ async function listNames(directory: Directory): Promise<readonly string[]> {
   try {
     const names = await readdir(directory);
 
-    return names.toSorted();
+    return toSorted(names);
   } catch (error) {
     if (includes(["ENOENT", "ENOTDIR"], get(error, "code"))) {
       return [];
@@ -97,15 +98,15 @@ export async function listPrograms({
 }): Promise<readonly ListedProgram[]> {
   checkSelection(directories, entry);
 
-  const listed = await Promise.all(
+  const listed = await awaitAll(
     directories.map(async (directory) => {
       const listedNames = await listNames(directory);
 
       const names = name === undefined
         ? listedNames
-        : listedNames.filter((each) => each === name);
+        : filter(listedNames, (each) => each === name);
 
-      return Promise.all(
+      return awaitAll(
         names.map((each) => {
           return findProgram(directory, each, { entry, executable });
         }),
@@ -113,7 +114,7 @@ export async function listPrograms({
     }),
   );
 
-  return listed.flat().filter((program) => {
+  return flat(listed).filter((program) => {
     return program !== undefined;
   });
 }

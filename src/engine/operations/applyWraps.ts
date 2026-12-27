@@ -1,3 +1,5 @@
+import { flatMap } from "@auaust/toolkit/array";
+
 import { runEngine } from "#engine/operations/runEngine.ts";
 import { throwFailures } from "#engine/operations/throwFailures.ts";
 import { isTriggered } from "#engine/utils/isTriggered.ts";
@@ -22,7 +24,7 @@ export async function applyWraps(
   },
   describe: () => WrapRequest,
 ): Promise<void> {
-  const wraps = extensions.flatMap((extension) => {
+  const wraps = flatMap(extensions, (extension) => {
     const { wrap } = extension;
 
     return wrap !== undefined &&

@@ -1,4 +1,5 @@
 import { floor, round } from "@auaust/toolkit/math";
+import { toFixed } from "@auaust/toolkit/number";
 import { padStart } from "@auaust/toolkit/string";
 
 /**
@@ -14,7 +15,7 @@ export function formatDuration(milliseconds: number): string {
     return `${rounded}ms`;
   }
 
-  const precise = (milliseconds / 1000).toFixed(2);
+  const precise = toFixed(milliseconds / 1000, 2);
 
   if (Number(precise) < 60) {
     return `${precise}s`;

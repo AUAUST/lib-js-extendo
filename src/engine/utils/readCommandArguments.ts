@@ -1,4 +1,4 @@
-import { join } from "@auaust/toolkit/array";
+import { flatMap, includes, join, last, map } from "@auaust/toolkit/array";
 
 import {
   CommandUsageError,
@@ -16,7 +16,7 @@ function readArgument(
   values: readonly string[],
   errors: CommandUsageError[],
 ): unknown {
-  const parsed = values.map((value) => {
+  const parsed = map(values, (value) => {
     return parseUsageValue(
       {
         invalid(item) {
@@ -31,11 +31,11 @@ function readArgument(
     );
   });
 
-  if (parsed.includes(undefined)) {
+  if (includes(parsed, undefined)) {
     return;
   }
 
-  const items = parsed.flatMap((list) => {
+  const items = flatMap(parsed, (list) => {
     return list ?? [];
   });
 
@@ -64,7 +64,7 @@ export function readCommandArguments(
   positionals: readonly string[],
   errors: CommandUsageError[],
 ): unknown[] {
-  const values = declared.map((argument, index) => {
+  const values = map(declared, (argument, index) => {
     return readArgument(
       argument,
       choices.get(argument),
@@ -76,7 +76,7 @@ export function readCommandArguments(
   });
 
   if (
-    declared.at(-1)?.variadic !== true &&
+    last(declared)?.variadic !== true &&
     positionals.length > declared.length
   ) {
     const subject = path.length > 0 ? ` for '${declaration.name}'` : "";

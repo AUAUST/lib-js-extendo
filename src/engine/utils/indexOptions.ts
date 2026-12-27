@@ -1,3 +1,5 @@
+import { filter } from "@auaust/toolkit/array";
+
 import type {
   OptionDeclaration,
   ParsingCommandDeclaration,
@@ -83,7 +85,7 @@ export function indexOptions(
   }
 
   checkKeys(
-    options.filter((option) => !owners.has(option)),
+    filter(options, (option) => !owners.has(option)),
     describeDeclarer,
   );
 

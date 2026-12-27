@@ -1,6 +1,20 @@
 import { isString } from "@auaust/toolkit";
-import { assemble, join } from "@auaust/toolkit/array";
+import {
+  assemble,
+  filter,
+  flatMap,
+  join,
+  last,
+  map,
+} from "@auaust/toolkit/array";
 import { max } from "@auaust/toolkit/math";
+import {
+  repeat,
+  split,
+  trim,
+  trimEnd,
+  trimStart,
+} from "@auaust/toolkit/string";
 
 import {
   formatDuration,
@@ -108,8 +122,8 @@ function renderBody(
   );
 
   return assemble(
-    gapped && [painter.mark(`${prefix}${trunk}`.trimEnd())],
-    body.map((line) => {
+    gapped && [painter.mark(trimEnd(`${prefix}${trunk}`))],
+    map(body, (line) => {
       return `${lead}${line}`;
     }),
   );
@@ -137,11 +151,9 @@ function renderNodes(
     after,
   } = glyphs[compact || painter.spaced ? "compact" : "ruled"];
 
-  const gap = painter.mark(
-    (branched ? `${prefix}${through}` : prefix).trimEnd(),
-  );
+  const gap = painter.mark(trimEnd(branched ? `${prefix}${through}` : prefix));
 
-  return nodes.flatMap((node, index) => {
+  return flatMap(nodes, (node, index) => {
     const { heading = false, tag, children } = node;
 
     const isLast = index === nodes.length - 1;
@@ -193,19 +205,18 @@ function renderNodes(
  * @pure
  */
 function joinLines(text: string): string {
-  const [first = "", ...others] = text.split("\n");
-  const last = others.at(-1);
+  const [first = "", ...others] = split(text, "\n");
+  const lastLine = last(others);
 
-  return last === undefined
+  const middle = map(others.slice(0, -1), (line) => trim(line));
+
+  return lastLine === undefined
     ? first
     : join(
         [
-          first.trimEnd(),
-          ...others
-            .slice(0, -1)
-            .map((line) => line.trim())
-            .filter((line) => line !== ""),
-          last.trimStart(),
+          trimEnd(first),
+          ...filter(middle, (line) => line !== ""),
+          trimStart(lastLine),
         ],
         " ",
       );
@@ -223,9 +234,9 @@ function renderTable(
   { title, columns, rows }: TableEntry,
   painter: EntryPainter,
 ): string[] {
-  const cells = rows.map(({ cells: row, depth = 0 }) => {
-    return row.map(flattenLines).map((cell, column) => {
-      const lead = column === 0 ? indent.repeat(depth) : "";
+  const cells = map(rows, ({ cells: row, depth = 0 }) => {
+    return map(row, flattenLines).map((cell, column) => {
+      const lead = column === 0 ? repeat(indent, depth) : "";
 
       return {
         width: lead.length + painter.measure(cell),
@@ -234,7 +245,7 @@ function renderTable(
     });
   });
 
-  const widths = columns.map((_column, index) => {
+  const widths = map(columns, (_column, index) => {
     return cells.reduce((widest, row) => {
       return max(widest, row[index]?.width ?? 0);
     }, 0);
@@ -242,16 +253,16 @@ function renderTable(
 
   const prefix = title === undefined ? "" : indent;
 
-  const lines = cells.map((row) => {
-    const padded = row.map(({ width, painted }, index) => {
-      const padding = " ".repeat((widths[index] ?? 0) - width);
+  const lines = map(cells, (row) => {
+    const padded = map(row, ({ width, painted }, index) => {
+      const padding = repeat(" ", (widths[index] ?? 0) - width);
 
       return columns[index]?.align === "end"
         ? `${padding}${painted}`
         : `${painted}${padding}`;
     });
 
-    return `${prefix}${join(padded, indent)}`.trimEnd();
+    return trimEnd(`${prefix}${join(padded, indent)}`);
   });
 
   return title === undefined ? lines : [painter.heading(title), ...lines];
@@ -317,7 +328,7 @@ export function renderEntry(
     }
 
     case "list": {
-      return entry.items.map((item) => {
+      return map(entry.items, (item) => {
         return `${painter.mark("-")} ${painter.text(item)}`;
       });
     }
@@ -348,7 +359,7 @@ export function renderEntry(
         ? (entry.person ?? entry.entries)
         : entry.entries;
 
-      return entries.flatMap((content) => {
+      return flatMap(entries, (content) => {
         return renderEntry(content, painter);
       });
     }

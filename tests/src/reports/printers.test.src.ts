@@ -2,6 +2,9 @@ import { stripVTControlCharacters } from "node:util";
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 
+import { map } from "@auaust/toolkit/array";
+import { split, trim, trimEnd } from "@auaust/toolkit/string";
+
 import {
   completionEntry,
   dataEntry,
@@ -76,10 +79,7 @@ function printPlain(printer: Printer, entry: ReportEntry): string {
 }
 
 function parseLines(printed: string): unknown[] {
-  return printed
-    .trimEnd()
-    .split("\n")
-    .map((line) => JSON.parse(line));
+  return map(split(trimEnd(printed), "\n"), (line) => JSON.parse(line));
 }
 
 afterEach(() => {
@@ -639,7 +639,7 @@ describe("text wider than its character count", () => {
   ])("aligns a table's columns with the $name printer", ({ printer }) => {
     const printed = printPlain(printer, wide);
 
-    expect(printed.trim().split(/\n ?/u)).toEqual([
+    expect(split(trim(printed), /\n ?/u)).toEqual([
       "日本語  |",
       "abc     |",
       "red     |",
@@ -690,7 +690,7 @@ test("the rich printer aligns a table's times as it words them", () => {
     }),
   );
 
-  const [first = "", second = ""] = printed.trim().split(/\n ?/u);
+  const [first = "", second = ""] = split(trim(printed), /\n ?/u);
 
   expect(first.indexOf("|")).toBe(second.indexOf("|"));
 });

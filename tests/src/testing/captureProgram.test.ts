@@ -11,6 +11,8 @@ import {
 } from "@auaust/extendo";
 import { captureAction, captureProgram } from "@auaust/extendo/testing";
 import { version } from "@auaust/extendo/version";
+import { map } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
 
 function createGreeting(meet: () => Promise<void> = () => Promise.resolve()) {
   return program({
@@ -64,7 +66,7 @@ describe("captureProgram", () => {
 
     const greet = createGreeting(meet);
 
-    const [failing, passing, throwing] = await Promise.all([
+    const [failing, passing, throwing] = await awaitAll([
       captureProgram(greet, ["--fail"]),
       captureProgram(greet),
       captureAction(async () => {
@@ -147,7 +149,7 @@ describe("a captured chain", () => {
       reports,
     } = await captureProgram(waits, ["wait", "20", "--next", "wait", "30"]);
 
-    expect(reports.map(({ entry }) => entry)).toMatchObject([
+    expect(map(reports, ({ entry }) => entry)).toMatchObject([
       { kind: "completion", duration: 20 },
       { kind: "completion", duration: 30 },
       { kind: "completion", duration: 1050 },
@@ -161,7 +163,7 @@ describe("captureAction", () => {
       getRunContext().reporter.info("detail");
     }
 
-    const [plain, verbose, given] = await Promise.all([
+    const [plain, verbose, given] = await awaitAll([
       captureAction(action),
       captureAction(action, ["--verbose"]),
       captureAction(action, [], { verbosity: "verbose" }),

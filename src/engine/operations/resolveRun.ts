@@ -1,3 +1,5 @@
+import { includes } from "@auaust/toolkit/array";
+
 import { createProgramInspector } from "#engine/factories/createProgramInspector.ts";
 import { breakResolution } from "#engine/operations/breakResolution.ts";
 import { composeProgram } from "#engine/operations/composeProgram.ts";
@@ -21,7 +23,7 @@ async function resolveSplit(
   memory: CommandMemory,
 ): Promise<RunResolution> {
   for (const [separator, { engine }] of composed.separators) {
-    if (args.includes(`--${separator.name}`)) {
+    if (includes(args, `--${separator.name}`)) {
       const {
         resolveChain,
       } = await import("#engine/operations/resolveChain.ts");

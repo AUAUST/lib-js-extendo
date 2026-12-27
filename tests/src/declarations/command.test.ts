@@ -13,6 +13,8 @@ import {
 } from "@auaust/extendo";
 import { helpNotes } from "@auaust/extendo/help";
 import { captureProgram } from "@auaust/extendo/testing";
+import { toPromise } from "@auaust/toolkit/async";
+import { trim } from "@auaust/toolkit/string";
 
 import { runDefinition } from "#tests/helpers/runDefinition.ts";
 
@@ -27,7 +29,7 @@ describe("command", () => {
   test("loads its action only when it runs, with the values parse returns", async () => {
     const action = vi.fn();
 
-    const load = vi.fn(() => Promise.resolve(action));
+    const load = vi.fn(() => toPromise(action));
 
     const leaf = command({
       name: "leaf",
@@ -64,7 +66,7 @@ describe("command", () => {
         arguments: [
           argument({ name: "first" }),
           () => {
-            return Promise.resolve([argument({ name: "second" })]);
+            return toPromise([argument({ name: "second" })]);
           },
         ],
         options: () => {
@@ -97,18 +99,18 @@ describe("command", () => {
     const root = command({
       name: "program",
       subcommands: [
-        Promise.resolve(
+        toPromise(
           createModule([
             command({
               name: "leaf",
               description: createModule("a module's description"),
               annotations: [
                 helpNotes({
-                  consider: Promise.resolve("a promised consideration"),
+                  consider: toPromise("a promised consideration"),
                 }),
               ],
               arguments: [
-                Promise.resolve([
+                toPromise([
                   argument({
                     name: "size",
                     choices: createModule(["small", "large"]),
@@ -119,7 +121,7 @@ describe("command", () => {
                 option({
                   name: "color",
                   type: "string",
-                  choices: () => Promise.resolve(["red", "blue"]),
+                  choices: () => toPromise(["red", "blue"]),
                 }),
               ]),
               action: createModule((...values: unknown[]) => {
@@ -151,7 +153,7 @@ describe("command", () => {
   });
 
   test("loads its texts for help alone", async () => {
-    const describeLeaf = vi.fn(() => Promise.resolve("a loaded description"));
+    const describeLeaf = vi.fn(() => toPromise("a loaded description"));
 
     const leaf = command({
       name: "leaf",
@@ -182,7 +184,7 @@ describe("command", () => {
       name: "leaf",
       arguments: [argument({ name: "count" })],
       action() {
-        return Promise.resolve((count: number) => count);
+        return toPromise((count: number) => count);
       },
     });
 
@@ -190,7 +192,7 @@ describe("command", () => {
     command({
       name: "leaf",
       action() {
-        return Promise.resolve((options: { loud: boolean }) => options);
+        return toPromise((options: { loud: boolean }) => options);
       },
     });
   });
@@ -319,7 +321,7 @@ describe("command", () => {
       action() {
         controller.abort(new Error("aborted"));
 
-        return Promise.resolve(action);
+        return toPromise(action);
       },
     });
 
@@ -339,7 +341,7 @@ describe("command", () => {
     const leaf = command({
       name: "leaf",
       action() {
-        return Promise.resolve({ default: vi.fn() });
+        return toPromise({ default: vi.fn() });
       },
     });
 
@@ -358,7 +360,7 @@ describe("command", () => {
         command({
           name: "leaf",
           arguments: [argument({ name: "files", variadic: true })],
-          action: () => Promise.resolve(action),
+          action: () => toPromise(action),
         }),
         "leaf",
       ),
@@ -391,7 +393,7 @@ describe("command", () => {
           name: "targets",
           optional: true,
           variadic: true,
-          choices: () => Promise.resolve(["a", "b"]),
+          choices: () => toPromise(["a", "b"]),
         }),
       ],
       options: [
@@ -406,7 +408,7 @@ describe("command", () => {
           return [option({ name: "extra-flag", type: "boolean" })];
         },
       ],
-      action: () => Promise.resolve(action),
+      action: () => toPromise(action),
       parse(count, targets, options, invocation) {
         return [count, targets, options, invocation];
       },
@@ -449,7 +451,7 @@ describe("command", () => {
       output,
     } = await captureProgram(program({ root: leaf }), []);
 
-    expect(output.trim()).toBe("give one or the other");
+    expect(trim(output)).toBe("give one or the other");
     expect(exitCode).toBe(1);
   });
 
@@ -493,7 +495,7 @@ describe("command subcommands", () => {
     const action = vi.fn();
 
     const load = vi.fn(() => {
-      return Promise.resolve([
+      return toPromise([
         option({
           name: "extra",
           type: "boolean",
@@ -515,12 +517,12 @@ describe("command subcommands", () => {
             }),
             load,
           ],
-          action: () => Promise.resolve(action),
+          action: () => toPromise(action),
           parse(options, _invocation) {
             return [options];
           },
         }),
-        command({ name: "other", action: () => Promise.resolve(() => {}) }),
+        command({ name: "other", action: () => toPromise(() => {}) }),
       ],
     });
 
@@ -536,15 +538,13 @@ describe("command subcommands", () => {
   test("loads the action of the group itself only when no subcommand is named", async () => {
     const own = vi.fn();
 
-    const load = vi.fn(() => Promise.resolve(own));
+    const load = vi.fn(() => toPromise(own));
 
     const leaf = vi.fn();
 
     const root = command({
       name: "program",
-      subcommands: [
-        command({ name: "leaf", action: () => Promise.resolve(leaf) }),
-      ],
+      subcommands: [command({ name: "leaf", action: () => toPromise(leaf) })],
       action: load,
     });
 
@@ -596,8 +596,8 @@ describe("command subcommands", () => {
     const leaf = command({
       name: "leaf",
       // @ts-expect-error a plain object is no option
-      options: [() => Promise.resolve({})],
-      action: () => Promise.resolve(() => {}),
+      options: [() => toPromise({})],
+      action: () => toPromise(() => {}),
     });
 
     await expect(run(leaf, "leaf")).rejects.toThrow(

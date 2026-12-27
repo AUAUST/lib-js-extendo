@@ -9,6 +9,8 @@ import {
   tableEntry,
   treeEntry,
 } from "@auaust/extendo/reports";
+import { from } from "@auaust/toolkit/array";
+import { repeat } from "@auaust/toolkit/string";
 
 const nodes = [
   {
@@ -143,7 +145,7 @@ test("renders nothing for a table without rows", () => {
 });
 
 test("renders a table of any number of rows, each cell on one line", () => {
-  const rows = Array.from({ length: 200_000 }, () => {
+  const rows = from({ length: 200_000 }, () => {
     return { cells: ["one\ntwo", [styled("path", "a\nb")]] };
   });
 
@@ -165,7 +167,7 @@ test("refuses a table row holding more cells than columns", () => {
 });
 
 test("prints a cell's lines on one, however many spaces it holds", () => {
-  const spaces = " ".repeat(200_000);
+  const spaces = repeat(" ", 200_000);
 
   expect(
     renderDenseEntry(

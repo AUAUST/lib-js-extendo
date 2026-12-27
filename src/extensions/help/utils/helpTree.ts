@@ -1,6 +1,14 @@
 import { isNotUndefined } from "@auaust/toolkit";
-import { assemble, join } from "@auaust/toolkit/array";
+import {
+  assemble,
+  flatMap,
+  join,
+  last,
+  map,
+  some,
+} from "@auaust/toolkit/array";
 import { defined } from "@auaust/toolkit/object";
+import { split } from "@auaust/toolkit/string";
 
 import {
   styled,
@@ -33,7 +41,7 @@ function splitFlags(flags: string): {
   flag: string;
   placeholder?: string;
 } {
-  const [flag = flags, placeholder] = flags.split(/ (?=[<[])/u);
+  const [flag = flags, placeholder] = split(flags, / (?=[<[])/u);
 
   return placeholder === undefined ? { flag } : { flag, placeholder };
 }
@@ -101,15 +109,15 @@ function describeSections(facts: HelpFacts): {
   note?: ReportSpan;
 } {
   const sections = [
-    section("arguments", facts.arguments.map(argumentField)),
-    section("options", facts.options.map(optionField)),
+    section("arguments", map(facts.arguments, argumentField)),
+    section("options", map(facts.options, optionField)),
   ].filter(isNotUndefined);
 
   const note = facts.after === undefined
     ? undefined
     : styled("muted", facts.after);
 
-  const last = sections.at(-1);
+  const lastSection = last(sections);
 
   const commands = facts.subcommands.length === 0
     ? []
@@ -117,7 +125,7 @@ function describeSections(facts: HelpFacts): {
         {
           label: "commands",
           heading: true,
-          text: facts.subcommands.flatMap((name, index): ReportSpan[] => {
+          text: flatMap(facts.subcommands, (name, index): ReportSpan[] => {
             const command = styled("command", name);
 
             return index === 0 ? [command] : [", ", command];
@@ -126,7 +134,7 @@ function describeSections(facts: HelpFacts): {
         },
       ];
 
-  if (note === undefined || last === undefined) {
+  if (note === undefined || lastSection === undefined) {
     return {
       sections: [...sections, ...commands],
       ...defined({ note }),
@@ -136,7 +144,7 @@ function describeSections(facts: HelpFacts): {
   return {
     sections: [
       ...sections.slice(0, -1),
-      { ...last, text: [note] },
+      { ...lastSection, text: [note] },
       ...commands,
     ],
   };
@@ -178,14 +186,14 @@ function runOptionsNode(
     return {
       label: "run options",
       heading: true,
-      fields: runOptions.map(optionField),
+      fields: map(runOptions, optionField),
       text: [styled("muted", describeHelpUsage(program))],
       children: [],
     };
   }
 
-  const flags = runOptions.map(({ flags: written }) => {
-    return splitFlags(written).flag.split(", ").at(-1) ?? written;
+  const flags = map(runOptions, ({ flags: written }) => {
+    return last(split(splitFlags(written).flag, ", ")) ?? written;
   });
 
   return {
@@ -210,11 +218,11 @@ function listingNode(
 ): TreeNode {
   const { program } = contract;
 
-  const isRoot = listing.paths.some((path) => {
+  const isRoot = some(listing.paths, (path) => {
     return path.length === 0;
   });
 
-  const named = listing.paths.map((path) => {
+  const named = map(listing.paths, (path) => {
     return path.length === 0 ? [program] : [program, ...path];
   });
 
@@ -242,7 +250,7 @@ function listingNode(
     ),
     children: assemble(
       sections,
-      listing.mounts.map(mountNode),
+      map(listing.mounts, mountNode),
       isFirst &&
         listing.kind !== "forwarding" && [runOptionsNode(contract, isRoot)],
     ),

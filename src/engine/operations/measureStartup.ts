@@ -1,5 +1,7 @@
 import type { PerformanceEntry } from "node:perf_hooks";
 
+import { filter } from "@auaust/toolkit/array";
+
 import { runPhases } from "#engine/constants";
 import { readClock } from "#engine/operations/readClock.ts";
 import { readClockOffset } from "#engine/operations/readClockOffset.ts";
@@ -36,7 +38,7 @@ export function measureStartup(): () => PerformanceEntry[] {
 
     return [
       startup,
-      ...entries.filter(({ startTime }) => startTime >= started),
+      ...filter(entries, ({ startTime }) => startTime >= started),
     ];
   };
 }

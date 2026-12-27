@@ -1,3 +1,5 @@
+import { map } from "@auaust/toolkit/array";
+
 import { listChildNodes } from "#reports/utils/listChildNodes.ts";
 import { readLaterEntry } from "#reports/utils/readLaterEntry.ts";
 import { readReportText } from "#reports/utils/readReportText.ts";
@@ -55,7 +57,7 @@ function readFields(
     }
 
     case "list": {
-      return { items: entry.items.map(readReportText) };
+      return { items: map(entry.items, readReportText) };
     }
 
     case "table": {
@@ -64,9 +66,9 @@ function readFields(
           ? undefined
           : readReportText(entry.title),
         columns: entry.columns,
-        rows: entry.rows.map(({ cells, depth }) => {
+        rows: map(entry.rows, ({ cells, depth }) => {
           return {
-            cells: cells.map(readReportText),
+            cells: map(cells, readReportText),
             depth,
           };
         }),

@@ -1,3 +1,5 @@
+import { map } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
 import { defined, freeze } from "@auaust/toolkit/object";
 
 import { describeArgumentUsage, describeCommandUsage } from "#engine";
@@ -37,7 +39,7 @@ export async function loadHelpFacts(
   const notes = helpAnnotation.read(declaration);
   const reading: HelpReading = { ...context, path };
 
-  const texts = Promise.all([
+  const texts = awaitAll([
     loadHelpText(declaration.description, reading, "description"),
     loadHelpText(notes.consider, reading, "consideration"),
   ]);
@@ -65,26 +67,24 @@ export async function loadHelpFacts(
     }
   }
 
-  const [[description, consider], options, declared, after] = await Promise.all(
-    [
-      texts,
-      describeHelpOptions(loaded.options, reading),
-      Promise.all(
-        loaded.arguments.map(async (argument): Promise<HelpArgument> => {
-          return freeze({
-            usage: describeArgumentUsage(argument),
-            optional: argument.optional,
-            variadic: argument.variadic,
-            ...defined({
-              separator: argument.separator,
-              ...(await describeDeclared(argument, reading)),
-            }),
-          });
-        }),
-      ),
-      loadHelpText(notes.after, reading, "help"),
-    ],
-  );
+  const [[description, consider], options, declared, after] = await awaitAll([
+    texts,
+    describeHelpOptions(loaded.options, reading),
+    awaitAll(
+      loaded.arguments.map(async (argument): Promise<HelpArgument> => {
+        return freeze({
+          usage: describeArgumentUsage(argument),
+          optional: argument.optional,
+          variadic: argument.variadic,
+          ...defined({
+            separator: argument.separator,
+            ...(await describeDeclared(argument, reading)),
+          }),
+        });
+      }),
+    ),
+    loadHelpText(notes.after, reading, "help"),
+  ]);
 
   return {
     facts: freeze(
@@ -95,7 +95,7 @@ export async function loadHelpFacts(
         arguments: freeze(declared),
         options: freeze(options),
         subcommands: freeze(
-          subcommands.map((subcommand) => {
+          map(subcommands, (subcommand) => {
             return subcommand.name;
           }),
         ),

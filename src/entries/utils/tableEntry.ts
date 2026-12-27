@@ -1,3 +1,4 @@
+import { findIndex } from "@auaust/toolkit/array";
 import { defined } from "@auaust/toolkit/object";
 
 import type {
@@ -31,7 +32,7 @@ export function tableEntry({
    */
   rows: readonly TableRow[];
 }): TableEntry {
-  const overflowing = rows.findIndex(({ cells }) => {
+  const overflowing = findIndex(rows, ({ cells }) => {
     return cells.length > columns.length;
   });
 

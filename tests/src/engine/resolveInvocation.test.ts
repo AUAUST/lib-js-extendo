@@ -11,6 +11,7 @@ import {
 } from "@auaust/extendo";
 import { resolveInvocation } from "@auaust/extendo/engine";
 import { defaultExtensions } from "@auaust/extendo/extensions";
+import { toPromise } from "@auaust/toolkit/async";
 
 function createLeaf(
   load = vi.fn<
@@ -28,7 +29,7 @@ function createLeaf(
         required: true,
       }),
       () => {
-        return Promise.resolve([option({ name: "loaded", type: "boolean" })]);
+        return toPromise([option({ name: "loaded", type: "boolean" })]);
       },
     ],
     action: load,

@@ -1,3 +1,5 @@
+import { filter, includes } from "@auaust/toolkit/array";
+
 import { CommandUsageError, type OptionDeclaration } from "#declarations";
 import { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
 
@@ -12,10 +14,10 @@ export function findConflicts(
   others: readonly OptionDeclaration[],
 ): CommandUsageError[] {
   return options.flatMap((option) => {
-    const conflicting = others.filter((other) => {
+    const conflicting = filter(others, (other) => {
       return (
-        option.conflicts.includes(other.name) ||
-        other.conflicts.includes(option.name)
+        includes(option.conflicts, other.name) ||
+        includes(other.conflicts, option.name)
       );
     });
 

@@ -8,6 +8,7 @@ import {
   program,
 } from "@auaust/extendo";
 import { captureProgram } from "@auaust/extendo/testing";
+import { toPromise } from "@auaust/toolkit/async";
 
 vi.resetModules();
 
@@ -28,7 +29,7 @@ describe("declarations from another module instance", () => {
             subcommands: [
               second.command({
                 name: "leaf",
-                action: () => Promise.resolve(action),
+                action: () => toPromise(action),
               }),
             ],
           }),
@@ -51,7 +52,7 @@ describe("declarations from another module instance", () => {
         action: () => {
           contexts.push(getRunContext());
 
-          return Promise.resolve(() => {
+          return toPromise(() => {
             contexts.push(second.getRunContext());
             reporters.push(second.getReporter(), getRunContext().reporter);
 
@@ -87,7 +88,7 @@ describe("declarations from another module instance", () => {
             },
           }),
         ],
-        action: () => Promise.resolve(() => {}),
+        action: () => toPromise(() => {}),
       }),
     });
 

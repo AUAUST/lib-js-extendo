@@ -1,5 +1,5 @@
-import { isArray } from "@auaust/toolkit";
-import { defined, freeze } from "@auaust/toolkit/object";
+import { freeze, isArray } from "@auaust/toolkit";
+import { defined } from "@auaust/toolkit/object";
 
 import { checkCommandNames } from "#declarations/utils/checkCommandNames.ts";
 import { deferRejections } from "#declarations/utils/deferRejections.ts";

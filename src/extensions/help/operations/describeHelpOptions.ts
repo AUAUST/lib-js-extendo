@@ -1,3 +1,5 @@
+import { awaitAll } from "@auaust/toolkit/async";
+
 import { describeDeclared } from "#extensions/help/operations/describeDeclared.ts";
 import { describeHelpOption } from "#extensions/help/utils/describeHelpOption.ts";
 import type { OptionDeclaration } from "#declarations";
@@ -10,7 +12,7 @@ export function describeHelpOptions(
   options: readonly OptionDeclaration[],
   reading: HelpReading,
 ): Promise<HelpOption[]> {
-  return Promise.all(
+  return awaitAll(
     options.map(async (option) => {
       return describeHelpOption(
         option,

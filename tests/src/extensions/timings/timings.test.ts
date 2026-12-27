@@ -1,6 +1,9 @@
 import { describe, expect, test } from "vitest";
 
 import { argument, command, program } from "@auaust/extendo";
+import { filter, last, map } from "@auaust/toolkit/array";
+import { toPromise } from "@auaust/toolkit/async";
+import { split, startsWith, trim } from "@auaust/toolkit/string";
 import type { CapturedRun } from "@auaust/extendo/testing";
 
 import { runLine } from "#tests/helpers/runLine.ts";
@@ -14,7 +17,7 @@ describe("timings", () => {
           command({
             name: "timed",
             action: () => {
-              return Promise.resolve(() => {
+              return toPromise(() => {
                 const start = performance.now();
 
                 performance.measure("work:step", { start });
@@ -28,8 +31,8 @@ describe("timings", () => {
   }
 
   function readTimings({ output }: CapturedRun): string[] {
-    return output.split("\n").filter((line) => {
-      return line === "Timings" || line.startsWith("  ");
+    return filter(split(output, "\n"), (line) => {
+      return line === "Timings" || startsWith(line, "  ");
     });
   }
 
@@ -38,7 +41,7 @@ describe("timings", () => {
       await runLine(createTimedProgram(), "timed --quiet --timings"),
     );
 
-    expect(timings.map((row) => row.trim().split(/\s{2,}/u)[0])).toEqual([
+    expect(map(timings, (row) => split(trim(row), /\s{2,}/u)[0])).toEqual([
       "Timings",
       "startup",
       "layer loading",
@@ -50,7 +53,7 @@ describe("timings", () => {
       "step",
     ]);
 
-    expect(timings.at(-1)).toMatch(/^ {4}step/u);
+    expect(last(timings)).toMatch(/^ {4}step/u);
   });
 
   test("prints them at debug alone, and never under --silent", async () => {
@@ -80,7 +83,7 @@ describe("timings", () => {
       root: command({
         name: "program",
         arguments: [argument({ name: "step" })],
-        action: () => Promise.resolve(() => {}),
+        action: () => toPromise(() => {}),
       }),
     });
 

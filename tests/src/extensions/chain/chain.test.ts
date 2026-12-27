@@ -14,14 +14,16 @@ import {
 import { chain, chainNotes } from "@auaust/extendo/chain";
 import { captureProgram } from "@auaust/extendo/testing";
 import { noop } from "@auaust/toolkit";
+import { join } from "@auaust/toolkit/array";
+import { toPromise } from "@auaust/toolkit/async";
 
 import { createPrinterOutput } from "#tests/helpers/createPrinterOutput.ts";
 import { runLine } from "#tests/helpers/runLine.ts";
 
 describe("chaining", () => {
   function createChainProgram(action: (note: string) => unknown) {
-    const load = vi.fn(() => Promise.resolve(action));
-    const event = vi.fn(() => Promise.resolve(() => {}));
+    const load = vi.fn(() => toPromise(action));
+    const event = vi.fn(() => toPromise(() => {}));
 
     const declared = program({
       root: command({
@@ -49,7 +51,7 @@ describe("chaining", () => {
           command({
             name: "fail",
             action() {
-              return Promise.resolve(() => {
+              return toPromise(() => {
                 process.exitCode = 2;
               });
             },
@@ -216,7 +218,7 @@ describe("chaining", () => {
           command({
             name: "push",
             options: [option({ name: "yes", type: "boolean" })],
-            action: () => Promise.resolve(action),
+            action: () => toPromise(action),
           }),
         ],
       }),
@@ -295,7 +297,7 @@ describe("chaining", () => {
                   conflicts: [name],
                 }),
               ],
-              action: () => Promise.resolve(action),
+              action: () => toPromise(action),
             }),
           ],
         }),
@@ -320,7 +322,7 @@ describe("chaining", () => {
             command({
               name: "a",
               action: () => {
-                return Promise.resolve(action);
+                return toPromise(action);
               },
             }),
           ],
@@ -357,7 +359,7 @@ describe("chaining", () => {
       root: command({
         name: "program",
         options: [option({ name: "next", type: "boolean" })],
-        action: () => Promise.resolve(() => {}),
+        action: () => toPromise(() => {}),
       }),
     });
 
@@ -395,9 +397,9 @@ describe("chaining", () => {
           required: true,
         }),
       ],
-      action: () => Promise.resolve(action),
+      action: () => toPromise(action),
       parse(words, { note }, _invocation) {
-        return [words.join(" "), note];
+        return [join(words, " "), note];
       },
     });
   }
@@ -430,7 +432,7 @@ describe("chaining", () => {
               separator: ",",
             }),
           ],
-          action: () => Promise.resolve(action),
+          action: () => toPromise(action),
           parse(ids, { path }) {
             return [ids, path];
           },

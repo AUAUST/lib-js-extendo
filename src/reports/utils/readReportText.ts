@@ -1,5 +1,5 @@
 import { isString } from "@auaust/toolkit";
-import { join } from "@auaust/toolkit/array";
+import { join, map } from "@auaust/toolkit/array";
 
 import type { ReportText } from "#entries";
 
@@ -12,7 +12,7 @@ export function readReportText(text: ReportText): string {
   return isString(text)
     ? text
     : join(
-        text.map((span) => {
+        map(text, (span) => {
           return isString(span) ? span : span.text;
         }),
         "",

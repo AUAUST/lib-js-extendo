@@ -1,4 +1,5 @@
 import { isString } from "@auaust/toolkit";
+import { includes } from "@auaust/toolkit/array";
 
 const flagName = /^[^\s=-][^\s=]*$/u;
 
@@ -42,7 +43,7 @@ export function checkOption({
     );
   }
 
-  if (conflicts.includes(name)) {
+  if (includes(conflicts, name)) {
     throw new TypeError(`The --${name} option conflicts with itself`);
   }
 }

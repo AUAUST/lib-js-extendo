@@ -1,5 +1,6 @@
 import { isArray } from "@auaust/toolkit";
-import { assemble } from "@auaust/toolkit/array";
+import { assemble, find, some } from "@auaust/toolkit/array";
+import { startsWith } from "@auaust/toolkit/string";
 
 import {
   CommandUsageError,
@@ -39,9 +40,9 @@ function rejectOption(
   { declaration, declared, firstName, known, path }: TokenContext,
   { errors, misspelled }: TokenReading,
 ): void {
-  const isLong = rawName.startsWith("--");
+  const isLong = startsWith(rawName, "--");
 
-  if (isLong && declared.some((argument) => argument.name === name)) {
+  if (isLong && some(declared, (argument) => argument.name === name)) {
     return void errors.push(
       new CommandUsageError(
         `unknown option '${rawName}': '${name}' is a positional argument; usage: ${[...path, describeCommandUsage(declaration, declared)].join(" ")}`,
@@ -378,7 +379,7 @@ export function parseCommandTokens(
     runs: new Set(runOptions),
     numbers: isGroup ? new Set() : findNegativeArguments(args, tokens, known),
     firstName: isGroup
-      ? (tokens.find(({ kind }) => kind === "positional")?.index ?? -1)
+      ? (find(tokens, ({ kind }) => kind === "positional")?.index ?? -1)
       : -1,
   };
 

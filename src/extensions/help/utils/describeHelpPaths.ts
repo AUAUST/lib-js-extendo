@@ -1,4 +1,4 @@
-import { join } from "@auaust/toolkit/array";
+import { join, keys } from "@auaust/toolkit/array";
 
 import type { CommandPath } from "#declarations";
 
@@ -10,7 +10,7 @@ function findVariedIndex(
     return;
   }
 
-  const varied = [...first.keys()].filter((index) => {
+  const varied = [...keys(first)].filter((index) => {
     return first[index] !== other[index];
   });
 

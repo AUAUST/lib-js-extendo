@@ -7,6 +7,7 @@ import {
   type ExecutableCall,
 } from "@auaust/extendo/executables";
 import { fakeExecutables } from "@auaust/extendo/testing";
+import { repeat } from "@auaust/toolkit/string";
 
 const node = createExecutable(process.execPath, { args: ["-e"] });
 
@@ -51,7 +52,7 @@ describe("createExecutable", () => {
   });
 
   test("lets a program leave its input unread", async () => {
-    const input = "x".repeat(1_000_000);
+    const input = repeat("x", 1_000_000);
 
     await expect(node(["process.exit(0)"], { input })).resolves.toMatchObject({
       exitCode: 0,

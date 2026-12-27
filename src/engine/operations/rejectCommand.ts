@@ -1,4 +1,4 @@
-import { join } from "@auaust/toolkit/array";
+import { filter, join } from "@auaust/toolkit/array";
 
 import {
   CommandUsageError,
@@ -35,7 +35,7 @@ export async function rejectCommand(
 
   const suggestion = await suggestName(
     name,
-    [...commands, ...unavailable].flatMap(listNames).filter((known) => {
+    filter([...commands, ...unavailable].flatMap(listNames), (known) => {
       return known !== name;
     }),
   );

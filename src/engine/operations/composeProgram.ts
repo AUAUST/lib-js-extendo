@@ -1,6 +1,6 @@
-import { isFunction } from "@auaust/toolkit";
-import { assemble } from "@auaust/toolkit/array";
-import { defined, freeze, get } from "@auaust/toolkit/object";
+import { freeze, isFunction } from "@auaust/toolkit";
+import { assemble, flatMap, some } from "@auaust/toolkit/array";
+import { defined, get } from "@auaust/toolkit/object";
 
 import {
   commandSource,
@@ -32,7 +32,7 @@ function claimNames(
   commands: ExtensionDeclaration["commands"],
   declarer: string,
 ): void {
-  for (const name of commands.filter(isCommandEntry).flatMap(listNames)) {
+  for (const name of flatMap(commands.filter(isCommandEntry), listNames)) {
     const owner = owners.get(name) ?? declarer;
 
     if (owner !== declarer) {
@@ -61,7 +61,7 @@ function checkTriggers(
   );
 
   for (const trigger of triggers) {
-    if (!options.some((option) => option.name === trigger)) {
+    if (!some(options, (option) => option.name === trigger)) {
       throw new TypeError(
         `The ${name} extension acts on the --${trigger} option, which it does not declare`,
       );

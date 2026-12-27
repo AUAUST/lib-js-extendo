@@ -1,3 +1,5 @@
+import { find } from "@auaust/toolkit/array";
+
 import type {
   OptionDeclaration,
   ParsingCommandDeclaration,
@@ -26,7 +28,7 @@ export function checkConflictNames(
   );
 
   for (const option of options) {
-    const unmatched = option.conflicts.find((name) => {
+    const unmatched = find(option.conflicts, (name) => {
       return !names.has(name);
     });
 

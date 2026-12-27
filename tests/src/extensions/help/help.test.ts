@@ -18,6 +18,8 @@ import { chainNotes } from "@auaust/extendo/chain";
 import { defaultExtensions } from "@auaust/extendo/extensions";
 import { helpNotes } from "@auaust/extendo/help";
 import { captureProgram } from "@auaust/extendo/testing";
+import { at, filter } from "@auaust/toolkit/array";
+import { toPromise } from "@auaust/toolkit/async";
 import { keys } from "@auaust/toolkit/object";
 
 import { captureStreams } from "#tests/helpers/captureStreams.ts";
@@ -36,7 +38,7 @@ function createLogs(load: () => Promise<() => void>) {
       (path: CommandPath) => {
         return [
           option({
-            name: path.at(-2) === "friction" ? "tried" : "need",
+            name: at(path, -2) === "friction" ? "tried" : "need",
             type: "string",
             placeholder: "text",
             required: true,
@@ -259,7 +261,7 @@ describe("help", () => {
       }),
     });
 
-    const withoutChain = defaultExtensions.filter(({ name }) => {
+    const withoutChain = filter(defaultExtensions, ({ name }) => {
       return name !== "chain";
     });
 
@@ -400,7 +402,7 @@ describe("help", () => {
         commandMount({
           name: "off",
           origin: "off.ts",
-          check: () => Promise.resolve("switched off"),
+          check: () => toPromise("switched off"),
           load: () => Promise.reject(new Error("never loaded")),
         }),
         command({ name: "leaf", action: vi.fn() }),
@@ -443,7 +445,7 @@ describe("help", () => {
         commandMount({
           name: "tool",
           origin: "tool.ts",
-          load: () => Promise.resolve(mounted.root),
+          load: () => toPromise(mounted.root),
         }),
       ],
     });

@@ -1,4 +1,4 @@
-import { assemble, join } from "@auaust/toolkit/array";
+import { assemble, join, map } from "@auaust/toolkit/array";
 
 import { describeArgumentUsage } from "#engine/utils/describeArgumentUsage.ts";
 import type { ArgumentDeclaration, CommandDeclaration } from "#declarations";
@@ -22,7 +22,7 @@ export function describeCommandUsage(
       declaration.subcommands.length !== 0 && [
         declaration.action === undefined ? "<command>" : "[command]",
       ],
-      declared.map(describeArgumentUsage),
+      map(declared, describeArgumentUsage),
       declaration.options.length > 0 && ["[options]"],
     ),
     " ",

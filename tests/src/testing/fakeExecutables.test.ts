@@ -6,6 +6,7 @@ import {
   type ExecutableCall,
 } from "@auaust/extendo/executables";
 import { fakeExecutables } from "@auaust/extendo/testing";
+import { awaitAll } from "@auaust/toolkit/async";
 
 vi.resetModules();
 
@@ -167,7 +168,7 @@ test("answers for a program another copy of the library runs", async () => {
 });
 
 test("answers only within its own run", async () => {
-  const [one, other] = await Promise.all([
+  const [one, other] = await awaitAll([
     runAnswered({ stdout: "one" }),
     runAnswered({ stdout: "other" }),
   ]);

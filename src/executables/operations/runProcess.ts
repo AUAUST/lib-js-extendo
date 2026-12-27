@@ -2,8 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { stat } from "node:fs/promises";
 
-import { noop } from "@auaust/toolkit";
-import { isError } from "@auaust/toolkit/error";
+import { isError, noop } from "@auaust/toolkit";
 import { attempt } from "@auaust/toolkit/function";
 import { defined } from "@auaust/toolkit/object";
 

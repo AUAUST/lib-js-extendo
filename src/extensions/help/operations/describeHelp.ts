@@ -1,3 +1,12 @@
+import {
+  every,
+  find,
+  flatMap,
+  includes,
+  map,
+  some,
+} from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
 import { assign, freeze } from "@auaust/toolkit/object";
 
 import { helpAnnotation } from "#extensions/help/declarers/helpAnnotation.ts";
@@ -60,8 +69,8 @@ function holdsAll(
 
   return (
     heldCommands.length > 0 &&
-    heldCommands.every((subcommand) => {
-      return holding.includes(subcommand);
+    every(heldCommands, (subcommand) => {
+      return includes(holding, subcommand);
     })
   );
 }
@@ -80,8 +89,8 @@ function foldSiblings(
 
   for (const subcommand of subcommands) {
     const listing = isFoldable(subcommand)
-      ? listings.find((members) => {
-          return members.some((member) => {
+      ? find(listings, (members) => {
+          return some(members, (member) => {
             return (
               isFoldable(member) &&
               (holdsAll(member, subcommand, provided) ||
@@ -118,13 +127,11 @@ function collectListings(target: Mounted, provided: Provided): Mounted[][] {
   ) {
     for (const members of foldSiblings(provided.get(parent) ?? [], provided)) {
       const listing = (
-        members
-          .map((member) => {
-            return owners.get(member);
-          })
-          .find((owned) => {
-            return owned !== undefined;
-          }) ?? []
+        map(members, (member) => {
+          return owners.get(member);
+        }).find((owned) => {
+          return owned !== undefined;
+        }) ?? []
       );
 
       if (listing.length === 0) {
@@ -186,7 +193,7 @@ async function loadGroups(
   provided.set(declaration, listed.commands);
 
   omitted.unavailable.push(
-    ...listed.unavailable.map(({ name, aliases, reason }) => {
+    ...map(listed.unavailable, ({ name, aliases, reason }) => {
       return freeze({
         path: freeze([...path, name]),
         aliases,
@@ -197,7 +204,7 @@ async function loadGroups(
 
   omitted.failures.push(...listed.failures);
 
-  await Promise.all(
+  await awaitAll(
     listed.commands.map((subcommand) => {
       return loadGroups(
         inspector,
@@ -248,7 +255,7 @@ export async function describeHelp(
   { path, commands }: Pick<TakeOverRequest, "path" | "commands">,
 ): Promise<HelpDescription> {
   const declaration = commands.at(-1) ?? inspector.root;
-  const plumbing = commands.some(isPlumbing);
+  const plumbing = some(commands, isPlumbing);
   const groups = new Map<CommandDeclaration, readonly CommandDeclaration[]>();
   const unavailable: HelpUnavailable[] = [];
   const failures: unknown[] = [];
@@ -272,7 +279,7 @@ export async function describeHelp(
     ? groups
     : dropPlumbing(groups);
 
-  const listings = await Promise.all(
+  const listings = await awaitAll(
     collectListings(
       {
         declaration,
@@ -287,7 +294,7 @@ export async function describeHelp(
         throw new Error("A help listing holds no command");
       }
 
-      const all = await Promise.all(
+      const all = await awaitAll(
         members.map((member) => {
           return loadHelpFacts(
             member,
@@ -312,11 +319,11 @@ export async function describeHelp(
       const remarks = inspector.remark(first.declaration);
 
       return freeze({
-        ...assign({}, ...remarks.map(({ data }) => data)),
+        ...assign({}, ...map(remarks, ({ data }) => data)),
         paths,
         kind: readKind(first),
         usage: loaded.usage,
-        remarks: freeze(remarks.flatMap(({ text = [] }) => text)),
+        remarks: freeze(flatMap(remarks, ({ text = [] }) => text)),
         plumbing: first.plumbing,
         ...splitHelpFacts(
           paths,

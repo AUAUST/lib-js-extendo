@@ -1,3 +1,4 @@
+import { map } from "@auaust/toolkit/array";
 import { defined, freeze } from "@auaust/toolkit/object";
 
 import { describeOptionFlags } from "#engine";
@@ -26,7 +27,7 @@ export function describeHelpOption(
     required: option.required,
     multiple: option.multiple,
     conflicts: freeze(
-      option.conflicts.map((name) => {
+      map(option.conflicts, (name) => {
         return `--${name}`;
       }),
     ),

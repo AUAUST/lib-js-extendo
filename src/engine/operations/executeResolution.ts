@@ -1,3 +1,5 @@
+import { join, map } from "@auaust/toolkit/array";
+
 import {
   CommandUsageError,
   type ExtensionDeclaration,
@@ -18,7 +20,12 @@ function joinErrors(errors: readonly CommandUsageError[]): CommandUsageError {
 
   return others.length === 0
     ? first
-    : new CommandUsageError(errors.map(({ message }) => message).join("\n"));
+    : new CommandUsageError(
+        join(
+          map(errors, ({ message }) => message),
+          "\n",
+        ),
+      );
 }
 
 async function execute(

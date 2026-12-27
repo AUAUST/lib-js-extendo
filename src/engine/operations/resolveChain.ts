@@ -1,3 +1,5 @@
+import { flatMap, map } from "@auaust/toolkit/array";
+import { awaitAll } from "@auaust/toolkit/async";
 import { defined, freeze } from "@auaust/toolkit/object";
 
 import {
@@ -66,7 +68,7 @@ function listOutside(
   resolutions: readonly RunResolution[],
   separator: OptionDeclaration,
 ): OptionDeclaration[] {
-  const given = resolutions.flatMap((other) => {
+  const given = flatMap(resolutions, (other) => {
     return [...other.given.keys()];
   });
 
@@ -145,7 +147,7 @@ export async function resolveChain(
     return resolveCommand(composed, only, { memory });
   }
 
-  const measured = await Promise.all(
+  const measured = await awaitAll(
     split.map((invocation, index) => {
       return measureInvocation(composed, invocation, memory, index + 1);
     }),
@@ -196,7 +198,7 @@ export async function resolveChain(
     agreeOptions(resolution.given, given, separator, found);
 
     errors.push(
-      ...found.map(({ message }) => {
+      ...map(found, ({ message }) => {
         return new CommandUsageError(`invocation ${index + 1}: ${message}`);
       }),
     );

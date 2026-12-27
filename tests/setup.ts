@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, vi } from "vitest";
 
+import { join } from "@auaust/toolkit/array";
+
 const unexpectedStderr: string[] = [];
 
 beforeEach(() => {
@@ -15,6 +17,6 @@ beforeEach(() => {
 
 afterEach(() => {
   if (unexpectedStderr.length > 0) {
-    throw new Error(`Unexpected stderr output:\n${unexpectedStderr.join("")}`);
+    throw new Error(`Unexpected stderr output:\n${join(unexpectedStderr, "")}`);
   }
 });

@@ -1,3 +1,5 @@
+import { filter } from "@auaust/toolkit/array";
+
 import { CommandUsageError, type OptionDeclaration } from "#declarations";
 import { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
 import { findConflicts } from "#engine/utils/findConflicts.ts";
@@ -27,7 +29,7 @@ export function checkOptionValues(
     }
   }
 
-  const held = options.filter((option) => given.has(option));
+  const held = filter(options, (option) => given.has(option));
 
   for (const [index, option] of held.entries()) {
     errors.push(

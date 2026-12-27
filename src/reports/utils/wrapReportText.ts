@@ -1,4 +1,5 @@
 import { isString } from "@auaust/toolkit";
+import { split } from "@auaust/toolkit/string";
 
 import { listSpans, type ReportSpan, type ReportText } from "#entries";
 import type { EntryPainter } from "#reports/types";
@@ -17,12 +18,12 @@ function splitParts(
   width: number | undefined,
 ): string[] {
   if (isString(span)) {
-    return span.split(/( |\n)/u);
+    return split(span, /( |\n)/u);
   }
 
   return width === undefined || measure([span]) <= width
-    ? span.text.split(/(\n)/u)
-    : span.text.split(/( |\n)/u);
+    ? split(span.text, /(\n)/u)
+    : split(span.text, /( |\n)/u);
 }
 
 function splitPieces(

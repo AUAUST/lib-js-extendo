@@ -1,3 +1,4 @@
+import { join } from "@auaust/toolkit/array";
 import { defined, freeze } from "@auaust/toolkit/object";
 
 import {
@@ -43,7 +44,7 @@ function describeSkipped(
 ): CommandUsageError[] {
   return [...given.keys()].map((option) => {
     return new CommandUsageError(
-      `option '${describeOptionFlags(option)}' applies to '${path.join(" ")}', which does not run when '${subcommand}' is given: give it after '${subcommand}'`,
+      `option '${describeOptionFlags(option)}' applies to '${join(path, " ")}', which does not run when '${subcommand}' is given: give it after '${subcommand}'`,
     );
   });
 }

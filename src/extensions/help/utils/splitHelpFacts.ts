@@ -1,5 +1,6 @@
-import { isArray } from "@auaust/toolkit";
-import { defined, freeze, values } from "@auaust/toolkit/object";
+import { freeze, isArray } from "@auaust/toolkit";
+import { every, flatMap, map, some } from "@auaust/toolkit/array";
+import { defined, values } from "@auaust/toolkit/object";
 
 import type { CommandPath } from "#declarations";
 import type { HelpFacts, HelpMount } from "#extensions/help/types";
@@ -15,8 +16,8 @@ function keepShared<Item>(
 
   return freeze(
     first.filter((item) => {
-      return others.every((list) => {
-        return list.some((other) => {
+      return every(others, (list) => {
+        return some(list, (other) => {
           return isSame(item, other);
         });
       });
@@ -30,7 +31,7 @@ function keepOwn<Item>(
 ): readonly Item[] {
   return freeze(
     list.filter((item) => {
-      return !shared.some((other) => {
+      return !some(shared, (other) => {
         return isSame(item, other);
       });
     }),
@@ -41,9 +42,9 @@ function readShared(
   all: readonly HelpFacts[],
   pick: (facts: HelpFacts) => string | undefined,
 ): string | undefined {
-  const [first, ...others] = all.map(pick);
+  const [first, ...others] = map(all, pick);
 
-  return others.every((other) => {
+  return every(others, (other) => {
     return other === first;
   })
     ? first
@@ -63,14 +64,14 @@ export function splitHelpFacts(
   const shared = defined({
     description: readShared(all, (facts) => facts.description),
     consider: readShared(all, (facts) => facts.consider),
-    aliases: keepShared(all.map((facts) => facts.aliases)),
-    arguments: keepShared(all.map((facts) => facts.arguments)),
-    options: keepShared(all.map((facts) => facts.options)),
-    subcommands: keepShared(all.map((facts) => facts.subcommands)),
+    aliases: keepShared(map(all, (facts) => facts.aliases)),
+    arguments: keepShared(map(all, (facts) => facts.arguments)),
+    options: keepShared(map(all, (facts) => facts.options)),
+    subcommands: keepShared(map(all, (facts) => facts.subcommands)),
     after: readShared(all, (facts) => facts.after),
   });
 
-  const mounts = all.flatMap((facts, index) => {
+  const mounts = flatMap(all, (facts, index) => {
     const path = paths[index];
 
     const own: HelpFacts = defined({
@@ -85,7 +86,7 @@ export function splitHelpFacts(
       after: shared.after === undefined ? facts.after : undefined,
     });
 
-    const isEmpty = values(own).every((value) => {
+    const isEmpty = every(values(own), (value) => {
       return isArray(value) && value.length === 0;
     });
 
@@ -101,7 +102,7 @@ export function splitHelpFacts(
         return group.slice(0, 1).map(({ own }) => {
           return freeze({
             ...own,
-            paths: freeze(group.map(({ path }) => path)),
+            paths: freeze(map(group, ({ path }) => path)),
           });
         });
       }),

@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 
 import { argument, command, CommandUsageError, option } from "@auaust/extendo";
+import { toPromise } from "@auaust/toolkit/async";
 
 import { runDefinition } from "#tests/helpers/runDefinition.ts";
 
@@ -17,7 +18,7 @@ async function parse(...args: string[]): Promise<unknown> {
           separator: ",",
         }),
       ],
-      action: () => Promise.resolve(action),
+      action: () => toPromise(action),
     }),
     ...args,
   );
@@ -56,7 +57,7 @@ test("checks and maps each item of a repeated separated option", async () => {
             parse: Number,
           }),
         ],
-        action: () => Promise.resolve(action),
+        action: () => toPromise(action),
       }),
       ...args,
     );

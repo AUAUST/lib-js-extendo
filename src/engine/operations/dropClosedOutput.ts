@@ -1,3 +1,4 @@
+import { includes } from "@auaust/toolkit/array";
 import { get } from "@auaust/toolkit/object";
 
 function rethrowUnlessClosed(this: unknown, error: unknown): void {
@@ -14,7 +15,7 @@ function rethrowUnlessClosed(this: unknown, error: unknown): void {
  * or terminal neither crashes the run nor changes its exit code.
  */
 export function dropClosedOutput(stream: NodeJS.WritableStream): void {
-  if (!stream.listeners("error").includes(rethrowUnlessClosed)) {
+  if (!includes(stream.listeners("error"), rethrowUnlessClosed)) {
     stream.on("error", rethrowUnlessClosed);
   }
 }
