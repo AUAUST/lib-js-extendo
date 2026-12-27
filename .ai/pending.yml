@@ -47,3 +47,15 @@ entries:
     why: waits for an extendo release holding 333d95d
     owner: AUAUST/lib-js-extendo#25
     created: 2026-12-27T22:32:14Z
+  - id: PD-bcb97e
+    subject: extendo lint in consumer tests
+    what: "tell both on upgrading: recommended reports nine commands and actions in engrenage tests (tests/helpers/useFailingProgram.ts, tests/src/tools/extendo/loadRunConfig.test.src.ts) and one in metalbrain (tests/helpers/runCommand.ts:11)"
+    why: "waits for an extendo release holding #27"
+    owner: AUAUST/lib-js-extendo#25
+    created: 2026-12-27T22:49:02Z
+  - id: PD-89082d
+    subject: engrenage root help test
+    what: 'tell engrenage: tests/bin/engrenage/help.test.ts expects "sync [targets...]" in root help, which an overview by default removes'
+    why: "waits for the default of #32 and its release"
+    owner: AUAUST/lib-js-extendo#32
+    created: 2026-12-27T22:49:04Z
