@@ -1,5 +1,11 @@
 # @auaust/extendo
 
+## 0.2.3
+
+### Patch Changes
+
+- Fix a forwarding command, the program's root included, being refused when its arguments hold `--next`: it receives them all as given (333d95d15)
+
 ## 0.2.2
 
 ### Patch Changes
