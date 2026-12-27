@@ -86,3 +86,8 @@ entries:
     happened: told the user their extendo version was wrong from the installed package, without checking which copy engrenage run loads
     expected: the version the command runs checked before contradicting the user
     created: 2026-12-24T12:51:22Z
+  - id: IL-ea5662
+    subject: reading GitHub issues
+    happened: ran gh issue view, refused by a hook, one retry
+    expected: read issues with planning issue read
+    created: 2026-12-27T23:00:20Z
