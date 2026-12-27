@@ -8,6 +8,20 @@ const declarers = role({
   effects: "confined",
 });
 
+const plugins = role({
+  name: "plugins",
+  purpose: "Plugins for consumers' tools, each the default export of its domain's entry.",
+  exports: "named-match",
+  effects: { evaluation: "confined", invocation: "effectful" },
+});
+
+const rules = role({
+  name: "rules",
+  purpose: "Lint rules, one per module.",
+  exports: "named-match",
+  effects: { evaluation: "confined", invocation: "effectful" },
+});
+
 export default defineConfig({
   preset: "library",
   visibility: "private",
@@ -21,7 +35,7 @@ export default defineConfig({
     },
   },
   src: {
-    roles: [constants({ subpath: false }), declarers],
+    roles: [constants({ subpath: false }), declarers, plugins, rules],
     structure: {
       purpose: "The published library, within the Compass.",
       layers: [
@@ -36,6 +50,7 @@ export default defineConfig({
         "defaults",
         "launch",
         "testing",
+        "eslint",
       ],
     },
   },

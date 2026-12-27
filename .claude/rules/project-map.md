@@ -87,6 +87,8 @@ Effect levels, purest first: `pure` < `printing` < `confined` < `observing` < `e
 | `tsconfig` | TypeScript configuration of the directory's files. | `tsconfig.json`, `tsconfig.*.json` |  |  |  |  | `src`, `tests`, `tooling` |
 | `constants` | Deeply read-only constants of the domain. | `constants.ts` |  |  | pure | public | `src` |
 | `declarers` | Builders of the declarations a program is made of. |  |  | values `named-match`, types `named-match` | confined |  | `src` |
+| `plugins` | Plugins for consumers' tools, each the default export of its domain's entry. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `src` |
+| `rules` | Lint rules, one per module. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `src` |
 | `constants` | Deeply read-only constants of the domain. | `constants.ts` |  | `subpath` | pure | public | `tests`, `tooling` |
 | `testfixtures` | Static test inputs. |  |  |  | pure |  | `tests` |
 | `testdoubles` | Stub, fake and spy factories, each building its double on call. |  |  | values `named-match`, types `named-match` | evaluation confined, invocation effectful |  | `tests` |

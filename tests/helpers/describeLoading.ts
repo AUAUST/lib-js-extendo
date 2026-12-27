@@ -201,6 +201,10 @@ const cases: readonly {
       ...loadedPrinters,
     ],
   },
+  {
+    entry: "./eslint",
+    excluded: [/\/src\/(?!eslint\/)[^/\n]+\//u],
+  },
 ];
 
 export function describeLoading(
@@ -241,6 +245,10 @@ export function describeLoading(
 
         expect(toolkitIncludes(loaded, "/src/executables/")).toBe(
           includes(["./executables", "./testing"], entry),
+        );
+
+        expect(toolkitIncludes(loaded, "/src/eslint/")).toBe(
+          entry === "./eslint",
         );
       },
     );

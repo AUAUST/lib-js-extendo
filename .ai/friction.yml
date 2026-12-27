@@ -276,3 +276,13 @@ entries:
     tried: writing a probe file and running it in one call using zsh-only syntax
     stopped: the whole call was refused, the file unwritten; rewritten in POSIX sh
     created: 2026-12-27T22:05:14Z
+  - id: FR-20cd96
+    subject: engrenage define values absent when source runs unbundled
+    tried: __NAME__ and __VERSION__ declared by define in engrenage.config.ts
+    stopped: "loading tests run src in plain Node, where they are undefined; imported #package.json instead"
+    created: 2026-12-27T22:46:37Z
+  - id: FR-b6bbba
+    subject: pnpm exec installs dependencies in a probe project
+    tried: pnpm exec eslint in a scratch project with symlinked node_modules
+    stopped: it replaced the symlinks with registry packages; relinked and ran the binary with node
+    created: 2026-12-27T22:46:39Z

@@ -6,12 +6,15 @@ paths:
 # Project map: src
 
 ```
-src/  executables < entries < reports < scenarios < declarations < engine < extensions < discovery < defaults < launch < testing  The published library, within the Compass.  (global roles: *.d.ts *.config.ts .config/*.ts tsconfig.json tsconfig.*.json constants.ts)
+src/  executables < entries < reports < scenarios < declarations < engine < extensions < discovery < defaults < launch < testing < eslint  The published library, within the Compass.  (global roles: *.d.ts *.config.ts .config/*.ts tsconfig.json tsconfig.*.json constants.ts)
 ├─ declarations  What a program is declared with and its actions read: the declarers, the contracts they state, usage errors and the context of the current run.
 ├─ defaults  Run programs with default output and extensions.
 ├─ discovery*  Find the programs in directories the caller names and mount them as commands.
 ├─ engine*  Run a program: resolve its arguments to an invocation, execute it within its run context, and report its usage errors and failures.
 ├─ entries  The entries a report is made of: their types, the constructors building them and the styled text and durations they hold.
+├─ eslint*{parts/{core}}  Extendo's ESLint plugin: the packs and rule types assembled from isolated parts, the core's and one per extension.
+│  └─ parts/  [isolated]  [domains]  The rules on what each part of extendo is used for, each part's its own.
+│     └─ core  The rules on declarations: commands, options and arguments.
 ├─ executables*  Run other programs.
 ├─ extensions*{chain* help* output* timings* verbosity* version*}  Provide the extensions a program's runs may use, each replaceable.
 │  ├─ chain*  Run several invocations in one process, --next separating them.

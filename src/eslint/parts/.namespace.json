@@ -1,0 +1,5 @@
+{
+  "purpose": "The rules on what each part of extendo is used for, each part's its own.",
+  "children": "domains",
+  "relation": "isolated"
+}

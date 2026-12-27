@@ -1,0 +1,4 @@
+{
+  "purpose": "Extendo's ESLint plugin: the packs and rule types assembled from isolated parts, the core's and one per extension.",
+  "specifier": "eslint"
+}

@@ -53,6 +53,7 @@ import { command, commandMount, program } from "@auaust/extendo";
 export const demo = program({
   root: command({
     name: "demo",
+    description: "Greet people.",
     subcommands: [
       commandMount({
         name: "greet",
@@ -216,6 +217,32 @@ test("greets", async () => {
 
 A failing run resolves too: check `failure` or `exitCode`. `captureAction` runs one action within a run context. Neither depends on a test runner.
 
+## Lint it
+
+The ESLint plugin reports what a program declares wrongly. ESLint 10 is an optional peer dependency, needed only to lint:
+
+```js
+// eslint.config.js
+import extendo from "@auaust/extendo/eslint";
+
+export default [
+  {
+    files: ["**/*.js"],
+    plugins: { extendo },
+    rules: extendo.configs.recommended.rules,
+  },
+];
+```
+
+TypeScript files need a parser reading them, as `@typescript-eslint/parser`. A project on `@auaust/engrenage` lists `@auaust/extendo` among its `extensions` instead.
+
+| Rule                          | Pack          | Reports                                                                                                     |
+| ----------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `extendo/no-eager-action`     | `recommended` | An action importing nothing dynamically that uses a value its file imports statically from outside extendo  |
+| `extendo/require-description` | `recommended` | A command, option or argument declared without a description, unless a spread or a computed key may give it |
+
+Both judge only calls of the declarers imported from extendo, never those of a function wrapping them.
+
 ## Run other programs
 
 ```ts
@@ -283,3 +310,4 @@ await fakeExecutables(
 | `/discovery`                                                       | Programs found in directories                                        |
 | `/executables`                                                     | `createExecutable`, running other programs                           |
 | `/testing`                                                         | Captured runs, and answers for the programs they run                 |
+| `/eslint`                                                          | The ESLint plugin, and the type `Rules` of its rules                 |

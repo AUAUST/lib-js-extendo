@@ -50,6 +50,11 @@
     "#entries": "./src/entries/index.ts",
     "#entries/*": "./src/entries/*",
     "#entries/types": "./src/entries/types/index.ts",
+    "#eslint": "./src/eslint/index.ts",
+    "#eslint/*": "./src/eslint/*",
+    "#eslint/parts/core": "./src/eslint/parts/core/index.ts",
+    "#eslint/parts/core/types": "./src/eslint/parts/core/types/index.ts",
+    "#eslint/types": "./src/eslint/types/index.ts",
     "#executables": "./src/executables/index.ts",
     "#executables/*": "./src/executables/*",
     "#executables/constants": "./src/executables/constants.ts",
@@ -90,6 +95,7 @@
     "./chain": "./dist/chain.mjs",
     "./discovery": "./dist/discovery.mjs",
     "./engine": "./dist/engine.mjs",
+    "./eslint": "./dist/eslint.mjs",
     "./executables": "./dist/executables.mjs",
     "./extensions": "./dist/extensions.mjs",
     "./help": "./dist/help.mjs",
@@ -130,6 +136,14 @@
     "tsx": "^4.0.0",
     "typescript": "^6.0.0",
     "vitest": "^5.0.0"
+  },
+  "peerDependencies": {
+    "eslint": "^10.0.0"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    }
   },
   "inlinedDependencies": {
     "@auaust/toolkit": "0.11.2"

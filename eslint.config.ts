@@ -13,6 +13,22 @@ const packageFreeFiles = ["src/launch/**/*.ts"];
 export default defineEslintConfig.at(import.meta.url)(
   {},
   {
+    files: ["src/entry.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^(?:#|\\./|@auaust/extendo/)eslint(?:/|$)",
+              message: "A run never loads lint: only its own entry gives the plugin.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: packageFreeFiles,
     rules: fromEntries(map(preferenceRules, (rule) => [rule, "off"] as const)),
   },
