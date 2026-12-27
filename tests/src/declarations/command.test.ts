@@ -4,6 +4,7 @@ import {
   argument,
   command,
   commandMount,
+  commandSource,
   CommandUsageError,
   forwardingCommand,
   option,
@@ -195,6 +196,40 @@ describe("command", () => {
         return toPromise((options: { loud: boolean }) => options);
       },
     });
+  });
+
+  test("takes no function loading a single command by its type, yet runs one", async () => {
+    const action = vi.fn();
+    const leaf = command({ name: "leaf", action });
+    const source = commandSource({ commands: [leaf] });
+
+    // @ts-expect-error a function loads a list, never one command
+    const single = command({ name: "root", subcommands: [() => leaf] });
+
+    command({
+      name: "root",
+      // @ts-expect-error nor does the default export of the module it loads
+      subcommands: () => toPromise({ default: leaf }),
+    });
+
+    // @ts-expect-error nor a function of a command source
+    commandSource({ commands: () => toPromise(leaf) });
+
+    command({
+      name: "root",
+      subcommands: [
+        leaf,
+        source,
+        () => {
+          return [leaf, () => toPromise([leaf])];
+        },
+        () => toPromise({ default: source }),
+      ],
+    });
+
+    await run(single, "root", "leaf");
+
+    expect(action).toHaveBeenCalledOnce();
   });
 
   test("rejects an option loaded among its arguments and an argument among its options", async () => {

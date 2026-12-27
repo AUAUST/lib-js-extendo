@@ -2,7 +2,11 @@ import { defined, freeze } from "@auaust/toolkit/object";
 import type { MaybePromise } from "@auaust/toolkit/types";
 
 import { freezeInput } from "#declarations/utils/freezeInput.ts";
-import type { CommandEntry, CommandSource, Source } from "#declarations/types";
+import type {
+  CommandEntry,
+  CommandSource,
+  SubcommandSource,
+} from "#declarations/types";
 
 /**
  * Declares commands a group takes together, read only once routing reaches them.
@@ -16,9 +20,10 @@ export function commandSource({
   find,
 }: {
   /**
-   * The commands, mounts and further sources provided.
+   * The commands, mounts and further sources provided, a function loading a list
+   * of them and never a single command, which `commandMount` declares by name.
    */
-  commands: Source<CommandEntry | CommandSource>;
+  commands: SubcommandSource;
   /**
    * Whether its names that an earlier subcommand or source of the group provides
    * yield, instead of failing as a configuration error.

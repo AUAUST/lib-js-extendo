@@ -1,12 +1,11 @@
 import type { Annotation } from "#declarations/types/Annotation.ts";
 import type { ArgumentDeclaration } from "#declarations/types/ArgumentDeclaration.ts";
-import type { CommandEntry } from "#declarations/types/CommandEntry.ts";
 import type { CommandPath } from "#declarations/types/CommandPath.ts";
-import type { CommandSource } from "#declarations/types/CommandSource.ts";
 import type { FailureDescriber } from "#declarations/types/FailureDescriber.ts";
 import type { OptionDeclaration } from "#declarations/types/OptionDeclaration.ts";
 import type { PathLazy } from "#declarations/types/PathLazy.ts";
 import type { Source } from "#declarations/types/Source.ts";
+import type { SubcommandSource } from "#declarations/types/SubcommandSource.ts";
 
 /**
  * A command whose arguments and options the engine parses, or a group
@@ -29,7 +28,7 @@ export interface ParsingCommandDeclaration {
   /**
    * The group's subcommands, and sources of them, in the order routing tries them.
    */
-  readonly subcommands: readonly Source<CommandEntry | CommandSource>[];
+  readonly subcommands: readonly SubcommandSource[];
   /**
    * The output scenario a run invoking the command or one below prints for,
    * unless an extension sets one.

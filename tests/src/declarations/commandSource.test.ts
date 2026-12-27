@@ -8,9 +8,8 @@ import {
   option,
   program,
   type CommandDeclaration,
-  type CommandEntry,
   type CommandSource,
-  type Source,
+  type SubcommandSource,
 } from "@auaust/extendo";
 import { directorySource } from "@auaust/extendo/discovery";
 import { helpNotes } from "@auaust/extendo/help";
@@ -41,10 +40,7 @@ function runRoot(root: CommandDeclaration, ...args: string[]) {
   return captureProgram(program({ root }), args);
 }
 
-function run(
-  subcommands: readonly Source<CommandEntry | CommandSource>[],
-  ...args: string[]
-) {
+function run(subcommands: readonly SubcommandSource[], ...args: string[]) {
   return runRoot(command({ name: "program", subcommands }), ...args);
 }
 
@@ -585,14 +581,14 @@ describe("directory sources", () => {
     const { output } = await run(
       [
         () => {
-          return toPromise(
+          return toPromise([
             command({
               name: "greet",
               action: () => {
                 return toPromise(() => {});
               },
             }),
-          );
+          ]);
         },
         scripts,
       ],

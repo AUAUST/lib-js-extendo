@@ -4,16 +4,14 @@ import { deferRejections } from "#declarations/utils/deferRejections.ts";
 import { toSources } from "#declarations/utils/toSources.ts";
 import type {
   CommandDeclaration,
-  CommandEntry,
   CommandRemark,
-  CommandSource,
   ExtensionDeclaration,
   ExtensionOptions,
   ExtensionSet,
   ExtensionSplit,
   ExtensionTakeOver,
   ExtensionWrap,
-  Source,
+  SubcommandSource,
 } from "#declarations/types";
 
 type Input<T> = T | readonly T[];
@@ -60,7 +58,7 @@ export function extension({
   /**
    * Held by the program's root when it is a group, before a shadowable source's.
    */
-  commands?: Input<Source<CommandEntry | CommandSource>>;
+  commands?: Input<SubcommandSource>;
   /**
    * What splits a run into several invocations, and on which option.
    */

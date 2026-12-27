@@ -56,6 +56,7 @@ export type {
   SplitEngine,
   SubcommandListing,
   SubcommandMatch,
+  SubcommandSource,
   TakeOverRequest,
   UnavailableCommand,
   WrapRequest,

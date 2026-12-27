@@ -68,7 +68,7 @@ export const demo = program({
 });
 ```
 
-A mount loads its command only once it is named or listed, so a program starts as fast with a hundred commands as with one. `directorySource`, from `@auaust/extendo/discovery`, mounts the programs of a directory.
+A mount loads its command only once it is named or listed, so a program starts as fast with a hundred commands as with one. Use one for each command whose name you know. A function among `subcommands` is for names known only once it runs: it loads a list of commands, or a `commandSource`, and routing calls it to learn them, before it can tell whether one matches. It loads no single command, whose name it would hide. `directorySource`, from `@auaust/extendo/discovery`, mounts the programs of a directory.
 
 ## Run it
 

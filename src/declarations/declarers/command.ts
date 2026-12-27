@@ -8,16 +8,15 @@ import type {
   Annotation,
   ArgumentDeclaration,
   CommandAction,
-  CommandEntry,
   CommandInvocation,
   CommandPath,
-  CommandSource,
   DeclaredParameters,
   FailureDescriber,
   OptionDeclaration,
   ParsingCommandDeclaration,
   PathLazy,
   Source,
+  SubcommandSource,
 } from "#declarations/types";
 
 type PathParameters = [path: CommandPath];
@@ -65,9 +64,11 @@ interface CommandInput<
    */
   readonly options?: Options;
   /**
-   * Commands, mounts and sources of them, which routing tries in order.
+   * Commands, mounts and sources of them, which routing tries in order. Mount a
+   * command to load it only once named; give a function only for a list whose
+   * names are unknown beforehand, since routing calls it to learn them.
    */
-  readonly subcommands?: SourceInput<Source<CommandEntry | CommandSource>>;
+  readonly subcommands?: SourceInput<SubcommandSource>;
   /**
    * The output scenario a run invoking the command or one below prints for, usage
    * failures included, unless an extension sets another, as `--output` does.

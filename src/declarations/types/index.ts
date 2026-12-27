@@ -37,6 +37,7 @@ export type * from "#declarations/types/SetRequest.ts";
 export type * from "#declarations/types/Source.ts";
 export type * from "#declarations/types/SubcommandListing.ts";
 export type * from "#declarations/types/SubcommandMatch.ts";
+export type * from "#declarations/types/SubcommandSource.ts";
 export type * from "#declarations/types/TakeOverRequest.ts";
 export type * from "#declarations/types/UnavailableCommand.ts";
 export type * from "#declarations/types/WrapRequest.ts";
