@@ -44,6 +44,26 @@ export default defineConfig({
     },
     mirror: true,
   },
+  github: {
+    repositories: {
+      extendo: {
+        repository: "AUAUST/lib-js-extendo",
+        visibility: "public",
+      },
+      engrenage: {
+        repository: "AUAUST/lib-js-engrenage",
+        visibility: "public",
+      },
+      metalbrain: {
+        repository: "AUAUST/lib-js-metalbrain",
+        visibility: "public",
+      },
+      toolkit: {
+        repository: "AUAUST/lib-js-toolkit",
+        visibility: "public",
+      },
+    },
+  },
   agents: {
     preferred: ["claude"],
     attribution: false,

@@ -4,11 +4,11 @@
 /**/CHANGELOG.md linguist-generated
 /.config/engrenage/migrations.json linguist-generated
 /.config/eslint.d.ts linguist-generated
+/.config/metalbrain/github.json linguist-generated
 /.claude/rules/project-map.md linguist-generated
 /.claude/rules/project-map/**/*.md linguist-generated
 /.claude/rules/planning-sheet.md linguist-generated
 /.claude/rules/planning-sheet/**/*.md linguist-generated
-/.config/metalbrain/github.json linguist-generated
 /pnpm-lock.yaml linguist-generated -diff
 /.ai/backlog/*.yml merge=union
 /.ai/friction.yml merge=union

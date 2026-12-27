@@ -234,3 +234,8 @@ entries:
     tried: copying dist to dist-before in the session scratchpad
     stopped: the dispatcher had used that name, so the copy nested in it; moved it out
     created: 2026-12-25T23:40:03Z
+  - id: FR-c15777
+    subject: metalbrain reviewing skill after merging rename
+    tried: migration 0.3.0 steps, then sync
+    stopped: sync deletes merger and merging but never writes reviewer; installed with agents skills add reviewing
+    created: 2026-12-27T14:37:09Z

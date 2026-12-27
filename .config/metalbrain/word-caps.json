@@ -3,8 +3,8 @@
   "agent:consultant": 16,
   "agent:debugger": 16,
   "agent:gatherer": 16,
-  "agent:merger": 16,
   "agent:planner": 16,
+  "agent:reviewer": 16,
   "agent:worker": 16,
   "agent:writer": 16,
   "main": 16,
@@ -15,8 +15,8 @@
   "skill:gathering": 16,
   "skill:implement": 16,
   "skill:instruction-writing": 16,
-  "skill:merging": 16,
   "skill:planning": 16,
+  "skill:reviewing": 16,
   "skill:shape": 16,
   "skill:walking": 16
 }
