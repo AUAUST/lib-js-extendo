@@ -1,4 +1,6 @@
 purpose: Declaring commands, arguments, options and programs, and running them.
+taps:
+  - {id: BL-71c13d, at: 2026-12-27T14:52:23Z, note: "toolkit 0.11.1, alone and minified: map 1.4 kB, filter 1.7, find and some 1.3, flatMap 1.7; its full lint autofix adds about 2.7 kB to each entry"}
 entries:
   - id: BL-40a0de
     title: Inline actions naming two parameters or more get each typed as the union of all
@@ -166,3 +168,26 @@ entries:
     facts:
       - An unknown option blocks routing, so later tokens are read as the group own (src/engine/operations/parseCommandTokens.ts, readOption).
     created: 2026-12-24T12:50:47Z
+  - id: BL-a8f301
+    title: A script written for a newer extendo than the one running it loses features without a word
+    sites:
+      - src/declarations/constants.ts
+      - src/declarations/operations/findRunContext.ts
+    why: A host such as engrenage runs project scripts on its own copy; their author learns by noticing missing output
+    want: "The newer copy declaring the script warns once: program, both versions, and the package to update"
+    done: A script on an older runner warns once; a matching pair stays quiet
+    facts:
+      - A project ran 0.2.0 scripts on 0.0.1 for 19 hours, until engrenage released on 0.2.0 (its lockfile history, 2026-12-23 to 2026-12-24)
+      - On runner 0.0.1, subject and detail vanish, progress is absent and defer throws (run with installed 0.0.1 to 0.2.1, 2026-12-26)
+      - protocolVersion is 1 in 0.0.1, 0.1.0 and 0.2.0, so it tells no addition apart (src/declarations/constants.ts at each tag)
+    leads:
+      - The run context could state its package version as an optional member, one missing it counting as older (analysis, 2026-12-26)
+      - Running the script on the copy of the project removes the lock but makes run options, help and chaining vary with the gap (analysis, 2026-12-26)
+    created: 2026-12-26T21:38:59Z
+  - id: BL-84fdce
+    title: Tests of a program pass on an extendo copy its real runner does not use
+    why: captureProgram runs on the copy of the project, so a feature its host lacks passes every test
+    want: A project can test its scripts against the runner that will run them, or learns that it did not
+    leads:
+      - A project on 0.2.0 recorded passing tests while real runs on 0.0.1 lost the features (its friction log, 2026-12-24)
+    created: 2026-12-26T21:39:02Z

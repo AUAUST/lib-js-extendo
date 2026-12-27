@@ -1,4 +1,10 @@
 # Generated from the backlog files by every backlog write. Do not edit.
+coding-style:
+  purpose: Local conventions and lint rules, and the packages providing them.
+  entries:
+    - BL-bf62dd
+    - BL-16a105
+    - BL-32478b
 commands:
   purpose: Declaring commands, arguments, options and programs, and running them.
   entries:
@@ -22,6 +28,8 @@ commands:
     - BL-2eeaf6
     - BL-7dcd63
     - BL-56aa6d
+    - BL-a8f301
+    - BL-84fdce
 executables:
   purpose: "Running other programs from a program: child processes, their output, failures and test doubles, and programs written in other languages."
   entries:

@@ -11,6 +11,7 @@ const declarers = role({
 export default defineConfig({
   preset: "library",
   visibility: "private",
+  extensions: ["@auaust/toolkit"],
   format: {
     maxCognitiveComplexity: 15,
   },

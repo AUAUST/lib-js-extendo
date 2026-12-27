@@ -1,0 +1,31 @@
+purpose: Local conventions and lint rules, and the packages providing them.
+entries:
+  - id: BL-bf62dd
+    title: Toolkit lint suggests helpers that change what the code does
+    sites:
+      - eslint.config.ts
+    want: "Fixed in toolkit: no suggestion for a native its helper only varies, unless the call fits the helper."
+    facts:
+      - "`replaceAll(pattern, replacement)` is suggested as `remove(text, pattern, replacement)`, though `remove` takes no replacement. Source: toolkit 0.11.1 lint on src/engine/utils/toDebugVariable.ts."
+      - '`normalize("NFC")` is suggested as `unaccent(text, "NFC")`. Source: toolkit 0.11.1 lint on src/reports/utils/measureColumns.ts.'
+    leads:
+      - Both helpers carry `@native variant` in toolkit sources (2026-12-27).
+    created: 2026-12-27T14:52:17Z
+  - id: BL-16a105
+    title: Edit hints take the severity of a lint rule from other files
+    sites:
+      - eslint.config.ts
+    want: Fixed in engrenage, so the order of blocks in eslint.config.ts stops mattering.
+    facts:
+      - "`listAdvisoryMessages` labels a report by `deriveInfoRules`, which ignores the `files` of each config block. Source: its `@debt` marker, engrenage 0.35.0."
+    created: 2026-12-27T14:52:19Z
+  - id: BL-32478b
+    title: engrenage eslint:fix hangs on several absolute paths
+    sites:
+      - eslint.config.ts
+    want: "Fixed in engrenage: absolute paths inside the project lint as relative ones do."
+    facts:
+      - "Three absolute paths ran past 100 s at full CPU without linting; the same files given relative finish. Source: engrenage 0.35.0 runs, 2026-12-27."
+    leads:
+      - One absolute path fails with `Path "/" escapes`, pointing at the tsconfig finder (2026-12-27).
+    created: 2026-12-27T14:52:21Z

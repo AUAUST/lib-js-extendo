@@ -132,6 +132,110 @@
     {
       "rule": "unicorn/require-css-escape",
       "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-array",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-array-methods",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-boolean",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-error",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-function-methods",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-iterator-methods",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-map",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-math",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-number",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-number-methods",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-object",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-object-methods",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-promise",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-reflect",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-reg-exp",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-string",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-string-methods",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/no-native-structured-clone",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/prefer-get-or-set",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/prefer-is-error",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/prefer-negate",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/prefer-negated-guard",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/prefer-root-import",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/prefer-sleep",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/prefer-to-deduplicated",
+      "severity": "info"
+    },
+    {
+      "rule": "toolkit/prefer-type-guard",
+      "severity": "info"
     }
   ],
   "editor.defaultFormatter": "esbenp.prettier-vscode",

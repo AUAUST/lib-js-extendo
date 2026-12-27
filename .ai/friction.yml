@@ -239,3 +239,8 @@ entries:
     tried: migration 0.3.0 steps, then sync
     stopped: sync deletes merger and merging but never writes reviewer; installed with agents skills add reviewing
     created: 2026-12-27T14:37:09Z
+  - id: FR-feb49a
+    subject: engrenage eslint:fix with absolute paths
+    tried: fixing 90 files listed by absolute path
+    stopped: hung at full CPU, ignoring SIGTERM; passed relative paths
+    created: 2026-12-27T14:52:25Z
