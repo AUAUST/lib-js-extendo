@@ -294,3 +294,18 @@ entries:
     tried: find with -mtime and -name over quoted-less variables
     stopped: the wrapper broke on its injected excludes; listed files from Python instead
     created: 2026-12-27T23:09:21Z
+  - id: FR-0d09a6
+    subject: committing while a read-only agent logs records
+    tried: git commit after git add of .ai/friction.yml
+    stopped: "the staging check refused: the analyser wrote the log in between; restaged"
+    created: 2026-12-27T23:13:19Z
+  - id: FR-77d2c7
+    subject: shell guards on metalbrain arguments
+    tried: variables and a zsh-only form around backlog add
+    stopped: two hook refusals, two retries
+    created: 2026-12-27T23:13:21Z
+  - id: FR-bc038f
+    subject: zsh-only shell syntax refused
+    tried: echo ======= and ${=M} word splitting in Bash calls
+    stopped: the shell guard refused both commands whole; rewrote as POSIX sh, a script holding the repeated command
+    created: 2026-12-27T23:18:49Z

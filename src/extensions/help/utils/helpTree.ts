@@ -8,7 +8,6 @@ import {
   some,
 } from "@auaust/toolkit/array";
 import { defined } from "@auaust/toolkit/object";
-import { split } from "@auaust/toolkit/string";
 
 import {
   styled,
@@ -18,10 +17,14 @@ import {
   type TreeEntry,
   type TreeNode,
 } from "#entries";
+import { describeDeeperCommands } from "#extensions/help/utils/describeDeeperCommands.ts";
 import { describeHelpPaths } from "#extensions/help/utils/describeHelpPaths.ts";
 import { describeHelpUsage } from "#extensions/help/utils/describeHelpUsage.ts";
+import { describeRunOptionNames } from "#extensions/help/utils/describeRunOptionNames.ts";
 import { listHelpRemarks } from "#extensions/help/utils/listHelpRemarks.ts";
 import { listHelpRules } from "#extensions/help/utils/listHelpRules.ts";
+import { outlineHelp } from "#extensions/help/utils/outlineHelp.ts";
+import { splitHelpFlags } from "#extensions/help/utils/splitHelpFlags.ts";
 import type {
   HelpArgument,
   HelpContract,
@@ -29,21 +32,13 @@ import type {
   HelpListing,
   HelpMount,
   HelpOption,
+  HelpOutline,
 } from "#extensions/help/types";
 
 function joinLines(lines: readonly (readonly ReportSpan[])[]): ReportSpan[] {
   return lines.flatMap((line, index) => {
     return index === 0 ? line : ["\n", ...line];
   });
-}
-
-function splitFlags(flags: string): {
-  flag: string;
-  placeholder?: string;
-} {
-  const [flag = flags, placeholder] = split(flags, / (?=[<[])/u);
-
-  return placeholder === undefined ? { flag } : { flag, placeholder };
 }
 
 function stripBrackets(usage: string): string {
@@ -55,7 +50,7 @@ function toTrailer(rules: readonly string[]): string | undefined {
 }
 
 function optionField(option: HelpOption): ReportField {
-  const { flag, placeholder } = splitFlags(option.flags);
+  const { flag, placeholder } = splitHelpFlags(option.flags);
 
   const trailer = toTrailer(listHelpRules(option));
 
@@ -179,8 +174,8 @@ function mountNode({ paths, description = "", ...facts }: HelpMount): TreeNode {
 }
 
 function runOptionsNode(
-  { program, runOptions }: HelpContract,
-  isRoot: boolean,
+  program: string,
+  { isRoot, runOptions }: HelpOutline,
 ): TreeNode {
   if (isRoot) {
     return {
@@ -192,32 +187,21 @@ function runOptionsNode(
     };
   }
 
-  const flags = map(runOptions, ({ flags: written }) => {
-    return last(split(splitFlags(written).flag, ", ")) ?? written;
-  });
+  const { names, note } = describeRunOptionNames({ program, runOptions });
 
   return {
     label: "run options",
     heading: true,
-    text: [
-      styled("command", join(flags, " ")),
-      "  ",
-      styled(
-        "muted",
-        `apply to the whole run; full contract: ${program} --help`,
-      ),
-    ],
+    text: [styled("command", names), "  ", styled("muted", note)],
     children: [],
   };
 }
 
 function listingNode(
   listing: HelpListing,
-  contract: HelpContract,
-  isFirst: boolean,
+  program: string,
+  runOptions?: TreeNode,
 ): TreeNode {
-  const { program } = contract;
-
   const isRoot = some(listing.paths, (path) => {
     return path.length === 0;
   });
@@ -251,23 +235,51 @@ function listingNode(
     children: assemble(
       sections,
       map(listing.mounts, mountNode),
-      isFirst &&
-        listing.kind !== "forwarding" && [runOptionsNode(contract, isRoot)],
+      runOptions !== undefined && listing.kind !== "forwarding" && [runOptions],
     ),
   };
 }
 
+/** @pure */
+function deeperNodes(
+  program: string,
+  deeper: readonly HelpListing[],
+): TreeNode[] {
+  if (deeper.length === 0) {
+    return [];
+  }
+
+  const { label, note } = describeDeeperCommands(program);
+
+  return [
+    {
+      label,
+      heading: true,
+      text: [styled("muted", note)],
+      children: map(deeper, (listing) => listingNode(listing, program)),
+    },
+  ];
+}
+
 /**
- * The tree a person reads `contract` through: per listing its usage and
- * sections, the first closing with the run options, listed in full only at
- * the program's root.
+ * The tree a person reads `contract` through: per listing its usage and sections,
+ * the first closing with the run options, listed in full only at the program's
+ * root, then the deeper commands in overview.
  *
  * @pure
  */
 export function helpTree(contract: HelpContract): TreeEntry {
-  return treeEntry(
-    contract.listings.map((listing, index) => {
-      return listingNode(listing, contract, index === 0);
+  const { program } = contract;
+  const outline = outlineHelp(contract);
+
+  return treeEntry([
+    ...map(outline.direct, (listing, index) => {
+      return listingNode(
+        listing,
+        program,
+        index === 0 ? runOptionsNode(program, outline) : undefined,
+      );
     }),
-  );
+    ...deeperNodes(program, outline.deeper),
+  ]);
 }

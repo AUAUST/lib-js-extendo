@@ -170,3 +170,33 @@ entries:
     leads:
       - A project on 0.2.0 recorded passing tests while real runs on 0.0.1 lost the features (its friction log, 2026-12-24)
     created: 2026-12-26T21:39:02Z
+  - id: BL-31830d
+    title: A usage error does not give what the retry needs
+    sites:
+      - src/engine/operations/parseCommandTokens.ts
+    why: "An unknown command names no valid one, an unknown option no other: 29% of failed calls are followed by a help call"
+    want: The error gives the command names of the group, or the usage and option names of the command
+    leads:
+      - The share is counted from command statistics of agents in five repositories, 2026-12-28
+    related:
+      - BL-bfb485
+      - BL-56aa6d
+    created: 2026-12-27T23:12:58Z
+  - id: BL-104428
+    title: The usage text of a command does not name its required options
+    sites:
+      - src/engine
+    why: It prints [options] alone, so a caller learns of a required one from an error
+    want: Usage reads as friction add --subject <text> [options]
+    leads:
+      - 178 calls of agents failed on a missing option, in the statistics of five repositories, 2026-12-28
+    created: 2026-12-27T23:13:01Z
+  - id: BL-db96e2
+    title: Help repeats for each forwarding command what all of them share
+    sites:
+      - src/extensions/help
+    why: The same sentences take 1,607 characters, 15% of the root help of engrenage
+    want: Help states once what every forwarding command shares
+    leads:
+      - Measured on engrenage 0.35.0, 2026-12-28
+    created: 2026-12-27T23:13:03Z

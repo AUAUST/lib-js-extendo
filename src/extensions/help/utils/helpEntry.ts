@@ -1,5 +1,5 @@
 import { assemble, flatMap, join, map } from "@auaust/toolkit/array";
-import { split, trim } from "@auaust/toolkit/string";
+import { capitalize, split, trim } from "@auaust/toolkit/string";
 
 import {
   dataEntry,
@@ -12,11 +12,15 @@ import {
   type ReportSpan,
   type TableRow,
 } from "#entries";
+import { describeDeeperCommands } from "#extensions/help/utils/describeDeeperCommands.ts";
 import { describeHelpPaths } from "#extensions/help/utils/describeHelpPaths.ts";
 import { describeHelpUsage } from "#extensions/help/utils/describeHelpUsage.ts";
+import { describeRunOptionNames } from "#extensions/help/utils/describeRunOptionNames.ts";
+import { describeUnavailableCount } from "#extensions/help/utils/describeUnavailableCount.ts";
 import { helpTree } from "#extensions/help/utils/helpTree.ts";
 import { listHelpRemarks } from "#extensions/help/utils/listHelpRemarks.ts";
 import { listHelpRules } from "#extensions/help/utils/listHelpRules.ts";
+import { outlineHelp } from "#extensions/help/utils/outlineHelp.ts";
 import type {
   HelpArgument,
   HelpContract,
@@ -124,25 +128,43 @@ function listingEntry(listing: HelpListing, program: string): ReportContent {
 }
 
 /**
- * The entry reporting a program's help: `contract` as data; for agents the usage
- * line, the run options, then each listing; for people its tree.
+ * The entry reporting a program's help: `contract` as data; for agents and
+ * people, how many commands are unavailable, then the command named and its
+ * direct subcommands in full, the deeper ones in overview. Agents get the run
+ * options in full before the root's listings, by name after those of a path.
  *
  * @pure
  */
 export function helpEntry(contract: HelpContract): DataEntry {
-  const { program, runOptions, listings } = contract;
+  const { program, listings } = contract;
+  const { isRoot, runOptions, direct, deeper } = outlineHelp(contract);
+  const count = describeUnavailableCount(contract);
+  const counted = count === undefined ? [] : [lineEntry(count)];
+  const overview = describeDeeperCommands(program);
+  const named = describeRunOptionNames({ program, runOptions });
 
   return dataEntry(
     contract,
-    [
-      lineEntry(describeHelpUsage(program)),
-      tableEntry({
-        title: "Run options",
-        columns,
-        rows: runOptions.map((option) => valueRow(option.flags, option, 0)),
-      }),
-      ...map(listings, (listing) => listingEntry(listing, program)),
-    ],
-    { person: [helpTree(contract)] },
+    assemble(
+      isRoot && [lineEntry(describeHelpUsage(program))],
+      counted,
+      isRoot && [
+        tableEntry({
+          title: "Run options",
+          columns,
+          rows: runOptions.map((option) => valueRow(option.flags, option, 0)),
+        }),
+      ],
+      map(direct, (listing) => listingEntry(listing, program)),
+      deeper.length > 0 && [
+        titleEntry(`${capitalize(overview.label)} ${overview.note}`),
+      ],
+      map(deeper, (listing) => listingEntry(listing, program)),
+      !isRoot &&
+        listings[0]?.kind !== "forwarding" && [
+          lineEntry(`Run options: ${named.names} (${named.note})`),
+        ],
+    ),
+    { person: [...counted, helpTree(contract)] },
   );
 }

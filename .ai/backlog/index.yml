@@ -26,6 +26,9 @@ commands:
     - BL-56aa6d
     - BL-a8f301
     - BL-84fdce
+    - BL-31830d
+    - BL-104428
+    - BL-db96e2
 executables:
   purpose: "Running other programs from a program: child processes, their output, failures and test doubles, and programs written in other languages."
   entries:

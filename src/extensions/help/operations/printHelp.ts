@@ -9,7 +9,7 @@ import { helpEntry } from "#extensions/help/utils/helpEntry.ts";
 import { unavailableEntry } from "#extensions/help/utils/unavailableEntry.ts";
 
 /**
- * Prints the contract of every command under `target`, then those unavailable
+ * Prints the help of `target` and the commands under it, then those unavailable
  * and what failed to load.
  */
 export async function printHelp(

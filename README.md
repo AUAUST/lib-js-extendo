@@ -91,6 +91,8 @@ node cli.ts --help
 
 `launch` turns on Node's compile cache, then loads the program. `runProgram`, from the main entry, runs a program already loaded. Either loads the engine: a module declaring commands never does.
 
+`--help` after a group's path, or the program alone, prints the whole contract of that group and of its direct subcommands. Deeper commands print in overview: their usage, which names their arguments and marks `[options]`, their description and when to consider them. Ask help at their group for the rest, or `--output json` for every contract at once. Run options print in full at the program's root, by name below it. Help counts the commands that are unavailable, and `--help --verbose` lists them with the reason.
+
 ## Chain commands
 
 `--next` runs several commands in one process, in order, the first failure stopping the rest. Here `push` and `deploy` ask for confirmation unless given `--yes`:
@@ -99,7 +101,7 @@ node cli.ts --help
 node cli.ts push theme --yes --next deploy app --yes --next greet Ada --quiet
 ```
 
-A flag applies only to the command it follows, never past `--next`, so each command needing `--yes` takes its own. The flags `--help` lists as run options, as `--quiet`, apply to the whole line, wherever they stand.
+A flag applies only to the command it follows, never past `--next`, so each command needing `--yes` takes its own. The flags `--help` names as run options, as `--quiet`, apply to the whole line, wherever they stand.
 
 A command declared with `forwardingCommand` never chains: it receives every argument after its name as given, `--next` included.
 
@@ -266,7 +268,7 @@ TypeScript files need a parser reading them, as `@typescript-eslint/parser`. A p
 
 They judge only calls of the declarers imported from extendo, never those of a function wrapping them, and only what these calls write: a conflict naming a well-formed but undeclared option goes unreported, as an extension of the run may declare it; `checkProgram` finds it.
 
-Help is the list a reader chooses a command from, so a description says in 120 characters what tells it from the others. What does not fit goes in the command's `annotations`, as `helpNotes`, which help prints beside its contract:
+Help is the list a reader chooses a command from, so a description says in 120 characters what tells it from the others. What does not fit goes in the command's `annotations`, as `helpNotes`: `consider`, when to use the command, prints wherever help lists it, `after` only beside its whole contract, so at the command or its group:
 
 ```ts
 // publish.ts

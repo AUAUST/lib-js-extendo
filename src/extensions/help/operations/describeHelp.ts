@@ -353,6 +353,7 @@ export async function describeHelp(
         { ...context, path },
       ),
     ),
+    unavailable: unavailable.length,
     listings: freeze(listings),
   });
 

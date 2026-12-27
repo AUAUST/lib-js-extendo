@@ -106,23 +106,29 @@ async function printHumanHelp(
 }
 
 describe("help", () => {
-  test("lists each declaration once with every path mounting it, sibling groups folded and loaded options under their paths, loading no action", async () => {
+  test("lists each declaration once with every path mounting it, sibling groups folded, loading no action", async () => {
     const load = vi.fn<() => Promise<() => void>>();
 
-    const help = await printHelp(program({ root: createLogs(load) }), ["help"]);
+    const declared = program({
+      root: command({ name: "tools", subcommands: [createLogs(load)] }),
+    });
 
-    expect(help).toContain("{friction,missing,pending} <command>");
-    expect(help).toContain("{friction,missing} tap (aliases: t)");
+    const help = await printHelp(declared, ["records", "--help"]);
+
+    const root = await printHelp(declared, ["help"]);
+
+    expect(help).toContain("records {friction,missing,pending} <command>");
+    expect(help).toMatch(/^records \{friction,missing\} tap$/mu);
 
     expect(help).toMatch(
-      /^\{friction,missing,pending\} add \[options\]\n {2}--keywords <terms>\n {2}friction add: *\n {4}--tried <text> +\(required\)\n {2}\{missing,pending\} add: *\n {4}--need <text> +\(required\)$/mu,
+      /^records \{friction,missing,pending\} add \[options\]$/mu,
     );
 
-    expect(help).toContain(
+    expect(root).toContain(
       "--output <scenario>  print for the output scenario <scenario> instead of the detected one (choices: agent, human, json)",
     );
 
-    expect(help).toMatch(/^help \[path\.\.\.\]/mu);
+    expect(root).toMatch(/^help \[path\.\.\.\]/mu);
     expect(load).not.toHaveBeenCalled();
   });
 
@@ -192,7 +198,12 @@ describe("help", () => {
       await printScenarioHelp(program({ root }), "json", "--help"),
     );
 
-    expect(keys(help)).toEqual(["program", "runOptions", "listings"]);
+    expect(keys(help)).toEqual([
+      "program",
+      "runOptions",
+      "unavailable",
+      "listings",
+    ]);
 
     expect(keys(help.runOptions[0])).toEqual([
       "flags",
@@ -520,10 +531,14 @@ describe("help", () => {
       reports,
     } = await captureProgram(program({ root }), ["--help", "--verbose"]);
 
+    const count = "1 command is unavailable, listed with the reason by: cli --help --verbose";
+
     expect(reports).toMatchObject([
       {
         kind: "log",
-        text: expect.stringMatching(/^leaf$/mu),
+        text: expect.stringMatching(
+          new RegExp(`^Usage: .*\\n${count}\\n[^]*^leaf$`, "mu"),
+        ),
       },
       {
         kind: "info",
@@ -536,6 +551,174 @@ describe("help", () => {
         text: "The 'broken' command of 'cli' failed to load from broken.ts\nCaused by: unreadable",
       },
     ]);
+  });
+
+  test("counts the unavailable commands without naming them unless --verbose asks", async () => {
+    const root = command({
+      name: "cli",
+      subcommands: [
+        commandMount({
+          name: "off",
+          origin: "off.ts",
+          check: () => toPromise("switched off"),
+          load: () => Promise.reject(new Error("never loaded")),
+        }),
+      ],
+    });
+
+    const declared = program({ root });
+
+    const count = "1 command is unavailable, listed with the reason by: cli --help --verbose";
+
+    const help = await printHelp(declared, ["--help"]);
+
+    expect(help).toContain(`\n${count}\n`);
+    expect(help).not.toMatch(/\boff\b/u);
+
+    const human = await printHumanHelp(declared, "--help");
+
+    expect(human.replaceAll(/\s+/gu, " ")).toContain(count);
+
+    expect(
+      JSON.parse(await printScenarioHelp(declared, "json", "--help")),
+    ).toHaveProperty("unavailable", 1);
+  });
+
+  describe("at a group holding groups", () => {
+    function createNested(): ProgramDeclaration {
+      const shared = command({
+        name: "shared",
+        arguments: [argument({ name: "target" })],
+        options: [
+          option({ name: "both", type: "boolean" }),
+          (path: CommandPath) => {
+            return [
+              option({
+                name: at(path, -2) === "inner" ? "nested" : "near",
+                type: "boolean",
+              }),
+            ];
+          },
+        ],
+        action: vi.fn(),
+      });
+
+      const inner = command({
+        name: "inner",
+        options: [option({ name: "third", type: "boolean" })],
+        subcommands: [
+          shared,
+          command({
+            name: "leaf",
+            aliases: ["l"],
+            description: "Turn a leaf.",
+            arguments: [argument({ name: "page" })],
+            options: [
+              option({
+                name: "fourth",
+                type: "boolean",
+                conflicts: ["quiet"],
+              }),
+            ],
+            annotations: [
+              helpNotes({ consider: "In autumn.", after: "Leaves fall." }),
+            ],
+            action: vi.fn(),
+          }),
+        ],
+      });
+
+      return program({
+        root: command({
+          name: "tools",
+          subcommands: [
+            command({
+              name: "outer",
+              options: [option({ name: "first", type: "boolean" })],
+              annotations: [helpNotes({ after: "Outer notes." })],
+              subcommands: [
+                command({
+                  name: "middle",
+                  options: [option({ name: "second", type: "boolean" })],
+                  subcommands: [inner],
+                }),
+                shared,
+              ],
+            }),
+          ],
+        }),
+      });
+    }
+
+    test("prints its direct commands in full, every deeper one in overview, then the names of the run options", async () => {
+      const help = await printHelp(createNested(), ["outer", "--help"]);
+
+      expect(help.replaceAll(/ +$/gmu, "")).toBe(
+        [
+          "outer <command> [options]",
+          "  --first",
+          "  commands  middle, shared",
+          "            Outer notes.",
+          "outer middle <command> [options]",
+          "  --second",
+          "  commands  inner",
+          "outer middle inner shared, outer shared <target> [options]",
+          "  <target>",
+          "  --both",
+          "  outer middle inner shared:",
+          "    --nested",
+          "  outer shared:",
+          "    --near",
+          "Deeper commands in overview, options left out; full contract: tools <group path> --help",
+          "outer middle inner <command> [options]",
+          "outer middle inner leaf <page> [options]  Turn a leaf.",
+          "  consider  In autumn.",
+          "Run options: --silent --quiet --verbose --debug --output --timings --plumbing --help --next (apply to the whole run; full contract: tools --help)",
+          "",
+        ].join("\n"),
+      );
+    });
+
+    test("prints every parameter at a group without subgroups", async () => {
+      const help = await printHelp(createNested(), [
+        "outer",
+        "middle",
+        "inner",
+        "--help",
+      ]);
+
+      expect(help).toMatch(/^ {2}--fourth +\(conflicts: --quiet\)$/mu);
+      expect(help).toContain("--both");
+      expect(help).toContain("Leaves fall.");
+      expect(help).not.toContain("Deeper commands");
+    });
+
+    test("names no option of the overview in the conflicts of a run option", async () => {
+      const help = await printHelp(createNested(), ["--help"]);
+
+      expect(help).toMatch(/^ {2}--quiet .*--debug\)$/mu);
+      expect(help).not.toContain("--fourth");
+    });
+
+    test("prints a person the same overview, under one heading", async () => {
+      const help = await printHumanHelp(createNested(), "outer", "--help");
+
+      expect(help).toMatch(/--both/u);
+      expect(help).toMatch(/deeper commands/u);
+      expect(help).toMatch(/tools outer middle inner leaf <page> \[options\]/u);
+      expect(help).toMatch(/consider: In autumn\./u);
+      expect(help).not.toMatch(/--third|--fourth|Leaves fall/u);
+    });
+
+    test("prints machines every parameter", async () => {
+      const {
+        listings,
+      } = JSON.parse(await printScenarioHelp(createNested(), "json", "--help"));
+
+      expect(JSON.stringify(listings)).toMatch(
+        /--first.*--second.*--third.*--both.*--fourth.*Leaves fall/u,
+      );
+    });
   });
 
   test("answers for a mounted program's command, on its option and command", async () => {
@@ -561,8 +744,8 @@ describe("help", () => {
 
     const help = await printHelp(declared, ["tool", "leaf", "--help"]);
 
-    expect(help).toContain("Usage: cli ");
-    expect(help).toContain("tool leaf");
+    expect(help).toMatch(/^tool leaf$/mu);
+    expect(help).toContain("full contract: cli --help");
     expect(await printHelp(declared, ["help", "tool", "leaf"])).toBe(help);
   });
 

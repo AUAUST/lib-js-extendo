@@ -11,5 +11,9 @@ export interface HelpContract {
    * flags included.
    */
   readonly runOptions: readonly HelpOption[];
+  /**
+   * How many commands below the path a mount's check reports unavailable.
+   */
+  readonly unavailable: number;
   readonly listings: readonly HelpListing[];
 }

@@ -23,12 +23,12 @@ export const help = extension({
       name: "help",
       type: "boolean",
       short: "h",
-      description: "print the contract of every command under the path it follows",
+      description: "print the contract of the path it follows and of its direct subcommands, and an overview of deeper ones",
     }),
   ],
   commands: command({
     name: "help",
-    description: "print the contract of every command under <path>, the whole program without one",
+    description: "Print what `--help` prints for <path>, the whole program without one.",
     arguments: [
       argument({
         name: "path",

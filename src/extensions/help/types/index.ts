@@ -8,5 +8,6 @@ export type * from "#extensions/help/types/HelpListing.ts";
 export type * from "#extensions/help/types/HelpMount.ts";
 export type * from "#extensions/help/types/HelpNotes.ts";
 export type * from "#extensions/help/types/HelpOption.ts";
+export type * from "#extensions/help/types/HelpOutline.ts";
 export type * from "#extensions/help/types/HelpReading.ts";
 export type * from "#extensions/help/types/HelpUnavailable.ts";
