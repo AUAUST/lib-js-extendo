@@ -5,7 +5,9 @@ import type { Resolution } from "#declarations/types";
  */
 export interface SplitEngine {
   /**
-   * The arguments of each invocation, those after the program's name given.
+   * The arguments of each invocation, those after the program's name given;
+   * discarded when the first invocation reaches a forwarding command, which
+   * receives all that follows its name.
    */
   split(args: readonly string[]): readonly (readonly string[])[];
   /**

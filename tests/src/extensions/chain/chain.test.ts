@@ -3,7 +3,9 @@ import { describe, expect, test, vi } from "vitest";
 import {
   argument,
   command,
+  commandMount,
   extension,
+  forwardingCommand,
   getRunContext,
   option,
   program,
@@ -378,6 +380,98 @@ describe("chaining", () => {
         report: expect.any(Function),
       },
     );
+  });
+
+  describe("with a forwarding command", () => {
+    const forwarded = ["a", "--next", "leaf", "--", "--next", "--quiet"];
+
+    function createForwarding(name: string) {
+      const action = vi.fn<(args: readonly string[]) => void>();
+
+      return {
+        action,
+        declared: forwardingCommand({
+          name,
+          action: () => toPromise(action),
+        }),
+      };
+    }
+
+    test("passes --next as given to a root", async () => {
+      const { action, declared } = createForwarding("program");
+
+      const root = program({ root: declared });
+
+      await captureProgram(root, forwarded);
+
+      await captureProgram(root, ["--next"]);
+
+      expect(action.mock.calls).toEqual([[forwarded], [["--next"]]]);
+    });
+
+    test("passes --next as given to a nested one, loading no command it names", async () => {
+      const { action, declared } = createForwarding("browser");
+      const load = vi.fn(() => command({ name: "leaf", action: noop }));
+
+      await captureProgram(
+        program({
+          root: command({
+            name: "program",
+            subcommands: [
+              command({ name: "tools", subcommands: [declared] }),
+              commandMount({
+                name: "leaf",
+                origin: "leaf.ts",
+                load,
+              }),
+            ],
+          }),
+        }),
+        ["--quiet", "tools", "browser", ...forwarded],
+      );
+
+      expect(action.mock.calls).toEqual([[forwarded]]);
+      expect(load).not.toHaveBeenCalled();
+    });
+
+    test("reports a misplaced option without naming an invocation", async () => {
+      const { action, declared } = createForwarding("browser");
+
+      const { output } = await captureProgram(
+        program({
+          root: command({
+            name: "program",
+            options: [option({ name: "yes", type: "boolean" })],
+            subcommands: [declared],
+          }),
+        }),
+        ["--yes", "browser", ...forwarded],
+      );
+
+      expect(output).toMatch(/^option '--yes' applies to 'program'/u);
+      expect(output).not.toContain("invocation");
+      expect(action).not.toHaveBeenCalled();
+    });
+
+    test("refuses it after --next", async () => {
+      const { action, declared } = createForwarding("browser");
+
+      const { output } = await runLine(
+        program({
+          root: command({
+            name: "program",
+            subcommands: [command({ name: "p", action: noop }), declared],
+          }),
+        }),
+        "p --next browser x",
+      );
+
+      expect(output).toBe(
+        "invocation 2: command 'program browser' cannot be chained\n",
+      );
+
+      expect(action).not.toHaveBeenCalled();
+    });
   });
 
   function createLeafProgram(leaf: CommandDeclaration) {

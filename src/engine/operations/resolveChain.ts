@@ -1,4 +1,4 @@
-import { flatMap, map } from "@auaust/toolkit/array";
+import { flatMap, last, map } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { defined, freeze } from "@auaust/toolkit/object";
 
@@ -7,6 +7,7 @@ import {
   type ExtensionSplit,
   type OptionDeclaration,
   type Resolution,
+  type SplitEngine,
 } from "#declarations";
 import { readClock } from "#engine/operations/readClock.ts";
 import { recordPhase } from "#engine/operations/recordPhase.ts";
@@ -77,6 +78,24 @@ function listOutside(
   });
 }
 
+/**
+ * Whether the path of `resolution` ends at a command taking its arguments
+ * as they come.
+ *
+ * @pure
+ */
+function endsForwarding(resolution: Resolution | BrokenResolution): boolean {
+  if (resolution.kind === "broken") {
+    return false;
+  }
+
+  const {
+    commands,
+  } = resolution.kind === "invocation" ? resolution : resolution.request;
+
+  return last(commands)?.kind === "forwarding";
+}
+
 async function measureInvocation(
   composed: ComposedProgram,
   args: readonly string[],
@@ -91,6 +110,31 @@ async function measureInvocation(
   } finally {
     recordPhase(scope, { start, duration: readClock() - start });
   }
+}
+
+/**
+ * Resolves each invocation of a chain, or none past the first when that one
+ * reaches a forwarding command, returning `undefined`: what follows is no chain
+ * but that command's arguments.
+ */
+async function measureChain(
+  composed: ComposedProgram,
+  [leading, ...others]: readonly [readonly string[], ...(readonly string[])[]],
+  memory: CommandMemory,
+): Promise<(Resolution | BrokenResolution)[] | undefined> {
+  const opening = await measureInvocation(composed, leading, memory, 1);
+
+  if (endsForwarding(opening)) {
+    return;
+  }
+
+  const following = await awaitAll(
+    map(others, (invocation, index) => {
+      return measureInvocation(composed, invocation, memory, index + 2);
+    }),
+  );
+
+  return [opening, ...following];
 }
 
 /**
@@ -122,10 +166,45 @@ function findBroken(
 }
 
 /**
- * Resolves each invocation `engine` splits `args` into on `separator`, from the
- * root of `composed`; the options of extensions apply to the whole run: they
- * must agree and conflict with no option given to a command. An invocation that
- * fails, or `engine` refuses, fails the chain; a broken one breaks it.
+ * Why `resolution`, one of the chain's `resolutions`, may not run in it.
+ */
+function findRefusals(
+  resolution: Resolution,
+  resolutions: readonly Resolution[],
+  {
+    splitter,
+    separator,
+  }: {
+    readonly splitter: SplitEngine;
+    readonly separator: OptionDeclaration;
+  },
+): CommandUsageError[] {
+  if (resolution.kind === "failure") {
+    return [...resolution.errors];
+  }
+
+  const refusal = splitter.refuse?.(resolution);
+
+  const refusals = refusal === undefined
+    ? []
+    : [new CommandUsageError(refusal)];
+
+  return resolution.kind === "invocation"
+    ? [
+        ...refusals,
+        ...findConflicts(
+          resolution.commandOptions,
+          listOutside(resolution, resolutions, separator),
+        ),
+      ]
+    : refusals;
+}
+
+/**
+ * Resolves each invocation `engine` splits `args` into on `separator`, or `args`
+ * whole when the first reaches a forwarding command. Extensions' options apply to
+ * the whole run: they must agree and conflict with no command's. An invocation
+ * failing, or refused, fails the chain; a broken one breaks it.
  */
 export async function resolveChain(
   composed: ComposedProgram,
@@ -141,17 +220,18 @@ export async function resolveChain(
   const splitter = await loadLazy(engine);
 
   const split = splitter.split(args);
-  const [only = [], ...others] = split;
+  const [leading = [], ...others] = split;
 
   if (others.length === 0) {
-    return resolveCommand(composed, only, { memory });
+    return resolveCommand(composed, leading, { memory });
   }
 
-  const measured = await awaitAll(
-    split.map((invocation, index) => {
-      return measureInvocation(composed, invocation, memory, index + 1);
-    }),
-  );
+  const measured = await measureChain(composed, [leading, ...others], memory);
+
+  // @debt a forwarding run resolves its command twice, `--timings` listing the first as `invocation 1` though it has no chain
+  if (measured === undefined) {
+    return resolveCommand(composed, args, { memory });
+  }
 
   const broken = findBroken(composed, measured);
 
@@ -172,26 +252,12 @@ export async function resolveChain(
   const invocations: Exclude<Resolution, { kind: "failure" }>[] = [];
 
   for (const [index, resolution] of resolutions.entries()) {
-    const found: CommandUsageError[] = [];
+    const found = findRefusals(resolution, resolutions, {
+      splitter,
+      separator,
+    });
 
-    if (resolution.kind === "failure") {
-      found.push(...resolution.errors);
-    } else {
-      const refusal = splitter.refuse?.(resolution);
-
-      if (refusal !== undefined) {
-        found.push(new CommandUsageError(refusal));
-      }
-
-      if (resolution.kind === "invocation") {
-        found.push(
-          ...findConflicts(
-            resolution.commandOptions,
-            listOutside(resolution, resolutions, separator),
-          ),
-        );
-      }
-
+    if (resolution.kind !== "failure") {
       invocations.push(resolution);
     }
 

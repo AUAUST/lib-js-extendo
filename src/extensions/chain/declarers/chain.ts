@@ -3,8 +3,8 @@ import { invocationSeparator } from "#extensions/chain/constants";
 import { isChainable } from "#extensions/chain/utils/isChainable.ts";
 
 /**
- * The extension running several invocations in one process, `--next`
- * separating them.
+ * The extension running several invocations in one process, `--next` separating
+ * them, but in the arguments of a forwarding command, which receives it as given.
  */
 export const chain = extension({
   name: "chain",
@@ -31,7 +31,7 @@ export const chain = extension({
       data: { chainable },
       ...(!chainable && {
         text: command.kind === "forwarding"
-          ? "never chains"
+          ? `never chains, receiving ${invocationSeparator} as given`
           : "never chains, nor does any command below it",
       }),
     };

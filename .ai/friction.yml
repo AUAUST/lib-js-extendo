@@ -264,3 +264,13 @@ entries:
     tried: gate --worktree after an autofix
     stopped: prettier wrapped an arrow after eslint ran; only gate --all reported it
     created: 2026-12-27T18:48:40Z
+  - id: FR-3d37cb
+    subject: cd persisting between shell calls
+    tried: cd into a skill directory, then relative paths in parallel calls
+    stopped: every later call ran from there; reran from the root
+    created: 2026-12-27T22:05:09Z
+  - id: FR-1d5fef
+    subject: several checks of one shell call lost to a hook refusal
+    tried: writing a probe file and running it in one call using zsh-only syntax
+    stopped: the whole call was refused, the file unwritten; rewritten in POSIX sh
+    created: 2026-12-27T22:05:14Z

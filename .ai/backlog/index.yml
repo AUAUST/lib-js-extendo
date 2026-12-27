@@ -4,6 +4,7 @@ coding-style:
   entries:
     - BL-16a105
     - BL-32478b
+    - BL-3de3c5
 commands:
   purpose: Declaring commands, arguments, options and programs, and running them.
   entries:
@@ -24,7 +25,6 @@ commands:
     - BL-fe2c6e
     - BL-c0d670
     - BL-fcb255
-    - BL-2eeaf6
     - BL-7dcd63
     - BL-56aa6d
     - BL-a8f301

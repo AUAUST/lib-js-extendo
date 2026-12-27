@@ -100,6 +100,8 @@ node cli.ts push theme --yes --next deploy app --yes --next greet Ada --quiet
 
 A flag applies only to the command it follows, never past `--next`, so each command needing `--yes` takes its own. The flags `--help` lists as run options, as `--quiet`, apply to the whole line, wherever they stand.
 
+A command declared with `forwardingCommand` never chains: it receives every argument after its name as given, `--next` included.
+
 ## Say what is happening
 
 ```ts

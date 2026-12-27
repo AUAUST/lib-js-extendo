@@ -513,14 +513,27 @@ describe("directory sources", () => {
     expect(exitCode).toBe(1);
   });
 
-  test("resolves a subdirectory's executable unchainable", async () => {
-    const {
-      output,
-      exitCode,
-    } = await run([scripts], "spawned", "0", "--next", "greet");
+  test("passes --next to a subdirectory's executable as given", async () => {
+    const respond = vi.fn(() => {
+      return { exitCode: 0 };
+    });
+
+    const { output } = await fakeExecutables(respond, () => {
+      return run([scripts], "spawned", "0", "--next", "greet");
+    });
+
+    expect(respond).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        args: [
+          getFixture("programs/scripts/spawned/executable.ts"),
+          "0",
+          "--next",
+          "greet",
+        ],
+      }),
+    );
 
     expect(output).not.toContain("greeted");
-    expect(exitCode).toBe(1);
   });
 
   test("reports an entry default-exporting no program as a command error", async () => {

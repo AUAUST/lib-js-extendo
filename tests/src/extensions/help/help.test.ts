@@ -266,7 +266,7 @@ describe("help", () => {
     });
 
     await expect(printHelp(forwarding, ["--help"])).resolves.toMatch(
-      /^lint .*takes no run options\) {2}\(never chains\)$/mu,
+      /^lint .*takes no run options\) {2}\(never chains, receiving --next as given\)$/mu,
     );
 
     await expect(

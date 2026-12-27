@@ -6,7 +6,7 @@ import type { SplitEngine } from "#declarations";
 
 /**
  * Splits a run on `--next`, refusing what takes over a run and the commands
- * stating they never chain.
+ * that never chain.
  */
 export const chainEngine: SplitEngine = {
   split: splitInvocations,

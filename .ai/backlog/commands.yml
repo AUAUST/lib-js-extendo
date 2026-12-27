@@ -141,15 +141,6 @@ entries:
       - Engrenage init without a terminal fails even when nothing is missing, the check running on creation (read, 2026-12-22).
       - "Interscript askStoreConfirmation.ts: Ctrl-C reports a failure, exit 1; raising SIGINT on the interface event fixes it (copy run, 2026-12-22)."
     created: 2026-12-22T20:04:00Z
-  - id: BL-2eeaf6
-    title: A program whose root forwards its arguments cannot receive --next
-    sites:
-      - src/engine/operations/resolveRun.ts
-    why: The engine splits before knowing the root forwards, though forwarding passes every other flag on
-    want: A forwarding root gets --next as given, or the limit is stated
-    facts:
-      - With default extensions, a --next b failed as unchainable; without them it reached the action (dist probe, 2026-12-23).
-    created: 2026-12-23T14:41:43Z
   - id: BL-7dcd63
     title: Terminal resizing and two splitting extensions were never tried
     sites:
