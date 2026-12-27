@@ -16,6 +16,7 @@ import { splitHelpFacts } from "#extensions/help/utils/splitHelpFacts.ts";
 import type {
   CommandDeclaration,
   CommandPath,
+  OptionDeclaration,
   ProgramInspector,
   TakeOverRequest,
 } from "#declarations";
@@ -260,6 +261,8 @@ export async function describeHelp(
   const unavailable: HelpUnavailable[] = [];
   const failures: unknown[] = [];
 
+  const declared = new Set<OptionDeclaration>();
+
   const context = { inspector, failures };
 
   await loadGroups(
@@ -304,6 +307,12 @@ export async function describeHelp(
         }),
       );
 
+      for (const { options } of all) {
+        for (const option of options) {
+          declared.add(option);
+        }
+      }
+
       const [loaded] = all;
 
       if (loaded === undefined) {
@@ -338,10 +347,11 @@ export async function describeHelp(
   const contract = freeze({
     program: inspector.root.name,
     runOptions: freeze(
-      await describeHelpOptions(inspector.options, {
-        ...context,
-        path,
-      }),
+      await describeHelpOptions(
+        inspector.options,
+        [...inspector.options, ...declared],
+        { ...context, path },
+      ),
     ),
     listings: freeze(listings),
   });

@@ -21,6 +21,10 @@ interface BooleanOptionInput {
    * Whether help states the option repeatable; its value stays `true`.
    */
   readonly multiple?: boolean;
+  /**
+   * The names of the options it cannot be used with; stating a conflict on one
+   * of the two suffices.
+   */
   readonly conflicts?: readonly string[];
 }
 
@@ -44,6 +48,10 @@ interface StringOptionInput {
    * The only items the option accepts.
    */
   readonly choices?: PathLazy<readonly string[]>;
+  /**
+   * The names of the options it cannot be used with; stating a conflict on one
+   * of the two suffices.
+   */
   readonly conflicts?: readonly string[];
   /**
    * Maps each item given, after the `choices` check.

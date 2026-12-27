@@ -1,5 +1,5 @@
 import { assemble, flatMap, join, map } from "@auaust/toolkit/array";
-import { trim } from "@auaust/toolkit/string";
+import { split, trim } from "@auaust/toolkit/string";
 
 import {
   dataEntry,
@@ -45,11 +45,20 @@ function valueRow(
   };
 }
 
+/**
+ * A row per line of `text`, since a cell prints on one line.
+ *
+ * @pure
+ */
+function textRows(name: string, text: string, depth: number): TableRow[] {
+  return split(text, "\n").map((line, index) => {
+    return { cells: [index === 0 ? name : "", line], depth };
+  });
+}
+
 function factRows(facts: HelpFacts, depth: number): TableRow[] {
   return assemble(
-    facts.consider !== undefined && [
-      { cells: ["consider", facts.consider], depth },
-    ],
+    facts.consider !== undefined && textRows("consider", facts.consider, depth),
     facts.aliases.length > 0 && [
       { cells: ["aliases", join(facts.aliases, ", ")], depth },
     ],
@@ -66,7 +75,7 @@ function factRows(facts: HelpFacts, depth: number): TableRow[] {
 }
 
 function afterRows({ after }: HelpFacts, depth: number): TableRow[] {
-  return after === undefined ? [] : [{ cells: ["", after], depth }];
+  return after === undefined ? [] : textRows("", after, depth);
 }
 
 function describeTitle(listing: HelpListing, program: string): ReportSpan[] {

@@ -21,6 +21,7 @@ import { captureProgram } from "@auaust/extendo/testing";
 import { at, filter } from "@auaust/toolkit/array";
 import { toPromise } from "@auaust/toolkit/async";
 import { keys } from "@auaust/toolkit/object";
+import { split } from "@auaust/toolkit/string";
 
 import { captureStreams } from "#tests/helpers/captureStreams.ts";
 import { createFailingProgram } from "#tests/helpers/createFailingProgram.ts";
@@ -291,6 +292,112 @@ describe("help", () => {
     expect(await printHelp(declared, ["build", "--help"])).toMatch(
       /^build\n {2}consider +Before releasing\.$/mu,
     );
+  });
+
+  test("keeps the lines, blank lines and lists of notes, on a command that forwards too", async () => {
+    const after = [
+      "Reads the notes.",
+      "",
+      "- first",
+      "  - nested, holding enough words to wrap at sixty columns",
+      "- last",
+    ].join("\n");
+
+    const annotations = [
+      helpNotes({ consider: "Before releasing.\nNever after.", after }),
+    ];
+
+    const declared = program({
+      root: command({
+        name: "tools",
+        subcommands: [
+          command({
+            name: "build",
+            annotations,
+            action: vi.fn(),
+          }),
+          forwardingCommand({
+            name: "pass",
+            annotations,
+            action: () => {
+              return toPromise(vi.fn<() => void>());
+            },
+          }),
+        ],
+      }),
+    });
+
+    const lines = [
+      "  consider  Before releasing.",
+      "            Never after.",
+      "            Reads the notes.",
+      "",
+      "            - first",
+      "              - nested, holding enough words to wrap at sixty columns",
+      "            - last",
+    ].join("\n");
+
+    const help = await printHelp(declared, ["--help"]);
+
+    expect(help).toContain(`\nbuild\n${lines}\n`);
+    expect(help).toMatch(/^pass .*\n {2}consider/mu);
+    expect(split(help, lines)).toHaveLength(3);
+
+    const human = await printHumanHelp(declared, "build", "--help");
+
+    expect(human.replaceAll(/ +$/gmu, "")).toContain(
+      [
+        "  │ consider: Before releasing.",
+        "  │ Never after.",
+        "  │ Reads the notes.",
+        "  │",
+        "  │ - first",
+        "  │   - nested, holding enough words to wrap at sixty",
+        "  │   columns",
+        "  │ - last",
+      ].join("\n"),
+    );
+  });
+
+  test("states a conflict once on both options, whichever declares it, run options included", async () => {
+    const declared = program({
+      root: command({
+        name: "tools",
+        options: [
+          option({
+            name: "one",
+            type: "boolean",
+            conflicts: ["two", "quiet"],
+          }),
+          option({ name: "two", type: "boolean" }),
+          option({
+            name: "three",
+            type: "boolean",
+            conflicts: ["four"],
+          }),
+          option({
+            name: "four",
+            type: "boolean",
+            conflicts: ["three"],
+          }),
+        ],
+        action: vi.fn(),
+      }),
+    });
+
+    const help = await printHelp(declared, ["--help"]);
+
+    expect(help).toMatch(/^ {2}--one +\(conflicts: --two, --quiet\)$/mu);
+    expect(help).toMatch(/^ {2}--two +\(conflicts: --one\)$/mu);
+    expect(help).toMatch(/^ {2}--three +\(conflicts: --four\)$/mu);
+    expect(help).toMatch(/^ {2}--four +\(conflicts: --three\)$/mu);
+    expect(help).toMatch(/^ {2}--quiet .*--debug, --one\)$/mu);
+
+    const {
+      listings,
+    } = JSON.parse(await printScenarioHelp(declared, "json", "--help"));
+
+    expect(listings[0].options[1].conflicts).toEqual(["--one"]);
   });
 
   test("states the separator of an argument and an option", async () => {

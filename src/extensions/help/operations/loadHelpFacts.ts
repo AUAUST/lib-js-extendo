@@ -8,7 +8,11 @@ import { describeDeclared } from "#extensions/help/operations/describeDeclared.t
 import { describeHelpOptions } from "#extensions/help/operations/describeHelpOptions.ts";
 import { loadHelpText } from "#extensions/help/operations/loadHelpText.ts";
 import { recordHelpFailure } from "#extensions/help/utils/recordHelpFailure.ts";
-import type { CommandDeclaration, CommandPath } from "#declarations";
+import type {
+  CommandDeclaration,
+  CommandPath,
+  OptionDeclaration,
+} from "#declarations";
 import type {
   HelpArgument,
   HelpFacts,
@@ -17,6 +21,10 @@ import type {
 
 interface LoadedFacts {
   readonly facts: HelpFacts;
+  /**
+   * The options the command declares, loaded.
+   */
+  readonly options: readonly OptionDeclaration[];
   readonly usage: string;
 }
 
@@ -42,10 +50,11 @@ export async function loadHelpFacts(
   const texts = awaitAll([
     loadHelpText(declaration.description, reading, "description"),
     loadHelpText(notes.consider, reading, "consideration"),
+    loadHelpText(notes.after, reading, "help"),
   ]);
 
   if (declaration.kind === "forwarding") {
-    const [description, consider] = await texts;
+    const [description, consider, after] = await texts;
 
     return {
       facts: freeze({
@@ -54,7 +63,9 @@ export async function loadHelpFacts(
         arguments: freeze([]),
         options: freeze([]),
         subcommands: freeze([]),
+        ...defined({ after }),
       }),
+      options: [],
       usage: describeCommandUsage(declaration, []),
     };
   }
@@ -67,9 +78,13 @@ export async function loadHelpFacts(
     }
   }
 
-  const [[description, consider], options, declared, after] = await awaitAll([
+  const [[description, consider, after], options, declared] = await awaitAll([
     texts,
-    describeHelpOptions(loaded.options, reading),
+    describeHelpOptions(
+      loaded.options,
+      [...loaded.options, ...reading.inspector.options],
+      reading,
+    ),
     awaitAll(
       loaded.arguments.map(async (argument): Promise<HelpArgument> => {
         return freeze({
@@ -83,7 +98,6 @@ export async function loadHelpFacts(
         });
       }),
     ),
-    loadHelpText(notes.after, reading, "help"),
   ]);
 
   return {
@@ -102,6 +116,7 @@ export async function loadHelpFacts(
         after,
       }),
     ),
+    options: loaded.options,
     usage: describeCommandUsage(declaration, loaded.arguments),
   };
 }

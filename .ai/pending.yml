@@ -23,3 +23,27 @@ entries:
     why: waits for AUAUST/lib-js-engrenage#1288 to close
     owner: AUAUST/lib-js-engrenage#1282
     created: 2026-12-22T20:17:06Z
+  - id: PD-813c5c
+    subject: metalbrain backlog subcommands as mounts
+    what: 'file in metalbrain: the ten functions of bin/metalbrain/backlog/index.ts become commandMounts, before or with its upgrade; "backlog close --help" took 324 ms, 144 with mounts'
+    why: "waits for an extendo release holding #26, whose type refuses them"
+    owner: AUAUST/lib-js-extendo#25
+    created: 2026-12-27T22:32:06Z
+  - id: PD-29da70
+    subject: metalbrain isRecordId import
+    what: "file in metalbrain: bin/metalbrain/backlog/entries.ts takes isRecordId from the #metalbrain/records index, loading 479 modules; #metalbrain/records/constants loads 48"
+    why: found from extendo, owned by metalbrain
+    owner: AUAUST/lib-js-extendo#25
+    created: 2026-12-27T22:32:10Z
+  - id: PD-edc8b4
+    subject: long descriptions in metalbrain and engrenage
+    what: "tell both on upgrading: 35 descriptions over 120 characters in metalbrain, 4 in engrenage"
+    why: "waits for an extendo release holding #29"
+    owner: AUAUST/lib-js-extendo#25
+    created: 2026-12-27T22:32:12Z
+  - id: PD-957650
+    subject: protomatic filter on chain
+    what: "file in protomatic: bin/protomatic/executable.ts drops its filter on chain and its @debt marker"
+    why: waits for an extendo release holding 333d95d
+    owner: AUAUST/lib-js-extendo#25
+    created: 2026-12-27T22:32:14Z

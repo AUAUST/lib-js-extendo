@@ -41,7 +41,8 @@ export interface OptionDeclaration<
   readonly list: boolean;
   readonly choices?: PathLazy<readonly string[]>;
   /**
-   * The options it cannot be used with, by name; only an extension's option may
+   * The options it cannot be used with, by name; stating it on one of the
+   * two suffices, for the run as for help. Only an extension's option may
    * name one the run lacks.
    */
   readonly conflicts: readonly string[];

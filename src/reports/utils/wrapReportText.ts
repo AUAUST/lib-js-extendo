@@ -1,5 +1,5 @@
-import { isString } from "@auaust/toolkit";
-import { split } from "@auaust/toolkit/string";
+import { isNumber, isString } from "@auaust/toolkit";
+import { repeat, split } from "@auaust/toolkit/string";
 
 import { listSpans, type ReportSpan, type ReportText } from "#entries";
 import type { EntryPainter } from "#reports/types";
@@ -11,6 +11,11 @@ interface Fragment {
 type Measure = EntryPainter["measure"];
 
 type Piece = Fragment | "space" | "break";
+
+/**
+ * A word, a line break, or the number of spaces a line starts with.
+ */
+type Word = ReportSpan[] | "break" | number;
 
 function splitParts(
   span: ReportSpan,
@@ -52,13 +57,17 @@ function splitPieces(
   });
 }
 
-function groupWords(pieces: readonly Piece[]): (ReportSpan[] | "break")[] {
-  const words: (ReportSpan[] | "break")[] = [];
+function groupWords(pieces: readonly Piece[]): Word[] {
+  const words: Word[] = [];
 
   const word: ReportSpan[] = [];
 
+  let leading: number | undefined = 0;
+
   for (const piece of [...pieces, "space" as const]) {
-    if (piece === "space" || piece === "break") {
+    if (piece === "space" && leading !== undefined) {
+      leading += 1;
+    } else if (piece === "space" || piece === "break") {
       if (word.length > 0) {
         words.push([...word]);
         word.length = 0;
@@ -66,8 +75,14 @@ function groupWords(pieces: readonly Piece[]): (ReportSpan[] | "break")[] {
 
       if (piece === "break") {
         words.push("break");
+        leading = 0;
       }
     } else {
+      if (leading !== undefined) {
+        words.push(leading);
+      }
+
+      leading = undefined;
       word.push(piece.span);
     }
   }
@@ -76,8 +91,8 @@ function groupWords(pieces: readonly Piece[]): (ReportSpan[] | "break")[] {
 }
 
 /**
- * The lines `text` wraps into within `width` columns by `measure`, keeping
- * whole each word, each styled span that fits and each line break; no width
+ * The lines `text` wraps into within `width` columns, whole words and styled
+ * spans that fit kept, each repeating the spaces its line starts with; no width
  * wraps only at breaks.
  *
  * @pure
@@ -93,6 +108,8 @@ export function wrapReportText(
 
   let used = 0;
 
+  let indent = 0;
+
   function close() {
     lines.push([...line]);
     line.length = 0;
@@ -102,6 +119,9 @@ export function wrapReportText(
   for (const word of groupWords(splitPieces(text, measure, width))) {
     if (word === "break") {
       close();
+      indent = 0;
+    } else if (isNumber(word)) {
+      indent = word;
     } else {
       const size = measure(word);
 
@@ -109,8 +129,10 @@ export function wrapReportText(
         close();
       }
 
-      line.push(...(used > 0 ? [" ", ...word] : word));
-      used += (used > 0 ? 1 : 0) + size;
+      const gap = used > 0 ? 1 : indent;
+
+      line.push(...(gap > 0 ? [repeat(" ", gap), ...word] : word));
+      used += gap + size;
     }
   }
 

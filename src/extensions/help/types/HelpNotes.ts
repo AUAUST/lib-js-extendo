@@ -5,7 +5,7 @@ import type { CommandPath, Lazy } from "#declarations";
  */
 export interface HelpNotes {
   /**
-   * When to consider the command, printed beside its description.
+   * When to consider the command, printed beside its description, its lines kept.
    */
   readonly consider?: Lazy<string, [path: CommandPath]>;
   /**
@@ -14,7 +14,8 @@ export interface HelpNotes {
    */
   readonly plumbing?: boolean;
   /**
-   * Text printed after the command's contract.
+   * Text printed after the command's contract, its lines, blank lines and lists
+   * kept: the place for what a description is too short to hold.
    */
   readonly after?: Lazy<string, [path: CommandPath]>;
 }

@@ -17,7 +17,8 @@ export interface HelpOption {
   readonly default?: string;
   readonly choices?: readonly string[];
   /**
-   * The flags of the options it cannot be used with.
+   * The flags of the options it cannot be used with, whichever of the two
+   * declares the conflict.
    */
   readonly conflicts: readonly string[];
 }
