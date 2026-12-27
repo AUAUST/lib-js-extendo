@@ -1,5 +1,25 @@
 # @auaust/extendo
 
+## 0.3.0
+
+### Minor Changes
+
+- Change! a function among `subcommands`, a command source's `commands` or an extension's `commands` to load a list of commands or a command source: one loading a single command no longer type-checks (9121f2c17)
+  - Migrate: replace each function loading one command with a `commandMount` stating its name, its aliases and its origin; type a list of sources given as `Source<CommandEntry | CommandSource>` as `SubcommandSource`.
+- Add the type `SubcommandSource`, what `subcommands` takes (9121f2c17)
+
+### Patch Changes
+
+- Add `checkProgram` to `@auaust/extendo/testing`: awaiting it in a test loads every declaration of a program, runs no action, and rejects with every mistake a run would meet only once it reaches the command; it resolves with the commands unavailable in this environment (ac7a002fa)
+- Add the ESLint plugin `@auaust/extendo/eslint` for ESLint 10, an optional peer dependency, whose `recommended` pack reports actions loading their code with their declaration and commands, options and arguments without a description, arguments no value can reach and conflicts with a name no option can have, and whose `preferences` pack holds descriptions to 120 characters, commands to sentences and their parameters to fragments; a project on engrenage runs it by listing `@auaust/extendo` among its `extensions` (1b72bbae1)
+- Fix help joining the lines of `helpNotes` into one for an agent: lines, blank lines and lists print as written (f6dfba13f)
+- Fix the trees printed for a person, help included, dropping the spaces a line of text starts with: nested lists keep their indentation (f6dfba13f)
+- Fix the `after` text of `helpNotes` never printing on a forwarding command (f6dfba13f)
+- Fix help stating an option conflict only on the option declaring it: it shows on both, so stating it on one suffices (f6dfba13f)
+- Change help at a group to print the whole contract of the group and its direct subcommands only, deeper commands in overview: usage, description and when to consider them. JSON help still holds every contract (fa3c51a9b)
+- Change agents' help below the program's root to name the run options after the contract asked for, their own contract staying at the root (fa3c51a9b)
+- Add to help the count of unavailable commands, in JSON as `unavailable`, with the call listing them (fa3c51a9b)
+
 ## 0.2.3
 
 ### Patch Changes
