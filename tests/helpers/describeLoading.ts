@@ -203,7 +203,7 @@ const cases: readonly {
   },
   {
     entry: "./eslint",
-    excluded: [/\/src\/(?!eslint\/)[^/\n]+\//u],
+    excluded: [/\/src\/(?!eslint\/|declarations\/)[^/\n]+\//u],
   },
 ];
 

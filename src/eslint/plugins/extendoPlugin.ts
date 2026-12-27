@@ -3,7 +3,13 @@ import type { ESLint, Linter, Rule } from "eslint";
 import { map } from "@auaust/toolkit/array";
 import { fromEntries, keys } from "@auaust/toolkit/object";
 
-import { noEagerAction, requireDescription } from "#eslint/parts/core";
+import {
+  descriptionStyle,
+  maxDescriptionLength,
+  noEagerAction,
+  noUnusableParameter,
+  requireDescription,
+} from "#eslint/parts/core";
 
 import manifest from "#package.json" with { type: "json" };
 
@@ -13,7 +19,13 @@ interface Pack {
 
 const recommended: Readonly<Record<string, Rule.RuleModule>> = {
   "no-eager-action": noEagerAction,
+  "no-unusable-parameter": noUnusableParameter,
   "require-description": requireDescription,
+};
+
+const preferences: Readonly<Record<string, Rule.RuleModule>> = {
+  "description-style": descriptionStyle,
+  "max-description-length": maxDescriptionLength,
 };
 
 /**
@@ -32,11 +44,12 @@ function createPack(rules: Readonly<Record<string, Rule.RuleModule>>): Pack {
 }
 
 /**
- * The ESLint plugin holding programs to starting fast and reading clearly: its
- * `recommended` pack reports mistakes in what they declare.
+ * The ESLint plugin holding programs to starting fast and reading clearly:
+ * its `recommended` pack reports mistakes in what they declare, `preferences`
+ * how they describe it.
  */
 export const extendoPlugin: ESLint.Plugin & {
-  readonly configs: Readonly<Record<"recommended", Pack>>;
+  readonly configs: Readonly<Record<"preferences" | "recommended", Pack>>;
 } = {
   meta: {
     name: manifest.name,
@@ -45,8 +58,10 @@ export const extendoPlugin: ESLint.Plugin & {
   },
   rules: {
     ...recommended,
+    ...preferences,
   },
   configs: {
     recommended: createPack(recommended),
+    preferences: createPack(preferences),
   },
 };

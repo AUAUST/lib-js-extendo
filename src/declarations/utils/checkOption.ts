@@ -1,11 +1,6 @@
-import { isString } from "@auaust/toolkit";
 import { includes } from "@auaust/toolkit/array";
 
-const flagName = /^[^\s=-][^\s=]*$/u;
-
-function isFlagName(value: unknown): boolean {
-  return isString(value) && flagName.test(value);
-}
+import { isFlagName } from "#declarations/utils/isFlagName.ts";
 
 /**
  * Checks that an option so declared can be given.

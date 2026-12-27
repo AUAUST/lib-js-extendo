@@ -1,27 +1,8 @@
 import type { Rule } from "eslint";
 
-import { some } from "@auaust/toolkit/array";
-import { keys } from "@auaust/toolkit/object";
-
+import { listDeclarations } from "#eslint/parts/core/utils/listDeclarations.ts";
 import { findProperty } from "#eslint/utils/findProperty.ts";
-import { listDeclarerCalls } from "#eslint/utils/listDeclarerCalls.ts";
-import type { NodeOf } from "#eslint/types";
-
-const declared: Readonly<Record<string, string>> = {
-  command: "command",
-  forwardingCommand: "command",
-  option: "option",
-  argument: "argument",
-};
-
-/**
- * Tells whether an object literal may hold keys its source does not name.
- */
-function isOpen({ properties }: NodeOf<"ObjectExpression">): boolean {
-  return some(properties, (property) => {
-    return property.type === "SpreadElement" || property.computed;
-  });
-}
+import { isOpen } from "#eslint/utils/isOpen.ts";
 
 /**
  * The rule reporting a command, option or argument declared without a description.
@@ -40,14 +21,14 @@ export const requireDescription: Rule.RuleModule = {
   create(context) {
     return {
       Program() {
-        const calls = listDeclarerCalls(context.sourceCode, keys(declared));
+        const declarations = listDeclarations(context.sourceCode);
 
-        for (const { declarer, node, input } of calls) {
+        for (const { declared, node, input } of declarations) {
           if (!isOpen(input) && !findProperty(input, "description")) {
             context.report({
               node: node.callee,
               messageId: "missing",
-              data: { declared: declared[declarer] ?? declarer },
+              data: { declared },
             });
           }
         }

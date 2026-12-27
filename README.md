@@ -228,20 +228,49 @@ import extendo from "@auaust/extendo/eslint";
 export default [
   {
     files: ["**/*.js"],
-    plugins: { extendo },
-    rules: extendo.configs.recommended.rules,
+    plugins: {
+      extendo,
+    },
+    rules: {
+      ...extendo.configs.recommended.rules,
+      ...extendo.configs.preferences.rules,
+    },
   },
 ];
 ```
 
 TypeScript files need a parser reading them, as `@typescript-eslint/parser`. A project on `@auaust/engrenage` lists `@auaust/extendo` among its `extensions` instead.
 
-| Rule                          | Pack          | Reports                                                                                                     |
-| ----------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
-| `extendo/no-eager-action`     | `recommended` | An action importing nothing dynamically that uses a value its file imports statically from outside extendo  |
-| `extendo/require-description` | `recommended` | A command, option or argument declared without a description, unless a spread or a computed key may give it |
+| Rule                             | Pack          | Reports                                                                                                                                        |
+| -------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `extendo/no-eager-action`        | `recommended` | An action importing nothing dynamically that uses a value its file imports statically from outside extendo                                     |
+| `extendo/require-description`    | `recommended` | A command, option or argument declared without a description, unless a spread or a computed key may give it                                    |
+| `extendo/no-unusable-parameter`  | `recommended` | An argument after a variadic one, a required one after an optional one, or a conflict with a name no option can have, as `--quiet` for `quiet` |
+| `extendo/max-description-length` | `preferences` | A description longer than 120 characters, or than the number given as the rule's option                                                        |
+| `extendo/description-style`      | `preferences` | A command's description that does not start with a capital and end as a sentence, or an option's or argument's ending with a period            |
 
-Both judge only calls of the declarers imported from extendo, never those of a function wrapping them.
+They judge only calls of the declarers imported from extendo, never those of a function wrapping them, and only what these calls write: a conflict naming a well-formed but undeclared option goes unreported, as an extension of the run may declare it.
+
+Help is the list a reader chooses a command from, so a description says in 120 characters what tells it from the others. What does not fit goes in the command's `annotations`, as `helpNotes`, which help prints beside its contract:
+
+```ts
+// publish.ts
+import { command } from "@auaust/extendo";
+import { helpNotes } from "@auaust/extendo/help";
+
+export const publish = command({
+  name: "publish",
+  description: "Publish the site.",
+  annotations: [
+    helpNotes({ after: "Fails when the site has uncommitted changes." }),
+  ],
+  async action() {
+    const { publishSite } = await import("./publishSite.ts");
+
+    return publishSite;
+  },
+});
+```
 
 ## Run other programs
 
