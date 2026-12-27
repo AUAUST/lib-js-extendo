@@ -29,6 +29,7 @@ taps:
   - {id: FR-e9b27e, at: 2026-12-24T12:47:16Z, note: zsh expanding a word starting with =}
   - {id: FR-e9b27e, at: 2026-12-25T23:35:15Z, note: zsh = expansion in echo separators}
   - {id: FR-0628da, at: 2026-12-27T22:36:21Z}
+  - {id: FR-a4eccf, at: 2026-12-27T22:38:34Z, note: unquoted glob in a zsh command}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -275,8 +276,3 @@ entries:
     tried: writing a probe file and running it in one call using zsh-only syntax
     stopped: the whole call was refused, the file unwritten; rewritten in POSIX sh
     created: 2026-12-27T22:05:14Z
-  - id: FR-3b6ea2
-    subject: unquoted glob in a zsh command
-    tried: grep with --include=*.ts unquoted
-    stopped: zsh refused the unmatched glob; searched without the option
-    created: 2026-12-27T22:37:14Z
