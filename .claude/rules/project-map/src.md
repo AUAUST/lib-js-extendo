@@ -26,5 +26,5 @@ src/  executables < entries < reports < scenarios < declarations < engine < exte
 ├─ launch*  Launch a program from its executable: enable Node's module compile cache, then load the program and the run engine, so the cache covers them.
 ├─ reports*  Report typed messages to the handler the running program chooses, showing only those the run's verbosity allows.
 ├─ scenarios*  Resolve the output scenario a run prints for, from a flag or the program's ordered detectors, and load the printer bound to it.
-└─ testing*  Run a program or one command in a test and hand back its reports and outcome, answering for the programs it runs.
+└─ testing*  Run a program or one command in a test and hand back its reports and outcome, answering for the programs it runs, and check a program's declarations.
 ```

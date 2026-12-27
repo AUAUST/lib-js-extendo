@@ -1,6 +1,6 @@
 import { freeze, isFunction } from "@auaust/toolkit";
 import { assemble, flatMap, some } from "@auaust/toolkit/array";
-import { defined, get } from "@auaust/toolkit/object";
+import { get } from "@auaust/toolkit/object";
 
 import {
   commandSource,
@@ -179,7 +179,7 @@ async function composeExtension(
 
 /**
  * Adds to `program` what the extensions of its run declare, reading their options
- * through `reader`. One adds nothing, its error kept as `failure`, when it is no
+ * through `reader`. One adds nothing, its error kept in `failures`, when it is no
  * extension, its options fail to load, or it declares a command another declarer
  * does or acts on an option it does not declare.
  */
@@ -199,7 +199,7 @@ export async function composeProgram(
     owners: new Map(),
   };
 
-  let failure: ComposedProgram["failure"];
+  const failures: { position: number; error: unknown }[] = [];
 
   if (root.kind === "parsing") {
     claimNames(composition.owners, root.subcommands, `${root.name} program`);
@@ -211,7 +211,7 @@ export async function composeProgram(
 
       await composeExtension(extension, composition, output, reader);
     } catch (error) {
-      failure ??= { error };
+      failures.push({ position: index + 1, error });
     }
   }
 
@@ -230,6 +230,6 @@ export async function composeProgram(
     options,
     triggers,
     separators,
-    ...defined({ failure }),
+    failures,
   };
 }

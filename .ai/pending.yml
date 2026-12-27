@@ -59,3 +59,9 @@ entries:
     why: "waits for the default of #32 and its release"
     owner: AUAUST/lib-js-extendo#32
     created: 2026-12-27T22:49:04Z
+  - id: PD-50a2eb
+    subject: checkProgram in consumer tests
+    what: "tell metalbrain, engrenage and protomatic: test their program with one checkProgram line"
+    why: "waits for an extendo release holding #33; never run on a real program yet"
+    owner: AUAUST/lib-js-extendo#25
+    created: 2026-12-27T23:10:15Z

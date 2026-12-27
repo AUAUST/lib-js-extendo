@@ -10,7 +10,12 @@ export interface CommandLayers extends Pick<
 > {
   readonly choices: LoadedChoices;
   /**
-   * The first failure to load one of them.
+   * What each of them failing to load fails with, then the error of an argument
+   * no value can reach.
    */
-  readonly failure?: { readonly error: unknown };
+  readonly failures: readonly unknown[];
+  /**
+   * Whether every option loaded, so a name none holds is no option's.
+   */
+  readonly holdsEveryOption: boolean;
 }

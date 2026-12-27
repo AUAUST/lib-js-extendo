@@ -8,19 +8,15 @@ import type { CommandLayers } from "#engine/types";
 
 /**
  * Checks that each name the options of the command `declaration` conflict with
- * is one of theirs or of `runOptions`, unless a layer failed to load.
+ * is one of theirs or of `runOptions`.
  *
  * @throws {TypeError} When one is neither.
  */
 export function checkConflictNames(
   declaration: ParsingCommandDeclaration,
-  { options, failure }: CommandLayers,
+  { options }: Pick<CommandLayers, "options">,
   runOptions: readonly OptionDeclaration[],
 ): void {
-  if (failure !== undefined) {
-    return;
-  }
-
   const names = new Set(
     [...options, ...runOptions].map(({ name }) => {
       return name;

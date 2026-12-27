@@ -1,4 +1,4 @@
-import { flat, includes, partition } from "@auaust/toolkit/array";
+import { flat, flatMap, includes, partition } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { defined } from "@auaust/toolkit/object";
 
@@ -6,6 +6,7 @@ import { createSourceWalker } from "#engine/factories/createSourceWalker.ts";
 import { isCommandEntry } from "#engine/utils/isCommandEntry.ts";
 import { isReservedSource } from "#engine/utils/isReservedSource.ts";
 import { listNames } from "#engine/utils/listNames.ts";
+import { mergeCommandSources } from "#engine/utils/mergeCommandSources.ts";
 import type { CommandPath, ParsingCommandDeclaration } from "#declarations";
 import type { StepReader } from "#engine/apis";
 import type {
@@ -33,6 +34,11 @@ function describePosition(source: unknown, index: number): Origin {
         reserved: isReservedSource(source),
         key: source,
       };
+}
+
+/** @pure */
+function isReserved({ origin }: ProvidedStep): boolean {
+  return origin.reserved;
 }
 
 /**
@@ -115,21 +121,41 @@ export function createStepReader(
   }
 
   /** @effectful */
-  async function listSteps(
+  async function list(
     group: ParsingCommandDeclaration,
     path: CommandPath,
-  ): Promise<readonly Step[]> {
+  ): ReturnType<StepReader["list"]> {
     const steps = await awaitAll(
       group.subcommands.map((source, index) => {
         return collect(source, describePosition(source, index), path);
       }),
     );
 
-    return flat(steps);
+    const read = flat(steps);
+
+    const [reserved, others] = partition(
+      read.filter((step) => step.kind === "entry"),
+      isReserved,
+    );
+
+    const {
+      merged,
+      repeats,
+    } = mergeCommandSources([...reserved, ...others], path);
+
+    const [last, first] = partition(merged, isReserved);
+
+    return {
+      entries: [...first, ...last].map(({ entry }) => entry),
+      repeats,
+      failures: flatMap(read, (step) => {
+        return step.kind === "failure" ? [step.error] : [];
+      }),
+    };
   }
 
   return {
     locate,
-    listSteps,
+    list,
   };
 }

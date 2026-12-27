@@ -31,7 +31,11 @@ export interface ComposedProgram {
    */
   readonly extensions: readonly ExtensionDeclaration[];
   /**
-   * What the first extension that does not compose fails with.
+   * What each extension that does not compose fails with, and its position among
+   * those of the run, from 1.
    */
-  readonly failure?: { readonly error: unknown };
+  readonly failures: readonly {
+    readonly position: number;
+    readonly error: unknown;
+  }[];
 }

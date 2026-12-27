@@ -1,8 +1,8 @@
-import { join } from "@auaust/toolkit/array";
+import { flatMap, join } from "@auaust/toolkit/array";
 
 import { listNames } from "#engine/utils/listNames.ts";
 import type { CommandPath } from "#declarations";
-import type { Origin, ProvidedStep } from "#engine/types";
+import type { Origin, ProvidedStep, RepeatedStep } from "#engine/types";
 
 interface Owner {
   readonly origin: Origin;
@@ -10,14 +10,20 @@ interface Owner {
 }
 
 /**
- * @throws {TypeError} When `later` may not provide what `earlier` does.
+ * The error of `later` providing what `earlier` does, `undefined` when it yields.
+ *
+ * @pure
  */
-function checkRepeat(earlier: Owner, later: Owner, described: string): void {
+function describeRepeat(
+  earlier: Owner,
+  later: Owner,
+  described: string,
+): TypeError | undefined {
   if (earlier.origin !== later.origin && later.origin.shadowable) {
     return;
   }
 
-  throw new TypeError(
+  return new TypeError(
     earlier.origin === later.origin && earlier.label === later.label
       ? `${described} comes twice from ${later.label}`
       : `${described} comes from both ${earlier.label} and ${later.label}`,
@@ -25,20 +31,21 @@ function checkRepeat(earlier: Owner, later: Owner, described: string): void {
 }
 
 /**
- * Checks that no two origins of `steps`, provided in order by the group at
- * `path`, provide one name, unless the later one is shadowable.
+ * Merges `steps`, provided in order by the group at `path`: `merged` drops those
+ * an earlier origin shadows, `repeats` tells those kept despite repeating a name.
  *
- * @returns The entries each name leads to, earlier origins winning.
- * @throws {TypeError} When two origins provide one name, the later not shadowable,
- * or one origin provides a name twice.
  * @pure
  */
 export function mergeCommandSources(
   steps: readonly ProvidedStep[],
   path: CommandPath,
-): readonly ProvidedStep[] {
+): {
+  readonly merged: readonly ProvidedStep[];
+  readonly repeats: readonly RepeatedStep[];
+} {
   const owners = new Map<string, Owner>();
   const merged: ProvidedStep[] = [];
+  const repeats: RepeatedStep[] = [];
   const group = join(path, " ");
 
   for (const step of steps) {
@@ -51,15 +58,21 @@ export function mergeCommandSources(
 
     const names = listNames(entry);
 
-    for (const name of names) {
+    const [error] = flatMap(names, (name) => {
       const owner = owners.get(name);
 
-      if (owner !== undefined) {
-        checkRepeat(owner, provider, `The '${name}' command in '${group}'`);
-      }
-    }
+      return owner === undefined
+        ? []
+        : (describeRepeat(
+            owner,
+            provider,
+            `The '${name}' command in '${group}'`,
+          ) ?? []);
+    });
 
-    if (owners.has(entry.name)) {
+    if (error !== undefined) {
+      repeats.push({ entry, error });
+    } else if (owners.has(entry.name)) {
       continue;
     }
 
@@ -72,5 +85,5 @@ export function mergeCommandSources(
     merged.push(step);
   }
 
-  return merged;
+  return { merged, repeats };
 }

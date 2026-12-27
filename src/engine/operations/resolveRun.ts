@@ -40,8 +40,10 @@ async function resolveComposed(
   args: readonly string[],
   memory: CommandMemory,
 ): Promise<RunResolution> {
-  if (composed.failure !== undefined) {
-    return breakResolution(composed, args, composed.failure.error);
+  const [failure] = composed.failures;
+
+  if (failure !== undefined) {
+    return breakResolution(composed, args, failure.error);
   }
 
   try {

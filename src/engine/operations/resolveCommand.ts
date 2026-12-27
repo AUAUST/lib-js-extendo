@@ -184,7 +184,9 @@ async function routeLevel(
   }: PathProgress,
 ): Promise<RoutedLevel> {
   const tokens = timer.time(runPhases.routing, () => {
-    checkConflictNames(declaration, layers, runOptions);
+    if (layers.failures.length === 0) {
+      checkConflictNames(declaration, layers, runOptions);
+    }
 
     return parseCommandTokens(
       declaration,
@@ -384,8 +386,8 @@ async function resolvePath(
       };
     }
 
-    if (layers.failure !== undefined) {
-      throw layers.failure.error;
+    if (layers.failures.length > 0) {
+      throw layers.failures[0];
     }
 
     timer.time(runPhases.validation, () => {

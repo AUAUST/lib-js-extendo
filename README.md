@@ -217,6 +217,21 @@ test("greets", async () => {
 
 A failing run resolves too: check `failure` or `exitCode`. `captureAction` runs one action within a run context. Neither depends on a test runner.
 
+A mistake in a declaration shows only once a run reaches its command. One line finds them all, in every command, without running an action:
+
+```ts
+// program.test.ts
+import { test } from "vitest";
+
+import { checkProgram } from "@auaust/extendo/testing";
+
+import { demo } from "./program.ts";
+
+test("declares every command soundly", () => checkProgram(demo));
+```
+
+It rejects with one error naming each mistaken command by its full path: a declaration failing to load, a conflict naming no option, an option or a command declared twice, an argument no value can reach. Give the `extensions` your program runs with when they are not the default ones. It resolves with the commands `unavailable` in this environment, each with its `path` and `reason`, their declarations not loaded.
+
 ## Lint it
 
 The ESLint plugin reports what a program declares wrongly. ESLint 10 is an optional peer dependency, needed only to lint:
@@ -249,7 +264,7 @@ TypeScript files need a parser reading them, as `@typescript-eslint/parser`. A p
 | `extendo/max-description-length` | `preferences` | A description longer than 120 characters, or than the number given as the rule's option                                                        |
 | `extendo/description-style`      | `preferences` | A command's description that does not start with a capital and end as a sentence, or an option's or argument's ending with a period            |
 
-They judge only calls of the declarers imported from extendo, never those of a function wrapping them, and only what these calls write: a conflict naming a well-formed but undeclared option goes unreported, as an extension of the run may declare it.
+They judge only calls of the declarers imported from extendo, never those of a function wrapping them, and only what these calls write: a conflict naming a well-formed but undeclared option goes unreported, as an extension of the run may declare it; `checkProgram` finds it.
 
 Help is the list a reader chooses a command from, so a description says in 120 characters what tells it from the others. What does not fit goes in the command's `annotations`, as `helpNotes`, which help prints beside its contract:
 

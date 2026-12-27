@@ -1,5 +1,9 @@
-import type { CommandPath, ParsingCommandDeclaration } from "#declarations";
-import type { ProvidedStep, Step } from "#engine/types";
+import type {
+  CommandEntry,
+  CommandPath,
+  ParsingCommandDeclaration,
+} from "#declarations";
+import type { ProvidedStep, RepeatedStep } from "#engine/types";
 
 /**
  * Reads the entries of command groups from their sources, loading no mount.
@@ -19,11 +23,16 @@ export interface StepReader {
     readonly failure?: { readonly error: unknown };
   }>;
   /**
-   * Every entry and failure of `group` at `path`, in order, sources loading
-   * concurrently.
+   * Every entry of `group` at `path` but the shadowed ones, in order, those of
+   * extensions last, sources loading concurrently; `repeats` tells the entries
+   * providing a name another does, `failures` why sources failed to load.
    */
-  listSteps(
+  list(
     group: ParsingCommandDeclaration,
     path: CommandPath,
-  ): Promise<readonly Step[]>;
+  ): Promise<{
+    readonly entries: readonly CommandEntry[];
+    readonly repeats: readonly RepeatedStep[];
+    readonly failures: readonly unknown[];
+  }>;
 }

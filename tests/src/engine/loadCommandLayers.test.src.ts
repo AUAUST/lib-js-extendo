@@ -6,7 +6,7 @@ import { argument, command, option } from "#declarations";
 import { createSourceReader } from "#engine/factories/createSourceReader.ts";
 import { loadCommandLayers } from "#engine/operations/loadCommandLayers.ts";
 
-test("keeps every layer that loads beside the first failing one", async () => {
+test("keeps every layer that loads beside the failing ones", async () => {
   const declared = option({ name: "declared", type: "boolean" });
   const loaded = option({ name: "loaded", type: "boolean" });
 
@@ -52,6 +52,10 @@ test("keeps every layer that loads beside the first failing one", async () => {
       [loaded, undefined],
       [declaration.arguments[0], ["a", "b"]],
     ]),
-    failure: { error: new Error("unreadable options") },
+    failures: [
+      new Error("unreadable options"),
+      new Error("unreadable choices"),
+    ],
+    holdsEveryOption: false,
   });
 });

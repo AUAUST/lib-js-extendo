@@ -3,4 +3,5 @@
 export type * from "#testing/types/CapturedReport.ts";
 export type * from "#testing/types/CapturedRun.ts";
 export type * from "#testing/types/CaptureSettings.ts";
+export type * from "#testing/types/CheckSettings.ts";
 export type * from "#testing/types/ProcessCapture.ts";

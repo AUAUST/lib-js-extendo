@@ -9,7 +9,7 @@ import type { CommandLayers } from "#engine/types";
 
 /**
  * Loads the options and arguments of `declaration` at `path`, and their choices;
- * a failing one contributes nothing, the first failure kept as `failure`, an
+ * a failing one contributes nothing, its error kept in `failures`, that of an
  * argument no value can reach included, so a request for the command's help
  * still parses every other layer.
  */
@@ -28,19 +28,16 @@ export async function loadCommandLayers(
 
   const misplaced = findMisplacedArgument(declaration, loaded.arguments);
 
-  const failures = [
-    ...loaded.failures.options,
-    ...loaded.failures.arguments,
-    ...choiceFailures,
-    ...(misplaced === undefined ? [] : [misplaced]),
-  ];
-
   return {
     options: loaded.options,
     arguments: loaded.arguments,
     choices: new Map(choices),
-    ...(failures.length > 0 && {
-      failure: { error: failures[0] },
-    }),
+    failures: [
+      ...loaded.failures.options,
+      ...loaded.failures.arguments,
+      ...choiceFailures,
+      ...(misplaced === undefined ? [] : [misplaced]),
+    ],
+    holdsEveryOption: loaded.failures.options.length === 0,
   };
 }

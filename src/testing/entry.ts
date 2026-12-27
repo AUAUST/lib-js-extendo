@@ -1,2 +1,13 @@
-export { captureAction, captureProgram, fakeExecutables } from "#testing";
-export type { CapturedReport, CapturedRun, CaptureSettings } from "#testing";
+export {
+  captureAction,
+  captureProgram,
+  checkProgram,
+  fakeExecutables,
+} from "#testing";
+export type {
+  CapturedReport,
+  CapturedRun,
+  CaptureSettings,
+  CheckSettings,
+  ProgramCheck,
+} from "#testing";

@@ -30,6 +30,9 @@ taps:
   - {id: FR-e9b27e, at: 2026-12-25T23:35:15Z, note: zsh = expansion in echo separators}
   - {id: FR-0628da, at: 2026-12-27T22:36:21Z}
   - {id: FR-a4eccf, at: 2026-12-27T22:38:34Z, note: unquoted glob in a zsh command}
+  - {id: FR-0628da, at: 2026-12-27T23:09:26Z, note: gh issue view refused by a hook}
+  - {id: FR-629d93, at: 2026-12-27T23:09:33Z}
+  - {id: FR-0628da, at: 2026-12-27T23:10:09Z, note: issues read through gh}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -286,3 +289,8 @@ entries:
     tried: pnpm exec eslint in a scratch project with symlinked node_modules
     stopped: it replaced the symlinks with registry packages; relinked and ran the binary with node
     created: 2026-12-27T22:46:39Z
+  - id: FR-be2446
+    subject: find replaced by bfs in the agent shell
+    tried: find with -mtime and -name over quoted-less variables
+    stopped: the wrapper broke on its injected excludes; listed files from Python instead
+    created: 2026-12-27T23:09:21Z

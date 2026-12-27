@@ -32,8 +32,10 @@ export async function resolveInvocation(
 
   const composed = await composeProgram(program, settings, memory);
 
-  if (composed.failure !== undefined) {
-    throw composed.failure.error;
+  const [failure] = composed.failures;
+
+  if (failure !== undefined) {
+    throw failure.error;
   }
 
   const resolution = await resolveCommand(composed, args, { memory, scope });
