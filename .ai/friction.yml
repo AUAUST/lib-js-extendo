@@ -244,3 +244,18 @@ entries:
     tried: fixing 90 files listed by absolute path
     stopped: hung at full CPU, ignoring SIGTERM; passed relative paths
     created: 2026-12-27T14:52:25Z
+  - id: FR-58e2c0
+    subject: engrenage eslint:fix refuses --help
+    tried: reading its options with eslint:fix --help
+    stopped: a hook asks for files; read the engrenage help instead
+    created: 2026-12-27T18:42:38Z
+  - id: FR-e943cb
+    subject: engrenage eslint:fix stops before every fix settles
+    tried: autofixing 450 files in one run
+    stopped: three fixable errors in new code remained; a second run fixed them
+    created: 2026-12-27T18:42:40Z
+  - id: FR-7c8573
+    subject: metalbrain search in a shell loop
+    tried: several queries through a loop variable
+    stopped: a hook refuses unquoted text; gave each query as a literal
+    created: 2026-12-27T18:42:42Z

@@ -2,7 +2,6 @@
 coding-style:
   purpose: Local conventions and lint rules, and the packages providing them.
   entries:
-    - BL-bf62dd
     - BL-16a105
     - BL-32478b
 commands:

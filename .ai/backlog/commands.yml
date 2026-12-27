@@ -1,6 +1,7 @@
 purpose: Declaring commands, arguments, options and programs, and running them.
 taps:
   - {id: BL-71c13d, at: 2026-12-27T14:52:23Z, note: "toolkit 0.11.1, alone and minified: map 1.4 kB, filter 1.7, find and some 1.3, flatMap 1.7; its full lint autofix adds about 2.7 kB to each entry"}
+  - {id: BL-71c13d, at: 2026-12-27T18:42:22Z, note: "toolkit 0.11.2, alone and minified: map, filter, flatMap 1.1 kB, find and some 0.7, trim 0.5, partition 1.1, toError 5.2 still; full lint autofix adds 0 to 3 kB per entry"}
 entries:
   - id: BL-40a0de
     title: Inline actions naming two parameters or more get each typed as the union of all
