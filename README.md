@@ -355,5 +355,5 @@ await fakeExecutables(
 | `/scenarios`                                                       | `scenarioOutput` and the default scenarios: `agent`, `human`, `json` |
 | `/discovery`                                                       | Programs found in directories                                        |
 | `/executables`                                                     | `createExecutable`, running other programs                           |
-| `/testing`                                                         | Captured runs, and answers for the programs they run                 |
+| `/testing`                                                         | Captured runs, answers for the programs they run, and `checkProgram` |
 | `/eslint`                                                          | The ESLint plugin, and the type `Rules` of its rules                 |

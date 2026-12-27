@@ -7,8 +7,8 @@ import {
   some,
 } from "@auaust/toolkit/array";
 import { defined } from "@auaust/toolkit/object";
-import { split } from "@auaust/toolkit/string";
 
+import { readLongFlag } from "#extensions/help/utils/readLongFlag.ts";
 import type {
   HelpContract,
   HelpFacts,
@@ -67,7 +67,8 @@ function outlineListing(listing: HelpListing): HelpListing {
 }
 
 /**
- * Drops the conflicts of `option` naming no option among `printed`.
+ * Drops the conflicts of `option` that no option among `printed` states too, one
+ * of the same name from another command not counting.
  *
  * @pure
  */
@@ -75,11 +76,15 @@ function keepPrintedConflicts(
   option: HelpOption,
   printed: readonly HelpOption[],
 ): HelpOption {
+  const flag = readLongFlag(option);
+
   return {
     ...option,
     conflicts: filter(option.conflicts, (conflict) => {
-      return some(printed, ({ flags }) => {
-        return includes(split(flags, " "), conflict);
+      return some(printed, (other) => {
+        return (
+          readLongFlag(other) === conflict && includes(other.conflicts, flag)
+        );
       });
     }),
   };

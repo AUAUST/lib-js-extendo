@@ -1,5 +1,6 @@
 import { flatMap, join, some } from "@auaust/toolkit/array";
 
+import { readLongFlag } from "#extensions/help/utils/readLongFlag.ts";
 import type { HelpContract } from "#extensions/help/types";
 
 /**
@@ -26,7 +27,7 @@ export function describeUnavailableCount({
     return path;
   });
 
-  return some(runOptions, ({ flags }) => flags === "--verbose")
+  return some(runOptions, (option) => readLongFlag(option) === "--verbose")
     ? `${count}, listed with the reason by: ${join([program, ...target, "--help", "--verbose"], " ")}`
     : count;
 }

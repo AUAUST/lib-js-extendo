@@ -700,6 +700,41 @@ describe("help", () => {
       expect(help).not.toContain("--fourth");
     });
 
+    test("states no conflict of a run option for a direct command sharing the name of a deeper option", async () => {
+      function watching(name: string, conflicts: readonly string[]) {
+        return command({
+          name,
+          options: [
+            option({
+              name: "watch",
+              type: "boolean",
+              conflicts,
+            }),
+          ],
+          action: vi.fn(),
+        });
+      }
+
+      const help = await printHelp(
+        program({
+          root: command({
+            name: "tools",
+            subcommands: [
+              watching("near", []),
+              command({
+                name: "group",
+                subcommands: [watching("far", ["quiet"])],
+              }),
+            ],
+          }),
+        }),
+        ["--help"],
+      );
+
+      expect(help).toMatch(/^ {2}--quiet .*--debug\)$/mu);
+      expect(help).toMatch(/^ {2}--watch$/mu);
+    });
+
     test("prints a person the same overview, under one heading", async () => {
       const help = await printHumanHelp(createNested(), "outer", "--help");
 

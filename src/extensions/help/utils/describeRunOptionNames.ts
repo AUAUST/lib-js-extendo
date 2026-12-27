@@ -1,7 +1,6 @@
-import { join, last, map } from "@auaust/toolkit/array";
-import { split } from "@auaust/toolkit/string";
+import { join, map } from "@auaust/toolkit/array";
 
-import { splitHelpFlags } from "#extensions/help/utils/splitHelpFlags.ts";
+import { readLongFlag } from "#extensions/help/utils/readLongFlag.ts";
 import type { HelpContract } from "#extensions/help/types";
 
 /**
@@ -16,12 +15,8 @@ export function describeRunOptionNames({
   readonly names: string;
   readonly note: string;
 } {
-  const names = map(runOptions, ({ flags }) => {
-    return last(split(splitHelpFlags(flags).flag, ", ")) ?? flags;
-  });
-
   return {
-    names: join(names, " "),
+    names: join(map(runOptions, readLongFlag), " "),
     note: `apply to the whole run; full contract: ${program} --help`,
   };
 }
