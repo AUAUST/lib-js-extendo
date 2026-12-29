@@ -1,116 +1,13 @@
-import { isString } from "@auaust/toolkit";
-import { assemble, filter, flatMap, last, map } from "@auaust/toolkit/array";
+import { assemble, filter, flatMap, map } from "@auaust/toolkit/array";
 import { max } from "@auaust/toolkit/math";
 import { repeat } from "@auaust/toolkit/string";
 
-import {
-  listSpans,
-  styled,
-  type ReportField,
-  type ReportSpan,
-  type ReportText,
-  type TreeNode,
-} from "#entries";
+import { fieldGap } from "#reports/constants";
+import { layoutFieldValue } from "#reports/utils/layoutFieldValue.ts";
+import { muteText } from "#reports/utils/muteText.ts";
+import { paintLines, type TextPainter } from "#reports/utils/paintLines.ts";
 import { splitCodeSpans } from "#reports/utils/splitCodeSpans.ts";
-import { wrapReportText } from "#reports/utils/wrapReportText.ts";
-import type { EntryPainter } from "#reports/types";
-
-const fieldGap = "  ";
-
-type TextPainter = Pick<EntryPainter, "text" | "mark" | "measure">;
-
-interface PaintedLine {
-  readonly painted: string;
-  readonly width: number;
-}
-
-function readItems({ value }: ReportField): readonly ReportText[] {
-  return !isString(value) && "items" in value ? value.items : [value];
-}
-
-function mute(reported: ReportText): ReportSpan[] {
-  return listSpans(reported).map((span) => {
-    return isString(span) ? styled("muted", span) : span;
-  });
-}
-
-function paintMuted(reported: ReportText, painter: TextPainter): PaintedLine {
-  const muted = mute(reported);
-
-  return { painted: painter.text(muted), width: painter.measure(muted) };
-}
-
-function paintLines(
-  spans: readonly ReportSpan[],
-  width: number | undefined,
-  lead: string,
-  painter: TextPainter,
-): PaintedLine[] {
-  return wrapReportText(spans, painter.measure, width).map((line, index) => {
-    return {
-      painted: `${index === 0 ? painter.mark(lead) : repeat(" ", lead.length)}${painter.text(line)}`,
-      width: lead.length + painter.measure(line),
-    };
-  });
-}
-
-function valueLines(
-  field: ReportField,
-  width: number | undefined,
-  painter: TextPainter,
-): PaintedLine[] {
-  const items = readItems(field);
-
-  if (field.role === "reference") {
-    return items.map((value) => {
-      return paintMuted(value, painter);
-    });
-  }
-
-  const lead = items.length > 1 ? "- " : "";
-
-  return items.flatMap((value) => {
-    return paintLines(
-      splitCodeSpans(value),
-      width === undefined ? undefined : width - lead.length,
-      lead,
-      painter,
-    );
-  });
-}
-
-function closeLines(
-  lines: readonly PaintedLine[],
-  trailer: ReportText | undefined,
-  width: number | undefined,
-  painter: TextPainter,
-): readonly PaintedLine[] {
-  if (trailer === undefined) {
-    return lines;
-  }
-
-  const closing = paintMuted(trailer, painter);
-
-  const lastLine = last(lines);
-
-  if (
-    lastLine === undefined ||
-    (width !== undefined &&
-      lastLine.width + fieldGap.length + closing.width > width)
-  ) {
-    return [...lines, closing];
-  }
-
-  return [
-    ...lines.slice(0, -1),
-    lastLine.width === 0
-      ? closing
-      : {
-          painted: `${lastLine.painted}${fieldGap}${closing.painted}`,
-          width: lastLine.width + fieldGap.length + closing.width,
-        },
-  ];
-}
+import type { ReportField, ReportText, TreeNode } from "#entries";
 
 function paragraph(
   reported: ReportText,
@@ -149,14 +46,9 @@ function fieldLines(
   const valueWidth = width === undefined ? undefined : width - valueColumn;
 
   return flatMap(ordered, (field) => {
-    const lines = closeLines(
-      valueLines(field, valueWidth, painter),
-      field.trailer,
-      valueWidth,
-      painter,
-    );
+    const lines = layoutFieldValue(field, valueWidth, painter);
 
-    const name = painter.text(mute(field.name));
+    const name = painter.text(muteText(field.name));
 
     const padding = repeat(" ", valueColumn - painter.measure(field.name));
 

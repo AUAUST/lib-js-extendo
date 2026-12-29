@@ -1,5 +1,5 @@
 import { assemble, flatMap, join, map } from "@auaust/toolkit/array";
-import { capitalize, split, trim } from "@auaust/toolkit/string";
+import { capitalize } from "@auaust/toolkit/string";
 
 import {
   dataEntry,
@@ -10,77 +10,20 @@ import {
   type DataEntry,
   type ReportContent,
   type ReportSpan,
-  type TableRow,
 } from "#entries";
 import { describeDeeperCommands } from "#extensions/help/utils/describeDeeperCommands.ts";
 import { describeHelpPaths } from "#extensions/help/utils/describeHelpPaths.ts";
 import { describeHelpUsage } from "#extensions/help/utils/describeHelpUsage.ts";
 import { describeRunOptionNames } from "#extensions/help/utils/describeRunOptionNames.ts";
 import { describeUnavailableCount } from "#extensions/help/utils/describeUnavailableCount.ts";
+import { helpFactRows } from "#extensions/help/utils/helpFactRows.ts";
 import { helpTree } from "#extensions/help/utils/helpTree.ts";
+import { helpValueRow } from "#extensions/help/utils/helpValueRow.ts";
 import { listHelpRemarks } from "#extensions/help/utils/listHelpRemarks.ts";
-import { listHelpRules } from "#extensions/help/utils/listHelpRules.ts";
 import { outlineHelp } from "#extensions/help/utils/outlineHelp.ts";
-import type {
-  HelpArgument,
-  HelpContract,
-  HelpFacts,
-  HelpListing,
-  HelpOption,
-} from "#extensions/help/types";
+import type { HelpContract, HelpListing } from "#extensions/help/types";
 
 const columns = [{ align: "start" }, { align: "start" }] as const;
-
-function describeRules(rules: readonly string[]): string {
-  return rules.length === 0 ? "" : ` (${join(rules, "; ")})`;
-}
-
-function valueRow(
-  name: string,
-  item: HelpOption | HelpArgument,
-  depth: number,
-): TableRow {
-  return {
-    cells: [
-      name,
-      trim(`${item.description ?? ""}${describeRules(listHelpRules(item))}`),
-    ],
-    depth,
-  };
-}
-
-/**
- * A row per line of `text`, since a cell prints on one line.
- *
- * @pure
- */
-function textRows(name: string, text: string, depth: number): TableRow[] {
-  return split(text, "\n").map((line, index) => {
-    return { cells: [index === 0 ? name : "", line], depth };
-  });
-}
-
-function factRows(facts: HelpFacts, depth: number): TableRow[] {
-  return assemble(
-    facts.consider !== undefined && textRows("consider", facts.consider, depth),
-    facts.aliases.length > 0 && [
-      { cells: ["aliases", join(facts.aliases, ", ")], depth },
-    ],
-    facts.arguments.map((argument) => {
-      return valueRow(argument.usage, argument, depth);
-    }),
-    facts.options.map((option) => {
-      return valueRow(option.flags, option, depth);
-    }),
-    facts.subcommands.length > 0 && [
-      { cells: ["commands", join(facts.subcommands, ", ")], depth },
-    ],
-  );
-}
-
-function afterRows({ after }: HelpFacts, depth: number): TableRow[] {
-  return after === undefined ? [] : textRows("", after, depth);
-}
 
 function describeTitle(listing: HelpListing, program: string): ReportSpan[] {
   const { paths, usage, description } = listing;
@@ -101,13 +44,11 @@ function describeTitle(listing: HelpListing, program: string): ReportSpan[] {
 
 function listingEntry(listing: HelpListing, program: string): ReportContent {
   const rows = [
-    ...factRows({ ...listing, aliases: [] }, 0),
-    ...afterRows(listing, 0),
+    ...helpFactRows({ ...listing, aliases: [] }, 0),
     ...flatMap(listing.mounts, ({ paths, description = "", ...facts }) => {
       return [
         { cells: [`${describeHelpPaths(paths)}:`, description] },
-        ...factRows(facts, 1),
-        ...afterRows(facts, 1),
+        ...helpFactRows(facts, 1),
       ];
     }),
   ];
@@ -152,7 +93,9 @@ export function helpEntry(contract: HelpContract): DataEntry {
         tableEntry({
           title: "Run options",
           columns,
-          rows: runOptions.map((option) => valueRow(option.flags, option, 0)),
+          rows: runOptions.map((option) => {
+            return helpValueRow(option.flags, option, 0);
+          }),
         }),
       ],
       map(direct, (listing) => listingEntry(listing, program)),

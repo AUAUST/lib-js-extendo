@@ -1,74 +1,34 @@
-import { join } from "@auaust/toolkit/array";
 import { defined, freeze } from "@auaust/toolkit/object";
 
 import {
   CommandUsageError,
   type CommandDeclaration,
-  type CommandLookup,
   type CommandPath,
-  type FailureDescriber,
-  type OptionDeclaration,
   type ParsingCommandDeclaration,
   type Resolution,
   type SubcommandMatch,
 } from "#declarations";
 import { runPhases } from "#engine/constants";
-import { createCommandLookup } from "#engine/factories/createCommandLookup.ts";
 import { createPhaseTimer } from "#engine/factories/createPhaseTimer.ts";
 import { breakResolution } from "#engine/operations/breakResolution.ts";
 import { loadCommandLayers } from "#engine/operations/loadCommandLayers.ts";
 import { parseCommandTokens } from "#engine/operations/parseCommandTokens.ts";
 import { rejectCommand } from "#engine/operations/rejectCommand.ts";
+import { startPath } from "#engine/operations/startPath.ts";
 import { checkConflictNames } from "#engine/utils/checkConflictNames.ts";
 import { checkOptionValues } from "#engine/utils/checkOptionValues.ts";
-import { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
+import { describeSkipped } from "#engine/utils/describeSkipped.ts";
 import { describeSpilledValues } from "#engine/utils/describeSpilledValues.ts";
 import { readCommandParameters } from "#engine/utils/readCommandParameters.ts";
-import { recordValues } from "#engine/utils/recordValues.ts";
+import { readPathValues } from "#engine/utils/readPathValues.ts";
 import { suggestNames } from "#engine/utils/suggestNames.ts";
-import type { PhaseTimer, SourceReader } from "#engine/apis";
 import type {
   BrokenResolution,
   CommandMemory,
   CommandTokens,
   ComposedProgram,
-  Misspellings,
+  PathProgress,
 } from "#engine/types";
-
-type GivenValues = ReadonlyMap<OptionDeclaration, unknown>;
-
-function describeSkipped(
-  given: GivenValues,
-  path: readonly string[],
-  subcommand: string,
-): CommandUsageError[] {
-  return [...given.keys()].map((option) => {
-    return new CommandUsageError(
-      `option '${describeOptionFlags(option)}' applies to '${join(path, " ")}', which does not run when '${subcommand}' is given: give it after '${subcommand}'`,
-    );
-  });
-}
-
-/**
- * How far a program's path resolved, and what every level of it shares.
- */
-interface PathProgress {
-  readonly composed: ComposedProgram;
-  readonly lookup: CommandLookup;
-  readonly reader: SourceReader;
-  readonly timer: PhaseTimer;
-  /**
-   * The options every command of the path accepts, and the values given to them.
-   */
-  readonly runOptions: readonly OptionDeclaration[];
-  readonly runValues: Map<OptionDeclaration, unknown>;
-  readonly errors: CommandUsageError[];
-  readonly misspelled: Misspellings;
-  readonly names: string[];
-  readonly commands: [CommandDeclaration, ...CommandDeclaration[]];
-  scenario?: string | undefined;
-  describe?: FailureDescriber | undefined;
-}
 
 /**
  * One command of the path, its layers loaded.
@@ -97,16 +57,6 @@ interface RoutedLevel {
    * Why a name matching nothing may still name a command.
    */
   readonly unresolved?: Extract<SubcommandMatch, { kind: "unresolved" }>;
-}
-
-function readValues({
-  runOptions,
-  runValues,
-}: PathProgress): Pick<Resolution, "given" | "values"> {
-  return {
-    given: runValues,
-    values: recordValues(runOptions, runValues),
-  };
 }
 
 /**
@@ -154,7 +104,7 @@ async function finish(
         errors: reported,
         unnamed,
       }),
-      ...readValues(progress),
+      ...readPathValues(progress),
     };
   }
 
@@ -163,7 +113,7 @@ async function finish(
     ...invocation,
     commands,
     ...defined({ scenario, describe }),
-    ...readValues(progress),
+    ...readPathValues(progress),
   };
 }
 
@@ -300,27 +250,6 @@ function finishCommand(
   );
 }
 
-function startPath(
-  composed: ComposedProgram,
-  memory: CommandMemory,
-  timer: PhaseTimer,
-): PathProgress {
-  return {
-    composed,
-    lookup: createCommandLookup(memory, (load) => {
-      return timer.timeAsync(runPhases.sources, load);
-    }),
-    reader: memory.reader,
-    timer,
-    runOptions: [...composed.options.keys()],
-    runValues: new Map(),
-    errors: [],
-    misspelled: new Map(),
-    names: [],
-    commands: [composed.root],
-  };
-}
-
 async function resolvePath(
   progress: PathProgress,
   args: readonly string[],
@@ -382,7 +311,7 @@ async function resolvePath(
           errors: freeze([]),
           unnamed: false,
         }),
-        ...readValues(progress),
+        ...readPathValues(progress),
       };
     }
 

@@ -1,4 +1,4 @@
-import { freeze, isString } from "@auaust/toolkit";
+import { freeze } from "@auaust/toolkit";
 import { assemble, flatMap, includes, join, map } from "@auaust/toolkit/array";
 import { awaitAll, awaitAllSettled } from "@auaust/toolkit/async";
 
@@ -15,14 +15,16 @@ import { createEntryInspector } from "#engine/factories/createEntryInspector.ts"
 import { createProgramInspector } from "#engine/factories/createProgramInspector.ts";
 import { createRun } from "#engine/factories/createRun.ts";
 import { createStepReader } from "#engine/factories/createStepReader.ts";
+import { checkDescription } from "#engine/operations/checkDescription.ts";
+import { checkExtensionOptions } from "#engine/operations/checkExtensionOptions.ts";
 import { composeProgram } from "#engine/operations/composeProgram.ts";
-import { loadChoices } from "#engine/operations/loadChoices.ts";
 import { loadCommandLayers } from "#engine/operations/loadCommandLayers.ts";
 import { readCommandMemory } from "#engine/operations/readCommandMemory.ts";
 import { throwFailures } from "#engine/operations/throwFailures.ts";
 import { withRunContext } from "#engine/operations/withRunContext.ts";
 import { checkConflictNames } from "#engine/utils/checkConflictNames.ts";
 import { indexOptions } from "#engine/utils/indexOptions.ts";
+import { joinFindings, type Findings } from "#engine/utils/joinFindings.ts";
 import { listNames } from "#engine/utils/listNames.ts";
 import { recordValues } from "#engine/utils/recordValues.ts";
 import type { StepReader } from "#engine/apis";
@@ -32,10 +34,6 @@ import type {
   ProgramCheck,
   ResolutionSettings,
 } from "#engine/types";
-
-interface Findings extends ProgramCheck {
-  readonly mistakes: readonly Error[];
-}
 
 interface CheckContext {
   readonly composed: ComposedProgram;
@@ -51,13 +49,6 @@ interface Position {
   readonly declaration: CommandDeclaration;
   readonly path: CommandPath;
   readonly ancestors: readonly CommandDeclaration[];
-}
-
-function joinFindings(findings: readonly Findings[]): Findings {
-  return {
-    mistakes: flatMap(findings, ({ mistakes }) => mistakes),
-    unavailable: flatMap(findings, ({ unavailable }) => unavailable),
-  };
 }
 
 /**
@@ -77,34 +68,6 @@ function blame(
     }),
     unavailable: [],
   };
-}
-
-/**
- * @throws {TypeError} When the description of `described` loads no text.
- * @throws {unknown} What it fails to load with.
- */
-async function checkDescription(
-  {
-    kind,
-    name,
-    description,
-  }: {
-    readonly kind: string;
-    readonly name: string;
-    readonly description?: unknown;
-  },
-  path: CommandPath,
-  reader: CommandMemory["reader"],
-): Promise<void> {
-  if (description === undefined || isString(description)) {
-    return;
-  }
-
-  if (!isString(await reader.load(description, path))) {
-    throw new TypeError(
-      `The description of the '${name}' ${kind === "option" || kind === "argument" ? kind : "command"} loads no text`,
-    );
-  }
 }
 
 /**
@@ -221,33 +184,6 @@ async function checkSubcommands(
     blame(context, path, failures),
     ...(await awaitAll(map(entries, checkEntry))),
   ]);
-}
-
-/**
- * The mistakes in what the options extensions add load, which no command's own
- * checks meet, each blaming its extension.
- */
-async function checkExtensionOptions({
-  composed,
-  reader,
-}: Pick<CheckContext, "composed" | "reader">): Promise<readonly Error[]> {
-  const found = await awaitAll(
-    map([...composed.options], async ([option, extension]) => {
-      const [, failures] = await awaitAllSettled<unknown>([
-        checkDescription(option, [], reader),
-        loadChoices(reader, option, []),
-      ]);
-
-      return map(failures, (cause) => {
-        return new Error(
-          `The declaration of the '${extension.name}' extension is mistaken`,
-          { cause },
-        );
-      });
-    }),
-  );
-
-  return flatMap(found, (mistakes) => mistakes);
 }
 
 /**

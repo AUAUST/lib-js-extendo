@@ -1,6 +1,5 @@
 import { isArray } from "@auaust/toolkit";
-import { assemble, find, some } from "@auaust/toolkit/array";
-import { startsWith } from "@auaust/toolkit/string";
+import { assemble, find } from "@auaust/toolkit/array";
 
 import {
   CommandUsageError,
@@ -11,13 +10,13 @@ import {
 } from "#declarations";
 import { tokenizeArguments } from "#engine/operations/tokenizeArguments.ts";
 import { agreesInRun } from "#engine/utils/agreesInRun.ts";
-import { describeCommandUsage } from "#engine/utils/describeCommandUsage.ts";
 import { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
 import { disagreeingRunOption } from "#engine/utils/disagreeingRunOption.ts";
 import { findNegativeArguments } from "#engine/utils/findNegativeArguments.ts";
 import { indexOptions } from "#engine/utils/indexOptions.ts";
 import { isDeclaredFlag } from "#engine/utils/isDeclaredFlag.ts";
 import { parseUsageValue } from "#engine/utils/parseUsageValue.ts";
+import { rejectOption } from "#engine/utils/rejectOption.ts";
 import type {
   CommandTokens,
   ComposedProgram,
@@ -27,44 +26,6 @@ import type {
 } from "#engine/types";
 
 type OptionToken = Extract<ParseToken, { kind: "option" }>;
-
-/**
- * Adds the usage error of an unknown option, noting the flags its suggestion
- * chooses from.
- *
- * @confined
- */
-function rejectOption(
-  { index, name, rawName, inlineValue }: OptionToken,
-  raw: string,
-  { declaration, declared, firstName, known, path }: TokenContext,
-  { errors, misspelled }: TokenReading,
-): void {
-  const isLong = startsWith(rawName, "--");
-
-  if (isLong && some(declared, (argument) => argument.name === name)) {
-    return void errors.push(
-      new CommandUsageError(
-        `unknown option '${rawName}': '${name}' is a positional argument; usage: ${[...path, describeCommandUsage(declaration, declared)].join(" ")}`,
-      ),
-    );
-  }
-
-  const isEarly = !known.has(name) && index < firstName;
-
-  const error = new CommandUsageError(
-    `unknown option '${inlineValue === true ? raw : rawName}'${isEarly ? ": a command's option goes after that command" : ""}`,
-  );
-
-  errors.push(error);
-
-  if (isLong && inlineValue !== true) {
-    misspelled.set(error, {
-      name: rawName,
-      candidates: [...known.keys()].map((flag) => `--${flag}`),
-    });
-  }
-}
 
 /**
  * What reading a command's tokens rests on.

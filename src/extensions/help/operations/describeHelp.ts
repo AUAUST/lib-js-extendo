@@ -1,17 +1,14 @@
-import {
-  every,
-  find,
-  flatMap,
-  includes,
-  map,
-  some,
-} from "@auaust/toolkit/array";
+import { flatMap, map, some } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { assign, freeze } from "@auaust/toolkit/object";
 
 import { helpAnnotation } from "#extensions/help/declarers/helpAnnotation.ts";
 import { describeHelpOptions } from "#extensions/help/operations/describeHelpOptions.ts";
 import { loadHelpFacts } from "#extensions/help/operations/loadHelpFacts.ts";
+import {
+  foldSiblings,
+  type Provided,
+} from "#extensions/help/utils/foldSiblings.ts";
 import { splitHelpFacts } from "#extensions/help/utils/splitHelpFacts.ts";
 import type {
   CommandDeclaration,
@@ -36,11 +33,6 @@ interface Mounted {
 }
 
 /**
- * The subcommands each group under a command provides, every source loaded.
- */
-type Provided = ReadonlyMap<CommandDeclaration, readonly CommandDeclaration[]>;
-
-/**
  * What loading every group under a command records apart from the subcommands.
  */
 interface Omitted {
@@ -50,65 +42,6 @@ interface Omitted {
 
 function isPlumbing(declaration: CommandDeclaration): boolean {
   return helpAnnotation.read(declaration).plumbing === true;
-}
-
-function isFoldable(declaration: CommandDeclaration): boolean {
-  return (
-    declaration.kind === "parsing" &&
-    declaration.action === undefined &&
-    declaration.subcommands.length > 0
-  );
-}
-
-function holdsAll(
-  holder: CommandDeclaration,
-  held: CommandDeclaration,
-  provided: Provided,
-): boolean {
-  const holding = provided.get(holder) ?? [];
-  const heldCommands = provided.get(held) ?? [];
-
-  return (
-    heldCommands.length > 0 &&
-    every(heldCommands, (subcommand) => {
-      return includes(holding, subcommand);
-    })
-  );
-}
-
-/**
- * Sorts the subcommands of a group into listings: each its own, but sibling
- * groups without an action whose subcommands one holds all of the other's.
- *
- * @confined
- */
-function foldSiblings(
-  subcommands: readonly CommandDeclaration[],
-  provided: Provided,
-): CommandDeclaration[][] {
-  const listings: CommandDeclaration[][] = [];
-
-  for (const subcommand of subcommands) {
-    const listing = isFoldable(subcommand)
-      ? find(listings, (members) => {
-          return some(members, (member) => {
-            return (
-              isFoldable(member) &&
-              (holdsAll(member, subcommand, provided) ||
-                holdsAll(subcommand, member, provided))
-            );
-          });
-        })
-      : undefined;
-
-    if (listing === undefined) {
-      listings.push([subcommand]);
-    } else {
-      listing.push(subcommand);
-    }
-  }
-
-  return listings;
 }
 
 /**

@@ -1,6 +1,16 @@
 import type { Reporter } from "#reports/ports";
 import type { ReportLevel } from "#reports/types";
 
+/**
+ * What each level of an entry is indented by.
+ */
+export const indent = "  ";
+
+/**
+ * What separates the parts of a node's field.
+ */
+export const fieldGap = "  ";
+
 export const verbosityLevels = [
   "silent",
   "quiet",
