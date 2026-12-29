@@ -309,3 +309,18 @@ entries:
     tried: echo ======= and ${=M} word splitting in Bash calls
     stopped: the shell guard refused both commands whole; rewrote as POSIX sh, a script holding the repeated command
     created: 2026-12-27T23:18:49Z
+  - id: FR-de1e83
+    subject: pnpm engine switch inside the sandbox
+    tried: pnpm engrenage gate with pnpm 12.31.0 installed, 12.30.1 pinned, store-dir already set globally as metalbrain 0.6.5 advises
+    stopped: "ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK: every pnpm command fails until the pin matches the machine"
+    created: 2026-12-29T17:49:38Z
+  - id: FR-3a3bac
+    subject: cd persisting across shell calls
+    tried: cd into node_modules/@auaust/engrenage to grep its source
+    stopped: the next pnpm call installed there, leaving a pnpm-lock.yaml in the package, since removed
+    created: 2026-12-29T17:56:38Z
+  - id: FR-d4095d
+    subject: gate refusing suppressions an upgrade adds
+    tried: pnpm engrenage eslint:suppress for rules new in engrenage 0.39.0
+    stopped: agent commits may not raise suppression counts, so each violation had to be fixed first
+    created: 2026-12-29T17:56:39Z

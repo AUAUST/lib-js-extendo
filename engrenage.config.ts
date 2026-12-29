@@ -26,9 +26,6 @@ export default defineConfig({
   preset: "library",
   visibility: "private",
   extensions: ["@auaust/toolkit"],
-  format: {
-    maxCognitiveComplexity: 15,
-  },
   environments: {
     src: {
       execution: { globals: "node", syntax: 24 },
@@ -59,6 +56,11 @@ export default defineConfig({
       purpose: "Behavior tests of the library, run against source and build.",
     },
     mirror: true,
+  },
+  tooling: {
+    structure: {
+      purpose: "Tooling of the repository itself, never published.",
+    },
   },
   github: {
     repositories: {
