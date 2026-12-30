@@ -14,3 +14,8 @@ entries:
     need: aligning wide text without start cost
     instead: patterns built on first use in src/reports/utils/measureColumns.ts
     created: 2026-12-23T16:28:52Z
+  - id: MI-00d595
+    subject: shell quoting and splitting of arguments
+    need: show a pasteable command line and read typed arguments
+    instead: quoteArgument and splitWords in src/extensions/navigator/utils
+    created: 2026-12-30T12:07:37Z

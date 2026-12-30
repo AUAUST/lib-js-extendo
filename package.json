@@ -65,7 +65,11 @@
     "#extensions/chain/constants": "./src/extensions/chain/constants.ts",
     "#extensions/chain/types": "./src/extensions/chain/types/index.ts",
     "#extensions/help": "./src/extensions/help/index.ts",
+    "#extensions/help/ports": "./src/extensions/help/ports/index.ts",
     "#extensions/help/types": "./src/extensions/help/types/index.ts",
+    "#extensions/navigator": "./src/extensions/navigator/index.ts",
+    "#extensions/navigator/apis": "./src/extensions/navigator/apis/index.ts",
+    "#extensions/navigator/types": "./src/extensions/navigator/types/index.ts",
     "#extensions/output": "./src/extensions/output/index.ts",
     "#extensions/timings": "./src/extensions/timings/index.ts",
     "#extensions/verbosity": "./src/extensions/verbosity/index.ts",
@@ -100,6 +104,7 @@
     "./extensions": "./dist/extensions.mjs",
     "./help": "./dist/help.mjs",
     "./launch": "./dist/launch.mjs",
+    "./navigator": "./dist/navigator.mjs",
     "./output": "./dist/output.mjs",
     "./reports": "./dist/reports.mjs",
     "./scenarios": "./dist/scenarios.mjs",
@@ -123,6 +128,7 @@
     "@auaust/metalbrain": "^0.6.5",
     "@auaust/toolkit": "^0.11.2",
     "@changesets/cli": "^3.0.0",
+    "@clack/prompts": "^1.9.0",
     "@types/node": "^24.19.5",
     "@vitest/coverage-istanbul": "^5.0.0",
     "baseline-browser-mapping": "^2.11.0",
@@ -146,7 +152,13 @@
     }
   },
   "inlinedDependencies": {
-    "@auaust/toolkit": "0.11.2"
+    "@auaust/toolkit": "0.11.2",
+    "@clack/core": "1.6.0",
+    "@clack/prompts": "1.9.0",
+    "fast-string-truncated-width": "3.0.3",
+    "fast-string-width": "3.0.2",
+    "fast-wrap-ansi": "0.2.4",
+    "sisteransi": "2.0.1"
   },
   "sideEffects": false,
   "prettier": "@auaust/engrenage/prettier/config",

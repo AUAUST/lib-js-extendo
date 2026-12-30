@@ -15,7 +15,8 @@ export interface ExtensionSet {
    */
   readonly debugOption?: string;
   /**
-   * The engine or what loads it, called within the run context.
+   * The engine or what loads it, called within the run context, and again for
+   * the arguments an extension redirects the run to.
    */
   readonly engine: Lazy<
     (request: SetRequest) => unknown,

@@ -7,6 +7,7 @@ import type {
   CommandRemark,
   ExtensionDeclaration,
   ExtensionOptions,
+  ExtensionRedirect,
   ExtensionSet,
   ExtensionSplit,
   ExtensionTakeOver,
@@ -31,8 +32,8 @@ function toPoint<Point extends { readonly engine: unknown }>(
 
 /**
  * Declares an extension of a run: options every command accepts, commands its
- * root group holds, and engines splitting, setting, taking over or reporting on
- * the run once triggered.
+ * root group holds, and engines splitting, setting, redirecting, taking over or
+ * reporting on the run once triggered.
  *
  * @confined
  */
@@ -42,6 +43,7 @@ export function extension({
   commands = [],
   split,
   set,
+  redirect,
   takeOver,
   wrap,
   remark,
@@ -68,6 +70,10 @@ export function extension({
    */
   set?: ExtensionSet;
   /**
+   * What finds the arguments to run in place of those naming no command, and when.
+   */
+  redirect?: ExtensionRedirect;
+  /**
    * What answers a run instead of its command, and when.
    */
   takeOver?: ExtensionTakeOver;
@@ -88,6 +94,7 @@ export function extension({
     ...defined({
       split: toPoint(split),
       set: toPoint(set),
+      redirect: toPoint(redirect),
       takeOver: toPoint(takeOver),
       wrap: toPoint(wrap),
       remark,

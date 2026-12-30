@@ -1,0 +1,350 @@
+import { afterEach, describe, expect, test, vi } from "vitest";
+
+import {
+  argument,
+  command,
+  CommandUsageError,
+  forwardingCommand,
+  getReporter,
+  option,
+  program,
+  runProgram,
+} from "@auaust/extendo";
+import { helpNotes } from "@auaust/extendo/help";
+import { scenarioOutput } from "@auaust/extendo/scenarios";
+import { awaitAll } from "@auaust/toolkit/async";
+import { repeat, split } from "@auaust/toolkit/string";
+
+import { keys } from "#tests/fixtures/keys.ts";
+import { createTemporaryProject } from "#tests/helpers/createTemporaryProject.ts";
+import { stubKeyboard } from "#tests/helpers/stubKeyboard.ts";
+
+const { enter, escape, down, interrupt, end } = keys;
+
+const plumbing = helpNotes({ plumbing: true });
+
+function createProgram() {
+  const greet = vi.fn();
+  const migrate = vi.fn();
+  const forward = vi.fn();
+
+  const demo = program({
+    root: command({
+      name: "demo",
+      subcommands: [
+        command({
+          name: "greet",
+          description: `Greets somebody ${repeat("at length ", 20)}`,
+          arguments: [
+            argument({
+              name: "who",
+              parse(who) {
+                if (who === "nobody") {
+                  throw new CommandUsageError("Name somebody.");
+                }
+
+                return who;
+              },
+            }),
+          ],
+          options: [
+            option({
+              name: "tone",
+              type: "string",
+              required: true,
+              choices: ["warm", "cold"],
+            }),
+            option({
+              name: "loud",
+              type: "boolean",
+              conflicts: ["low"],
+            }),
+            option({ name: "low", type: "boolean" }),
+          ],
+          action: greet,
+        }),
+        command({
+          name: "db",
+          subcommands: [
+            command({
+              name: "migrate",
+              description: "Bring the schema up to date.",
+              scenario: "json",
+              action: migrate,
+            }),
+          ],
+        }),
+        forwardingCommand({ name: "sh", action: forward }),
+        command({
+          name: "inner",
+          annotations: [plumbing],
+          subcommands: [command({ name: "dump", action: vi.fn() })],
+        }),
+      ],
+    }),
+  });
+
+  return {
+    demo,
+    greet,
+    migrate,
+    forward,
+  };
+}
+
+const actions = createProgram();
+
+function run(
+  args: readonly string[],
+  settings: { detected?: string; signal?: AbortSignal } = {},
+): Promise<void> {
+  const { detected = "human", ...rest } = settings;
+
+  return runProgram(actions.demo, {
+    ...rest,
+    argv: ["node", "demo", ...args],
+    output: scenarioOutput({ detectors: [() => detected] }),
+  });
+}
+
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.unstubAllEnvs();
+});
+
+function forgetPackageManager() {
+  for (const name of ["npm_lifecycle_event", "npm_config_user_agent"]) {
+    vi.stubEnv(name, undefined);
+  }
+}
+
+describe("navigator", () => {
+  test("asks for what a command requires, then runs it as if typed, keeping the run options", async () => {
+    forgetPackageManager();
+
+    const { answer, readScreen } = stubKeyboard();
+
+    await awaitAll([
+      run(["--verbose"]),
+      answer(
+        ["choose a command", enter],
+        ["<who>", "nobody", enter],
+        ["Name somebody.", repeat("\u007F", 6), "Bob Smith", enter],
+        ["--tone", down, enter],
+        ["optional value", down, enter],
+        ["--loud (given)", enter],
+        ["Run this command?", enter],
+      ),
+    ]);
+
+    const screen = readScreen();
+
+    expect(actions.greet).toHaveBeenCalledExactlyOnceWith("Bob Smith", {
+      tone: "cold",
+      loud: true,
+    });
+
+    expect(screen).toContain(
+      "demo --verbose greet 'Bob Smith' --tone cold --loud",
+    );
+
+    expect(screen).toMatch(/greet {2}.*at length.*…\n/u);
+    expect(screen).toContain("demo greet <who> [options]");
+  });
+
+  test("refuses an option conflicting with one given", async () => {
+    const { answer } = stubKeyboard();
+
+    await awaitAll([
+      run([]),
+      answer(
+        ["choose a command", enter],
+        ["<who>", "Al", enter],
+        ["--tone", enter],
+        ["optional value", down, enter],
+        ["--loud (given)", down, down, enter],
+        ["cannot be used with", enter],
+        ["Run this command?", enter],
+      ),
+    ]);
+
+    expect(actions.greet).toHaveBeenCalledExactlyOnceWith("Al", {
+      tone: "warm",
+      loud: true,
+    });
+  });
+
+  test("finds a deeper command by its description, and prints its line alone", async () => {
+    forgetPackageManager();
+
+    const { answer, readOutput, setRawMode } = stubKeyboard();
+
+    await awaitAll([
+      run([]),
+      answer(
+        ["choose a command", "schema"],
+        ["db migrate", enter],
+        ["Run this command?", down, enter],
+      ),
+    ]);
+
+    expect(readOutput()).toBe("demo db migrate\n");
+    expect(actions.migrate).not.toHaveBeenCalled();
+    expect(process.exitCode).toBeUndefined();
+    expect(setRawMode).toHaveBeenLastCalledWith(false);
+  });
+
+  test("states the package script a run started from", async () => {
+    vi.stubEnv("npm_lifecycle_event", "test");
+    vi.stubEnv("npm_config_user_agent", "pnpm/12.0.0");
+
+    const project = createTemporaryProject({
+      "package.json": JSON.stringify({
+        scripts: { test: "demo db" },
+      }),
+    });
+
+    vi.stubEnv("npm_package_json", project.resolve("package.json"));
+
+    const { answer, readOutput } = stubKeyboard();
+
+    await awaitAll([
+      run(["db"]),
+      answer(["choose a command", enter], ["Run this command?", down, enter]),
+    ]);
+
+    expect(readOutput()).toBe("pnpm run test migrate\n");
+  });
+
+  test("prints for the scenario of the command chosen", async () => {
+    const { answer, readOutput } = stubKeyboard();
+
+    actions.migrate.mockImplementationOnce(() => {
+      getReporter().log("migrated");
+    });
+
+    await awaitAll([
+      run(["db"]),
+      answer(["choose a command", enter], ["Run this command?", enter]),
+    ]);
+
+    expect(JSON.parse(readOutput())).toMatchObject({ text: "migrated" });
+  });
+
+  test("goes up to the root, then takes the raw arguments of a forwarding command", async () => {
+    const { answer } = stubKeyboard();
+
+    await awaitAll([
+      run(["db"]),
+      answer(
+        ["demo db: choose a command", escape],
+        ["demo: choose a command", down, down, enter],
+        ["Arguments of demo sh", `--next 'a b`, enter],
+        ["left open", "'", enter],
+        ["Run this command?", enter],
+      ),
+    ]);
+
+    expect(actions.forward).toHaveBeenCalledExactlyOnceWith(["--next", "a b"]);
+  });
+
+  test("lists plumbing commands apart, and directly where a group holds no others", async () => {
+    const { answer, readScreen } = stubKeyboard();
+
+    await awaitAll([
+      run([]),
+      answer(
+        ["plumbing commands (1)", down, down, down, down, enter],
+        ["choose a plumbing command", enter],
+        ["demo inner: choose a command", end],
+      ),
+    ]);
+
+    const [
+      direct = "",
+      apart = "",
+    ] = split(readScreen(), "choose a plumbing command");
+
+    expect(direct).not.toContain("inner");
+    expect(apart).toContain("inner");
+    expect(readScreen()).toContain("dump");
+  });
+
+  test.each([
+    ["Escape", escape],
+    ["Ctrl-D", end],
+  ])("%s at the root runs nothing and succeeds", async (_name, key) => {
+    const { answer, readOutput, setRawMode } = stubKeyboard();
+
+    await awaitAll([run([]), answer(["choose a command", key])]);
+
+    expect(readOutput()).toBe("");
+    expect(process.exitCode).toBeUndefined();
+    expect(setRawMode).toHaveBeenLastCalledWith(false);
+  });
+
+  test("Ctrl-C interrupts the run, the terminal restored", async () => {
+    const controller = new AbortController();
+
+    const kill = vi.spyOn(process, "kill").mockImplementation(() => {
+      controller.abort();
+
+      return true;
+    });
+
+    const { answer, setRawMode } = stubKeyboard();
+
+    await awaitAll([
+      run([], { signal: controller.signal }),
+      answer(["choose a command", enter], ["<who>", interrupt]),
+    ]);
+
+    expect(kill).toHaveBeenCalledExactlyOnceWith(process.pid, "SIGINT");
+    expect(process.exitCode).toBe(130);
+    expect(setRawMode).toHaveBeenLastCalledWith(false);
+
+    kill.mockRestore();
+  });
+
+  test.each([
+    {
+      when: "for an agent",
+      args: [],
+      detected: "agent",
+    },
+    {
+      when: "for an agent asking for people's output",
+      args: ["--output", "human"],
+      detected: "agent",
+    },
+    {
+      when: "printing JSON",
+      args: ["--output", "json"],
+      detected: "human",
+    },
+    {
+      when: "with another error",
+      args: ["--bogus"],
+      detected: "human",
+    },
+    {
+      when: "without a terminal to read",
+      args: [],
+      detected: "human",
+      isTTY: false,
+    },
+  ])(
+    "a run $when fails as before",
+    async ({ args, detected, isTTY = true }) => {
+      const { input, readScreen, setRawMode } = stubKeyboard();
+
+      input.isTTY = isTTY;
+
+      await run(["db", ...args], { detected });
+
+      expect(process.exitCode).toBe(1);
+      expect(readScreen()).toMatch(/no command given|--bogus/u);
+      expect(setRawMode).not.toHaveBeenCalled();
+    },
+  );
+});

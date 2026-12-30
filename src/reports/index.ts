@@ -26,6 +26,7 @@ export {
   titleEntry,
   treeEntry,
 } from "#entries";
+export { measureColumns } from "#reports/utils/measureColumns.ts";
 export { readReportText } from "#reports/utils/readReportText.ts";
 
 export { renderDenseEntry } from "#reports/utils/renderDenseEntry.ts";

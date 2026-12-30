@@ -159,7 +159,7 @@ A run awaits what an action or extension defers before it ends, the last deferre
 
 ## Extend it
 
-A run given no extensions uses `defaultExtensions`, from `/extensions`: help, chaining, verbosity, output choice and timings. Name your own to drop, replace or add some:
+A run given no extensions uses `defaultExtensions`, from `/extensions`: help, the navigator, chaining, verbosity, output choice and timings. Name your own to drop, replace or add some:
 
 ```ts
 // extended.ts
@@ -190,7 +190,9 @@ await runProgram(demo, {
 });
 ```
 
-An extension splits a run into several, sets its verbosity or scenario, answers instead of the command, or reports once it ends. Give its `engine` as a function importing it to load it only once triggered.
+An extension splits a run into several, sets its verbosity or scenario, finds what to run when no command is given, answers instead of the command, or reports once it ends. Give its `engine` as a function importing it to load it only once triggered.
+
+The navigator opens when a person at a terminal reaches a group without naming a command: it lists and searches the commands, shows the contract of the one chosen, asks for its arguments and options, then runs it or prints its command line. For an agent, CI, a pipe or another `--output`, such a run prints help and fails. Leave `navigator` out of the extensions to have it do so for everyone.
 
 Whatever loads lazily takes a module by its default export: a loader selects any other export by name, as `greet` does above.
 
@@ -344,16 +346,16 @@ await fakeExecutables(
 
 ## Entries
 
-| Entry                                                              | Holds                                                                |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| `@auaust/extendo`                                                  | The declarers, run context access and `runProgram` with its defaults |
-| `/engine`                                                          | The run engine alone, whose `runProgram` takes its output            |
-| `/extensions`                                                      | `defaultExtensions`                                                  |
-| `/launch`                                                          | `launch`, for executables                                            |
-| `/help`, `/version`, `/chain`, `/verbosity`, `/output`, `/timings` | One extension each                                                   |
-| `/reports`                                                         | Reporters, report entries, styled text and the dense printer         |
-| `/scenarios`                                                       | `scenarioOutput` and the default scenarios: `agent`, `human`, `json` |
-| `/discovery`                                                       | Programs found in directories                                        |
-| `/executables`                                                     | `createExecutable`, running other programs                           |
-| `/testing`                                                         | Captured runs, answers for the programs they run, and `checkProgram` |
-| `/eslint`                                                          | The ESLint plugin, and the type `Rules` of its rules                 |
+| Entry                                                                            | Holds                                                                |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `@auaust/extendo`                                                                | The declarers, run context access and `runProgram` with its defaults |
+| `/engine`                                                                        | The run engine alone, whose `runProgram` takes its output            |
+| `/extensions`                                                                    | `defaultExtensions`                                                  |
+| `/launch`                                                                        | `launch`, for executables                                            |
+| `/help`, `/navigator`, `/version`, `/chain`, `/verbosity`, `/output`, `/timings` | One extension each                                                   |
+| `/reports`                                                                       | Reporters, report entries, styled text and the dense printer         |
+| `/scenarios`                                                                     | `scenarioOutput` and the default scenarios: `agent`, `human`, `json` |
+| `/discovery`                                                                     | Programs found in directories                                        |
+| `/executables`                                                                   | `createExecutable`, running other programs                           |
+| `/testing`                                                                       | Captured runs, answers for the programs they run, and `checkProgram` |
+| `/eslint`                                                                        | The ESLint plugin, and the type `Rules` of its rules                 |

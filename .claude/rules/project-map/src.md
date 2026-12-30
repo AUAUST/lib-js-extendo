@@ -16,9 +16,10 @@ src/  executables < entries < reports < scenarios < declarations < engine < exte
 │  └─ parts/  [isolated]  [domains]  The rules on what each part of extendo is used for, each part's its own.
 │     └─ core  The rules on declarations: commands, options and arguments.
 ├─ executables*  Run other programs.
-├─ extensions*{chain* help* output* timings* verbosity* version*}  Provide the extensions a program's runs may use, each replaceable.
+├─ extensions*{chain* help* navigator* output* timings* verbosity* version*}  Provide the extensions a program's runs may use, each replaceable.
 │  ├─ chain*  Run several invocations in one process, --next separating them.
 │  ├─ help*  Print the contract of a program's commands, on --help, through the help command and at a group given no command.
+│  ├─ navigator*  Let a person at a terminal find, fill in and run a command, from a group given no command.
 │  ├─ output*  Choose the scenario a run prints for, on --output.
 │  ├─ timings*  Print how long a run's phases took, on --timings and at debug verbosity.
 │  ├─ verbosity*  Set a run's verbosity, on --silent, --quiet, --verbose and --debug.

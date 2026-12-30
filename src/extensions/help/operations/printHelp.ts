@@ -3,10 +3,7 @@ import {
   type ProgramInspector,
   type TakeOverRequest,
 } from "#declarations";
-import { describeFailures } from "#engine";
-import { describeHelp } from "#extensions/help/operations/describeHelp.ts";
-import { helpEntry } from "#extensions/help/utils/helpEntry.ts";
-import { unavailableEntry } from "#extensions/help/utils/unavailableEntry.ts";
+import { helpReader } from "#extensions/help/adapters/helpReader.ts";
 
 /**
  * Prints the help of `target` and the commands under it, then those unavailable
@@ -18,19 +15,7 @@ export async function printHelp(
 ): Promise<void> {
   const reporter = getReporter();
 
-  const {
-    contract,
-    unavailable,
-    failures,
-  } = await describeHelp(inspector, target);
-
-  reporter.log(helpEntry(contract));
-
-  if (unavailable.length > 0) {
-    reporter.info(unavailableEntry(unavailable));
-  }
-
-  for (const description of describeFailures(failures)) {
-    reporter.warn(description);
+  for (const { entry, kind } of await helpReader.describe(inspector, target)) {
+    reporter[kind](entry);
   }
 }

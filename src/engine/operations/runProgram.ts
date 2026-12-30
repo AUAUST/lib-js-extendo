@@ -3,7 +3,6 @@ import { createRun } from "#engine/factories/createRun.ts";
 import { createRunOutput } from "#engine/factories/createRunOutput.ts";
 import { createRunVerbosity } from "#engine/factories/createRunVerbosity.ts";
 import { createRunWatch } from "#engine/factories/createRunWatch.ts";
-import { applySets } from "#engine/operations/applySets.ts";
 import { applyWraps } from "#engine/operations/applyWraps.ts";
 import { dropClosedOutput } from "#engine/operations/dropClosedOutput.ts";
 import { executeRun } from "#engine/operations/executeRun.ts";
@@ -12,10 +11,11 @@ import { listenForAborts } from "#engine/operations/listenForAborts.ts";
 import { measureStartup } from "#engine/operations/measureStartup.ts";
 import { reportAbort } from "#engine/operations/reportAbort.ts";
 import { reportRunFailure } from "#engine/operations/reportRunFailure.ts";
-import { resolveRun } from "#engine/operations/resolveRun.ts";
 import { runSteps } from "#engine/operations/runSteps.ts";
+import { settleRun } from "#engine/operations/settleRun.ts";
 import { describeRunning } from "#engine/utils/describeRunning.ts";
 import { isFailingExitCode } from "#engine/utils/isFailingExitCode.ts";
+import { listGivenNames } from "#engine/utils/listGivenNames.ts";
 import { toDebugVariable } from "#engine/utils/toDebugVariable.ts";
 import type {
   ExtensionDeclaration,
@@ -24,19 +24,8 @@ import type {
   Resolution,
   RunContext,
 } from "#declarations";
-import type { RunOutput, RunVerbosity } from "#engine/apis";
 import type { RunResolution, RunSettings } from "#engine/types";
-import type { OpenOutput, Output } from "#scenarios";
-
-function listGivenNames(
-  resolution: RunResolution | undefined,
-): ReadonlySet<string> {
-  return new Set([...(resolution?.given.keys() ?? [])].map(({ name }) => name));
-}
-
-function readScenario(resolution: RunResolution): string | undefined {
-  return resolution.kind === "takeOver" ? undefined : resolution.scenario;
-}
+import type { Output } from "#scenarios";
 
 function readDescriber(
   invocation: Resolution | undefined,
@@ -44,42 +33,20 @@ function readDescriber(
   return invocation?.kind === "invocation" ? invocation.describe : undefined;
 }
 
-/**
- * Lets the extensions `resolution` triggers set the run, then opens its output,
- * with what those failing threw.
- */
-async function openRun(
-  resolution: RunResolution,
-  {
-    extensions,
-    verbosity,
-    runOutput,
-  }: {
-    readonly extensions: readonly ExtensionDeclaration[];
-    readonly verbosity: RunVerbosity;
-    readonly runOutput: RunOutput;
-  },
-): Promise<{
-  readonly session: OpenOutput;
-  readonly failures: readonly unknown[];
-}> {
-  const {
-    scenario,
-    failures,
-  } = await applySets(extensions, listGivenNames(resolution), {
-    values: resolution.values,
-    scenario: readScenario(resolution),
-    setVerbosity: verbosity.set,
-  });
-
-  return { session: await runOutput.open({ scenario }), failures };
-}
-
 interface PrintedRunSettings extends RunSettings {
   /**
    * Where the run prints, opened once its scenario resolves.
    */
   readonly output: Output;
+}
+
+/**
+ * What a run holds to report on itself, its resolution once it has one.
+ */
+interface CurrentRun {
+  readonly args: readonly string[];
+  readonly extensions: readonly ExtensionDeclaration[];
+  readonly resolution?: RunResolution;
 }
 
 /**
@@ -99,16 +66,13 @@ export async function runProgram(
   }: PrintedRunSettings,
 ): Promise<void> {
   const readPhases = measureStartup();
+  const deferrals = createDeferrals();
 
-  dropClosedOutput(process.stdout);
-  dropClosedOutput(process.stderr);
+  dropClosedOutput();
 
-  const args = argv.slice(2);
   const debugVariable = toDebugVariable(program.root.name);
   const verbosity = createRunVerbosity(isDebugEnvironment(debugVariable));
   const runOutput = createRunOutput(output, verbosity.read);
-
-  const deferrals = createDeferrals();
 
   const aborts = listenForAborts(signal, {
     end: () => deferrals.settle().finally(runOutput.finish),
@@ -136,36 +100,36 @@ export async function runProgram(
     run,
   };
 
-  let extensions = given;
-  let resolution: RunResolution | undefined;
+  let current: CurrentRun = { args: argv.slice(2), extensions: given };
   let entered: Resolution | undefined;
   let failed = false;
 
   async function execute() {
-    const resolved = await resolveRun(program, args, { output, extensions });
-
-    ({ resolution, extensions } = resolved);
-
-    setProgram(resolved.inspector);
-
-    const { session, failures } = await openRun(resolution, {
-      extensions,
+    const settled = await settleRun(program, {
+      ...current,
+      output,
       verbosity,
-      runOutput,
-    });
-
-    await executeRun(resolution, {
-      session,
-      context,
-      extensions,
-      failures,
-      enter(invocation) {
-        entered = invocation;
+      setProgram,
+      onResolved(resolved) {
+        current = resolved;
       },
     });
+
+    if (settled !== undefined) {
+      await executeRun(settled.resolution, {
+        ...settled,
+        session: await runOutput.open(settled),
+        context,
+        enter(invocation) {
+          entered = invocation;
+        },
+      });
+    }
   }
 
   async function wrap() {
+    const { extensions, resolution } = current;
+
     entered = undefined;
 
     await applyWraps(
@@ -191,12 +155,12 @@ export async function runProgram(
 
     await reportRunFailure(error, {
       context,
-      args,
-      path: resolution?.path,
+      args: current.args,
+      path: current.resolution?.path,
       describe: describeFailure,
       verbosity,
       debugVariable,
-      extensions,
+      extensions: current.extensions,
       handlers,
     });
   }

@@ -102,7 +102,10 @@ const suggestions = /\/node_modules\/leven\//u;
 
 const engines = [
   /\/chainEngine\.ts/u,
+  /\/navigatorEngine\.ts/u,
+  /\/extensions\/navigator\/(?:factories|operations|utils)\//u,
   /\/timingsEntry\.ts/u,
+  /\/extensions\/help\/adapters\//u,
   /\/extensions\/help\/operations\//u,
   /\/extensions\/help\/utils\//u,
   /\/extensions\/version\/operations\//u,
@@ -115,6 +118,7 @@ const loadedPrinters = [/\/createRichPrinter\.ts/u, /\/jsonPrinter\.ts/u];
 const extensions = [
   "chain",
   "help",
+  "navigator",
   "output",
   "timings",
   "verbosity",

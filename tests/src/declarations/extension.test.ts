@@ -13,6 +13,7 @@ import {
   runProgram,
   type CommandDeclaration,
   type ExtensionDeclaration,
+  type RedirectRequest,
   type SubcommandListing,
 } from "@auaust/extendo";
 import { defaultExtensions } from "@auaust/extendo/extensions";
@@ -684,5 +685,113 @@ describe("extension", () => {
     expect(await print(root, [examples], "help", "laef")).toContain(
       "unknown command 'laef'",
     );
+  });
+
+  describe("redirect", () => {
+    function createRedirect(redirected: readonly string[] | undefined) {
+      const redirect = vi.fn((_request: RedirectRequest) => redirected);
+
+      return {
+        redirect,
+        extension: extension({
+          name: "redirect",
+          redirect: {
+            engine: () => {
+              return { answers: () => true, redirect };
+            },
+          },
+        }),
+      };
+    }
+
+    const action = vi.fn();
+
+    const root = command({
+      name: "cli",
+      subcommands: [
+        command({
+          name: "group",
+          subcommands: [
+            command({ name: "leaf", action }),
+            command({
+              name: "broken",
+              describe: () => "described",
+              action() {
+                throw new Error("raw");
+              },
+            }),
+          ],
+        }),
+      ],
+    });
+
+    async function runRedirected(
+      redirected: readonly string[] | undefined,
+      ...args: string[]
+    ) {
+      action.mockClear();
+
+      const { redirect, extension: redirecting } = createRedirect(redirected);
+
+      const run = await captureProgram(program({ root }), args, {
+        extensions: [...defaultExtensions, redirecting],
+      });
+
+      return { ...run, redirect };
+    }
+
+    test("runs the arguments answered in place of those naming no command", async () => {
+      const { redirect, exitCode, failure } = await runRedirected(
+        ["group", "leaf"],
+        "--output=json",
+        "group",
+        "--verbose",
+      );
+
+      const [request] = redirect.mock.calls[0] ?? [];
+
+      expect(request).toMatchObject({
+        path: ["group"],
+        args: ["--output=json", "group", "--verbose"],
+        options: ["--output", "json", "--verbose"],
+        scenario: "json",
+      });
+
+      expect(action).toHaveBeenCalledOnce();
+      expect(failure).toBeUndefined();
+      expect(exitCode).toBe(0);
+    });
+
+    test("succeeds with nothing run once answered no arguments", async () => {
+      const { exitCode, output } = await runRedirected(undefined, "group");
+
+      expect({ exitCode, output }).toEqual({ exitCode: 0, output: "" });
+      expect(action).not.toHaveBeenCalled();
+    });
+
+    test("fails as the arguments answered do, asking once", async () => {
+      const described = await runRedirected(["group", "broken"]);
+
+      const unnamed = await runRedirected(["group"]);
+
+      expect(described.output).toContain("described");
+      expect(described.exitCode).toBe(1);
+      expect(unnamed.output).toContain("no command given");
+      expect(unnamed.redirect).toHaveBeenCalledOnce();
+    });
+
+    test("leaves alone a run failing otherwise", async () => {
+      const {
+        redirect,
+        output,
+      } = await runRedirected(["group", "leaf"], "nope");
+
+      const both = await runRedirected(["group", "leaf"], "group", "--nope");
+
+      expect(output).toContain("nope");
+      expect(both.output).toContain("--nope");
+      expect(redirect).not.toHaveBeenCalled();
+      expect(both.redirect).not.toHaveBeenCalled();
+    });
   });
 });

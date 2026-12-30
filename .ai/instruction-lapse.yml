@@ -91,3 +91,13 @@ entries:
     happened: ran gh issue view, refused by a hook, one retry
     expected: read issues with planning issue read
     created: 2026-12-27T23:00:20Z
+  - id: IL-797d8e
+    subject: scratch copy of the project
+    happened: extracted the base commit by git archive with a linked node_modules
+    expected: a copy made through metalbrain scratch create
+    created: 2026-12-30T12:07:32Z
+  - id: IL-830ab5
+    subject: cd outside a subshell
+    happened: a cd moved the session directory and broke two later calls
+    expected: directory changes only in a subshell
+    created: 2026-12-30T12:07:35Z

@@ -3,11 +3,6 @@ import type { RunOutput } from "#engine/apis";
 import type { ReportEntry, ReportKind, Verbosity } from "#reports";
 import type { OpenOutput, Output } from "#scenarios";
 
-// @debt a second run in one process counts the first in its total time, timed from the process's start
-function readProcessStart(): number {
-  return 0;
-}
-
 /**
  * Creates the output of a run printing through `output` at the verbosity
  * `readVerbosity` reads at each report.
@@ -25,11 +20,15 @@ export function createRunOutput(
   let finished = false;
 
   /** @effectful */
-  async function open(request: Parameters<RunOutput["open"]>[0] = {}) {
+  async function open({
+    scenario,
+    waited = 0,
+  }: Parameters<RunOutput["open"]>[0] = {}) {
     opening = output.open({
-      ...request,
+      scenario,
       verbosity: readVerbosity,
-      readStart: readProcessStart,
+      // @debt a second run in one process counts the first in its total time, timed from the process's start
+      readStart: () => waited,
     });
 
     try {

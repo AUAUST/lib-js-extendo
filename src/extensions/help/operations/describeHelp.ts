@@ -2,13 +2,13 @@ import { flatMap, map, some } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
 import { assign, freeze } from "@auaust/toolkit/object";
 
-import { helpAnnotation } from "#extensions/help/declarers/helpAnnotation.ts";
 import { describeHelpOptions } from "#extensions/help/operations/describeHelpOptions.ts";
 import { loadHelpFacts } from "#extensions/help/operations/loadHelpFacts.ts";
 import {
   foldSiblings,
   type Provided,
 } from "#extensions/help/utils/foldSiblings.ts";
+import { isPlumbing } from "#extensions/help/utils/isPlumbing.ts";
 import { splitHelpFacts } from "#extensions/help/utils/splitHelpFacts.ts";
 import type {
   CommandDeclaration,
@@ -38,10 +38,6 @@ interface Mounted {
 interface Omitted {
   readonly unavailable: HelpUnavailable[];
   readonly failures: unknown[];
-}
-
-function isPlumbing(declaration: CommandDeclaration): boolean {
-  return helpAnnotation.read(declaration).plumbing === true;
 }
 
 /**

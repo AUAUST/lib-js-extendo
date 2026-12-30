@@ -1,6 +1,7 @@
 import type { CommandDeclaration } from "#declarations/types/CommandDeclaration.ts";
 import type { CommandRemark } from "#declarations/types/CommandRemark.ts";
 import type { ExtensionOptions } from "#declarations/types/ExtensionOptions.ts";
+import type { ExtensionRedirect } from "#declarations/types/ExtensionRedirect.ts";
 import type { ExtensionSet } from "#declarations/types/ExtensionSet.ts";
 import type { ExtensionSplit } from "#declarations/types/ExtensionSplit.ts";
 import type { ExtensionTakeOver } from "#declarations/types/ExtensionTakeOver.ts";
@@ -23,6 +24,7 @@ export interface ExtensionDeclaration {
   readonly commands: readonly SubcommandSource[];
   readonly split?: ExtensionSplit;
   readonly set?: ExtensionSet;
+  readonly redirect?: ExtensionRedirect;
   readonly takeOver?: ExtensionTakeOver;
   readonly wrap?: ExtensionWrap;
   /**

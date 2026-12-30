@@ -324,3 +324,13 @@ entries:
     tried: pnpm engrenage eslint:suppress for rules new in engrenage 0.39.0
     stopped: agent commits may not raise suppression counts, so each violation had to be fixed first
     created: 2026-12-29T17:56:39Z
+  - id: FR-868c24
+    subject: pseudo-terminal in the command sandbox
+    tried: driving the navigator through python pty
+    stopped: the sandbox denies /dev/ptmx; ran the own demo driver outside it
+    created: 2026-12-30T12:07:28Z
+  - id: FR-a06bf2
+    subject: "@clack/prompts cancellation"
+    tried: relying on its cancel handling
+    stopped: Ctrl-D never settles, Escape and Ctrl-C share a symbol, abort listeners stay; handled in createAsker
+    created: 2026-12-30T12:07:30Z

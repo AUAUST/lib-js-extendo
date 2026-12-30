@@ -10,6 +10,11 @@ export interface Output {
    */
   readonly scenarios: readonly string[];
   /**
+   * The scenario the run's environment calls for, which a run naming none prints
+   * for; absent, nothing tells before it opens.
+   */
+  detect?(): Promise<string>;
+  /**
    * Opens `scenario`, else the detected one.
    *
    * @throws {Error} When it has no printer.

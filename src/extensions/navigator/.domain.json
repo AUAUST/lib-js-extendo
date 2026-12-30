@@ -1,0 +1,4 @@
+{
+  "specifier": "navigator",
+  "purpose": "Let a person at a terminal find, fill in and run a command, from a group given no command."
+}

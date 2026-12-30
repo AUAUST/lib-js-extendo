@@ -1,0 +1,17 @@
+import type { PromptRow } from "#extensions/navigator/types/PromptRow.ts";
+import type { Refuse } from "#extensions/navigator/types/Refuse.ts";
+
+/**
+ * How a list typing narrows asks for one of its rows.
+ */
+export interface SearchRequest<Value extends object> {
+  /**
+   * Read each time the list draws.
+   */
+  readMessage(): string;
+  /**
+   * The rows to list for the text typed, `redraw` listing them anew.
+   */
+  list(typed: string, redraw: () => void): readonly PromptRow<Value>[];
+  refuse?: Refuse<Value>;
+}

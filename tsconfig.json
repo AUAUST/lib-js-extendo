@@ -12,6 +12,7 @@
       "@auaust/extendo/extensions": ["./src/extensions/entry.ts"],
       "@auaust/extendo/chain": ["./src/extensions/chain/entry.ts"],
       "@auaust/extendo/help": ["./src/extensions/help/entry.ts"],
+      "@auaust/extendo/navigator": ["./src/extensions/navigator/entry.ts"],
       "@auaust/extendo/output": ["./src/extensions/output/entry.ts"],
       "@auaust/extendo/timings": ["./src/extensions/timings/entry.ts"],
       "@auaust/extendo/verbosity": ["./src/extensions/verbosity/entry.ts"],

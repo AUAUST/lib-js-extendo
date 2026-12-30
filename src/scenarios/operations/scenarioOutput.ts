@@ -16,10 +16,15 @@ export function scenarioOutput({
   scenarios = defaultScenarios,
   detectors = defaultDetectors,
 }: ScenarioSelection = {}): Output {
+  function detect() {
+    return detectScenario(detectors, scenarios);
+  }
+
   return freeze<Output>({
     scenarios: freeze(keys(scenarios)),
+    detect,
     async open({ scenario: named, verbosity, readStart }) {
-      const scenario = named ?? (await detectScenario(detectors, scenarios));
+      const scenario = named ?? (await detect());
 
       const printer = await loadScenarioPrinter(scenario, scenarios);
 

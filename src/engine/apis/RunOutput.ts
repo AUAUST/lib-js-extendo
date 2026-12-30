@@ -11,10 +11,13 @@ export interface RunOutput {
   readonly reporter: Reporter;
   /**
    * Opens the output for the scenario named, else the detected one, replaying
-   * the reports held.
+   * the reports held; the run's completion leaves out `waited`, the milliseconds
+   * it spent redirecting.
    */
   open(
-    request?: Pick<Parameters<Output["open"]>[0], "scenario">,
+    request?: Pick<Parameters<Output["open"]>[0], "scenario"> & {
+      readonly waited?: number;
+    },
   ): Promise<OpenOutput>;
   /**
    * Opens the output for the detected scenario unless it opened already.
