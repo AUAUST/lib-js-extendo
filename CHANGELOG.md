@@ -1,5 +1,19 @@
 # @auaust/extendo
 
+## 0.3.1
+
+### Patch Changes
+
+- Add the licenses of the bundled packages, in `dist/THIRD-PARTY-NOTICES.txt` (c3b55af83)
+- Change `--help` for a person to print the `after` of `helpNotes` under a `notes` heading, after the commands, instead of below the last option (064171f6b)
+- Add the `navigator` extension, from `@auaust/extendo/navigator` and among `defaultExtensions`: a person at a terminal reaching a group without naming a command lists and searches its commands, reads the contract of the one chosen, fills in its arguments and options under the command line they make, what the highlighted choice changes in it marked, then runs it or prints its command line (40de82341)
+- Change a run given no command at a group, with `defaultExtensions` at a person's terminal, to open the navigator instead of failing with help; for an agent, CI, a pipe or another `--output` it fails as before (40de82341)
+- Add `redirect` to `extension`: it answers a run given no command with the arguments to run instead, or ends it (40de82341)
+- Add the optional `detect` to `Output`, the scenario the environment calls for (40de82341)
+- Add `project` to what `launch` loads: the copy of `@auaust/extendo` the project in `directory` resolves runs the commands `runs` chooses, or every one, supplying the engine and the default output and extensions, unless it is missing or older than the program's (e6508c0db)
+- Add to `extensions`, wherever a program runs, is captured or is checked, a function composing the default extensions: `(defaults) => [...defaults, version("1.2.3")]` (e6508c0db)
+- Change the protocol version to promise that a copy runs programs declared with any older copy of its version from 0.3.0 on, a release breaking that raising it (e6508c0db)
+
 ## 0.3.0
 
 ### Minor Changes
