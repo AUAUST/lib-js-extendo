@@ -31,12 +31,9 @@ function describeAliases(aliases: readonly string[]): ReportSpan[][] {
 }
 
 function mountNode({ paths, description = "", ...facts }: HelpMount): TreeNode {
-  const { sections, note } = describeHelpSections(facts);
-
   const lines = assemble(
     describeConsider(facts.consider),
     describeAliases(facts.aliases),
-    note !== undefined && [[note]],
   );
 
   return {
@@ -44,7 +41,7 @@ function mountNode({ paths, description = "", ...facts }: HelpMount): TreeNode {
     label: description,
     heading: true,
     ...(lines.length > 0 && { text: joinSpanLines(lines) }),
-    children: sections,
+    children: describeHelpSections(facts),
   };
 }
 
@@ -60,8 +57,6 @@ function listingNode(
   const named = map(listing.paths, (path) => {
     return path.length === 0 ? [program] : [program, ...path];
   });
-
-  const { sections, note } = describeHelpSections(listing);
 
   const usage = assemble(
     [styled("command", describeHelpPaths(named))],
@@ -80,11 +75,10 @@ function listingNode(
         listHelpRemarks(listing).map((remark) => {
           return [styled("muted", remark)];
         }),
-        note !== undefined && [[note]],
       ),
     ),
     children: assemble(
-      sections,
+      describeHelpSections(listing),
       map(listing.mounts, mountNode),
       runOptions !== undefined && listing.kind !== "forwarding" && [runOptions],
     ),

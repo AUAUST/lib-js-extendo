@@ -24,3 +24,13 @@ entries:
     need: tell whether a package version precedes another
     instead: wrote isOlderVersion in src/launch/utils
     created: 2026-12-30T13:19:23Z
+  - id: MI-fe3667
+    subject: license texts of bundled dependencies in a build
+    need: publish the notices of the MIT packages the bundle inlines
+    instead: a small build plugin in extendo, its place being the tsdown preset of engrenage
+    created: 2026-12-30T13:32:03Z
+  - id: MI-b0677f
+    subject: terminal screen emulation in tests
+    need: show a prompt redraws without remnants
+    instead: tests/helpers/drawScreen.ts
+    created: 2026-12-30T13:49:50Z

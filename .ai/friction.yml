@@ -251,3 +251,8 @@ entries:
     tried: pnpm add -D with prefer-offline
     stopped: store operation lock not writable; reran outside the sandbox
     created: 2026-12-30T13:19:24Z
+  - id: FR-11fca9
+    subject: offline pnpm install fails its release age check
+    tried: pnpm install --offline after declaring a locked package
+    stopped: no cached registry metadata; the store is outside the sandbox
+    created: 2026-12-30T13:49:49Z

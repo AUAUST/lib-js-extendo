@@ -360,12 +360,14 @@ describe("help", () => {
       [
         "  │ consider: Before releasing.",
         "  │ Never after.",
-        "  │ Reads the notes.",
         "  │",
-        "  │ - first",
-        "  │   - nested, holding enough words to wrap at sixty",
-        "  │   columns",
-        "  │ - last",
+        "  ├ notes",
+        "  │   Reads the notes.",
+        "  │",
+        "  │   - first",
+        "  │     - nested, holding enough words to wrap at sixty",
+        "  │     columns",
+        "  │   - last",
       ].join("\n"),
     );
   });

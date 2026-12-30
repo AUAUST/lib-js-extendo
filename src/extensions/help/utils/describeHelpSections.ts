@@ -1,5 +1,4 @@
-import { isNotUndefined } from "@auaust/toolkit";
-import { flatMap, last, map } from "@auaust/toolkit/array";
+import { assemble, flatMap, map } from "@auaust/toolkit/array";
 import { defined } from "@auaust/toolkit/object";
 
 import {
@@ -27,68 +26,54 @@ function argumentField(argument: HelpArgument): ReportField {
   };
 }
 
-function section(
+function fieldsSection(
   label: string,
   fields: readonly ReportField[],
-): TreeNode | undefined {
+): TreeNode[] {
   return fields.length === 0
-    ? undefined
-    : {
-        label,
-        heading: true,
-        fields,
-        children: [],
-      };
-}
-
-/**
- * The sections stating `facts` for a person, its closing text ending the last
- * section of fields, returned apart when it has none.
- *
- * @pure
- */
-export function describeHelpSections(facts: HelpFacts): {
-  sections: TreeNode[];
-  note?: ReportSpan;
-} {
-  const sections = [
-    section("arguments", map(facts.arguments, argumentField)),
-    section("options", map(facts.options, helpOptionField)),
-  ].filter(isNotUndefined);
-
-  const note = facts.after === undefined
-    ? undefined
-    : styled("muted", facts.after);
-
-  const lastSection = last(sections);
-
-  const commands = facts.subcommands.length === 0
     ? []
     : [
         {
-          label: "commands",
+          label,
           heading: true,
-          text: flatMap(facts.subcommands, (name, index): ReportSpan[] => {
-            const command = styled("command", name);
-
-            return index === 0 ? [command] : [", ", command];
-          }),
+          fields,
           children: [],
         },
       ];
+}
 
-  if (note === undefined || lastSection === undefined) {
-    return {
-      sections: [...sections, ...commands],
-      ...defined({ note }),
-    };
-  }
-
+function textSection(label: string, text: readonly ReportSpan[]): TreeNode {
   return {
-    sections: [
-      ...sections.slice(0, -1),
-      { ...lastSection, text: [note] },
-      ...commands,
-    ],
+    label,
+    heading: true,
+    text,
+    children: [],
   };
+}
+
+function describeCommands(names: readonly string[]): ReportSpan[] {
+  return flatMap(names, (name, index): ReportSpan[] => {
+    const command = styled("command", name);
+
+    return index === 0 ? [command] : [", ", command];
+  });
+}
+
+/**
+ * The sections stating `facts` for a person, its closing text last in
+ * one of its own.
+ *
+ * @pure
+ */
+export function describeHelpSections(facts: HelpFacts): TreeNode[] {
+  return assemble(
+    fieldsSection("arguments", map(facts.arguments, argumentField)),
+    fieldsSection("options", map(facts.options, helpOptionField)),
+    facts.subcommands.length > 0 && [
+      textSection("commands", describeCommands(facts.subcommands)),
+    ],
+    facts.after !== undefined && [
+      textSection("notes", [styled("muted", facts.after)]),
+    ],
+  );
 }
