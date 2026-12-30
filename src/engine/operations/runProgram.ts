@@ -1,13 +1,10 @@
-import { createDeferrals } from "#engine/factories/createDeferrals.ts";
+import { createProcessHold } from "#engine/factories/createProcessHold.ts";
 import { createRun } from "#engine/factories/createRun.ts";
-import { createRunOutput } from "#engine/factories/createRunOutput.ts";
 import { createRunVerbosity } from "#engine/factories/createRunVerbosity.ts";
-import { createRunWatch } from "#engine/factories/createRunWatch.ts";
+import { createSuccession } from "#engine/factories/createSuccession.ts";
 import { applyWraps } from "#engine/operations/applyWraps.ts";
-import { dropClosedOutput } from "#engine/operations/dropClosedOutput.ts";
 import { executeRun } from "#engine/operations/executeRun.ts";
 import { isDebugEnvironment } from "#engine/operations/isDebugEnvironment.ts";
-import { listenForAborts } from "#engine/operations/listenForAborts.ts";
 import { measureStartup } from "#engine/operations/measureStartup.ts";
 import { reportAbort } from "#engine/operations/reportAbort.ts";
 import { reportRunFailure } from "#engine/operations/reportRunFailure.ts";
@@ -24,7 +21,7 @@ import type {
   Resolution,
   RunContext,
 } from "#declarations";
-import type { RunResolution, RunSettings } from "#engine/types";
+import type { HandOver, RunResolution, RunSettings } from "#engine/types";
 import type { Output } from "#scenarios";
 
 function readDescriber(
@@ -38,6 +35,10 @@ interface PrintedRunSettings extends RunSettings {
    * Where the run prints, opened once its scenario resolves.
    */
   readonly output: Output;
+  /**
+   * What may run the arguments in the run's place.
+   */
+  readonly handOver?: HandOver | undefined;
 }
 
 /**
@@ -62,24 +63,18 @@ export async function runProgram(
     extensions: given = [],
     argv = process.argv,
     signal,
+    handOver,
     ...handlers
   }: PrintedRunSettings,
 ): Promise<void> {
   const readPhases = measureStartup();
-  const deferrals = createDeferrals();
-
-  dropClosedOutput();
+  const succession = createSuccession(handOver);
 
   const debugVariable = toDebugVariable(program.root.name);
   const verbosity = createRunVerbosity(isDebugEnvironment(debugVariable));
-  const runOutput = createRunOutput(output, verbosity.read);
+  const hold = createProcessHold([output, verbosity.read], signal);
 
-  const aborts = listenForAborts(signal, {
-    end: () => deferrals.settle().finally(runOutput.finish),
-    endAtOnce: runOutput.finishAtOnce,
-  });
-
-  const watch = createRunWatch(aborts.fail);
+  const { deferrals, isAborted, runOutput, watch } = hold;
 
   const { run, setProgram } = createRun({
     reporter: runOutput.reporter,
@@ -95,7 +90,7 @@ export async function runProgram(
   });
 
   const context: RunContext = {
-    signal: aborts.signal,
+    signal: hold.signal,
     reporter: runOutput.reporter,
     run,
   };
@@ -113,6 +108,7 @@ export async function runProgram(
       onResolved(resolved) {
         current = resolved;
       },
+      isHandedOver: succession.isHandedOver,
     });
 
     if (settled !== undefined) {
@@ -166,7 +162,7 @@ export async function runProgram(
   }
 
   function fail(error: unknown): () => Promise<void> {
-    if (aborts.isAborted()) {
+    if (isAborted()) {
       return () => reportAbort(error, runOutput);
     }
 
@@ -184,7 +180,8 @@ export async function runProgram(
       },
       {
         watch,
-        isAborted: aborts.isAborted,
+        isAborted,
+        isHandedOver: succession.isFound,
         step: {
           context,
           deferrals,
@@ -193,10 +190,6 @@ export async function runProgram(
       },
     );
   } finally {
-    await runOutput
-      .finish()
-      .finally(aborts.stopListening)
-      .finally(deferrals.close)
-      .finally(watch.stop);
+    await hold.end({ succession, failed });
   }
 }

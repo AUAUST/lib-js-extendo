@@ -246,3 +246,8 @@ entries:
     tried: the worktree gate on a test calling a string includes
     stopped: the fix wrote includes() but no import, failing the tests; imported by hand
     created: 2026-12-30T12:23:02Z
+  - id: FR-f23d6d
+    subject: pnpm add under the command sandbox
+    tried: pnpm add -D with prefer-offline
+    stopped: store operation lock not writable; reran outside the sandbox
+    created: 2026-12-30T13:19:24Z

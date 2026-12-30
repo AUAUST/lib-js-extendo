@@ -7,13 +7,14 @@ export function runScript(
   content: string,
   args: readonly string[] = [],
   env: NodeJS.ProcessEnv = process.env,
+  files: Record<string, string> = {},
 ): Promise<{
   code: unknown;
   signal: unknown;
   stdout: string;
   stderr: string;
 }> {
-  const project = createTemporaryProject({ "cli.mjs": content });
+  const project = createTemporaryProject({ ...files, "cli.mjs": content });
 
   return new Promise((resolve) => {
     execFile(

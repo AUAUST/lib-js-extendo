@@ -13,7 +13,9 @@ export { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
 export { toDebugVariable } from "#engine/utils/toDebugVariable.ts";
 
 export type {
+  HandOver,
   ProgramCheck,
+  ReachedCommand,
   ResolutionSettings,
   RunFailure,
   RunSettings,

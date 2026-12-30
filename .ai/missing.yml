@@ -19,3 +19,8 @@ entries:
     need: show a pasteable command line and read typed arguments
     instead: quoteArgument and splitWords in src/extensions/navigator/utils
     created: 2026-12-30T12:07:37Z
+  - id: MI-7eae96
+    subject: semver precedence comparison
+    need: tell whether a package version precedes another
+    instead: wrote isOlderVersion in src/launch/utils
+    created: 2026-12-30T13:19:23Z

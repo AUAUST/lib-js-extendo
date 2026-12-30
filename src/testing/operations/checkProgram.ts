@@ -1,8 +1,8 @@
 import { keys } from "@auaust/toolkit/object";
 
 import { command, program, type ProgramDeclaration } from "#declarations";
+import { loadExtensions } from "#defaults";
 import { checkDeclarations, type ProgramCheck } from "#engine";
-import { defaultExtensions } from "#extensions";
 import { defaultScenarios } from "#scenarios";
 import { captureProgram } from "#testing/operations/captureProgram.ts";
 import type { CheckSettings } from "#testing/types";
@@ -17,7 +17,7 @@ import type { CheckSettings } from "#testing/types";
  */
 export async function checkProgram(
   checked: ProgramDeclaration,
-  { extensions = defaultExtensions }: CheckSettings = {},
+  { extensions }: CheckSettings = {},
 ): Promise<ProgramCheck> {
   const checks: ProgramCheck[] = [];
 
@@ -29,7 +29,7 @@ export async function checkProgram(
           checks.push(
             await checkDeclarations(checked, {
               output: { scenarios: keys(defaultScenarios) },
-              extensions,
+              extensions: await loadExtensions(extensions),
             }),
           );
         },

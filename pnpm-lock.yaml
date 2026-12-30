@@ -219,6 +219,9 @@ importers:
       eslint:
         specifier: ^10.0.0
         version: 10.17.0(jiti@2.7.0)
+      extendo-0.3.0:
+        specifier: npm:@auaust/extendo@0.3.0
+        version: '@auaust/extendo@0.3.0(eslint@10.17.0(jiti@2.7.0))'
       jiti:
         specifier: ^2.7.0
         version: 2.7.0

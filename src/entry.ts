@@ -14,7 +14,11 @@ export {
   option,
   program,
 } from "#declarations";
-export { runProgram, type ProgramRunSettings } from "#defaults";
+export {
+  runProgram,
+  type ProgramRunSettings,
+  type RunExtensions,
+} from "#defaults";
 export type {
   Annotation,
   ArgumentDeclaration,

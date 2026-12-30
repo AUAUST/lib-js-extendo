@@ -24,7 +24,7 @@ src/  executables < entries < reports < scenarios < declarations < engine < exte
 │  ├─ timings*  Print how long a run's phases took, on --timings and at debug verbosity.
 │  ├─ verbosity*  Set a run's verbosity, on --silent, --quiet, --verbose and --debug.
 │  └─ version*  Print a program's version on --version.
-├─ launch*  Launch a program from its executable: enable Node's module compile cache, then load the program and the run engine, so the cache covers them.
+├─ launch*  Launch a program from its executable: enable Node's module compile cache, then load the program and the run engine, so the cache covers them, and run it on the copy of the library a project resolves where the program asks for it.
 ├─ reports*  Report typed messages to the handler the running program chooses, showing only those the run's verbosity allows.
 ├─ scenarios*  Resolve the output scenario a run prints for, from a flag or the program's ordered detectors, and load the printer bound to it.
 └─ testing*  Run a program or one command in a test and hand back its reports and outcome, answering for the programs it runs, and check a program's declarations.

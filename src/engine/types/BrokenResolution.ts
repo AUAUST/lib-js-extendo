@@ -1,4 +1,5 @@
 import type { ResolvedOptions } from "#declarations";
+import type { ReachedCommand } from "#engine/types/ReachedCommand.ts";
 
 /**
  * A run whose declarations failed to load or contradict each other, with the run
@@ -12,4 +13,8 @@ export interface BrokenResolution extends ResolvedOptions {
    * The scenario the last command reached or a group above it declares.
    */
   readonly scenario?: string;
+  /**
+   * The commands reached before it broke.
+   */
+  readonly reached?: readonly ReachedCommand[];
 }

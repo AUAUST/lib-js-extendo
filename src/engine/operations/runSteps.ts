@@ -4,9 +4,9 @@ import { isFailingExitCode } from "#engine/utils/isFailingExitCode.ts";
 import type { RunWatch } from "#engine/apis";
 
 /**
- * Executes a run, named in failures as `describe` states, then, unless aborted,
- * lets `wrap` report on it, `step.onError` handling each failure, then sets the
- * exit code of an aborted one not failing already.
+ * Executes a run, named in failures as `describe` states, then, unless aborted or
+ * handed over, lets `wrap` report on it, `step.onError` handling each failure,
+ * then sets the exit code of an aborted one not failing already.
  *
  * @throws {unknown} What `step.onError` returns throws.
  */
@@ -23,16 +23,18 @@ export async function runSteps(
   {
     watch,
     isAborted,
+    isHandedOver,
     step,
   }: {
     watch: RunWatch;
     isAborted(): boolean;
+    isHandedOver(): boolean;
     step: Parameters<typeof runStep>[1];
   },
 ): Promise<void> {
   await runStep(() => watch.guard(execute, describe), step);
 
-  if (!isAborted()) {
+  if (!isAborted() && !isHandedOver()) {
     await runStep(() => watch.guard(wrap, () => "Reporting on the run"), step);
   }
 

@@ -365,7 +365,12 @@ export async function resolveCommand(
   try {
     return await resolvePath(progress, args);
   } catch (error) {
-    return breakResolution(composed, args, error, progress.scenario);
+    return {
+      ...breakResolution(composed, args, error, progress.scenario),
+      reached: [
+        { path: freeze([...progress.names]), commands: progress.commands },
+      ],
+    };
   } finally {
     timer.measure();
   }

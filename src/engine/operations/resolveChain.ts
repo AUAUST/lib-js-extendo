@@ -14,6 +14,7 @@ import { agreesInRun } from "#engine/utils/agreesInRun.ts";
 import { describeOptionFlags } from "#engine/utils/describeOptionFlags.ts";
 import { disagreeingRunOption } from "#engine/utils/disagreeingRunOption.ts";
 import { findConflicts } from "#engine/utils/findConflicts.ts";
+import { listReached } from "#engine/utils/listReached.ts";
 import { loadLazy } from "#engine/utils/loadLazy.ts";
 import { recordValues } from "#engine/utils/recordValues.ts";
 import type {
@@ -99,6 +100,7 @@ function findBroken(
 
   return {
     ...broken,
+    reached: flatMap(resolutions, listReached),
     given,
     values: recordValues([...options.keys()], given),
   };
@@ -222,6 +224,7 @@ export async function resolveChain(
     return {
       kind: "failure",
       ...shared,
+      reached: flatMap(resolutions, listReached),
       errors: freeze(errors),
       request: freeze({
         path: first.path,

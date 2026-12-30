@@ -45,7 +45,13 @@ export async function launch(
     return;
   }
 
-  const { program, ...settings } = launched;
+  const { program, project, ...settings } = launched;
 
-  await runProgram(program, settings);
+  if (project === undefined) {
+    return runProgram(program, settings);
+  }
+
+  const { runOnProject } = await import("#launch/operations/runOnProject.ts");
+
+  await runOnProject(program, settings, project);
 }

@@ -91,6 +91,37 @@ node cli.ts --help
 
 `launch` turns on Node's compile cache, then loads the program. `runProgram`, from the main entry, runs a program already loaded. Either loads the engine: a module declaring commands never does.
 
+`extensions` replaces the default extensions, or composes them: `(defaults) => [...defaults, version("1.2.3")]`.
+
+### Run a project's commands on its own copy
+
+A program serving projects, as a tool running their scripts does, may resolve an older `@auaust/extendo` than the project. Name the project, and its copy runs the commands you choose:
+
+```ts
+// tool.ts
+await launch(async () => {
+  const { tool, script } = await import("./program.ts");
+
+  return {
+    program: tool,
+    extensions: (defaults) => [...defaults, version("1.2.3")],
+    project: {
+      directory: process.cwd(),
+      runs({ commands }) {
+        return commands.some((each) => script.read(each).served);
+      },
+    },
+  };
+});
+```
+
+Here `script` is an `annotation` the program states on the mounts of the project's scripts. `runs` receives the path the arguments lead to and its commands, once per chained command, one chosen being enough for the whole chain.
+
+- The project's copy supplies the engine, the default output and the default extensions together. Leave `output` out and give `extensions` as a function: an output or a list you give stays yours.
+- Your copy runs the program when the project has none or an older one. At equal versions the project's runs it.
+- When the two copies differ, a chosen command resolves twice, on your copy to choose and on the project's to run. Leave `runs` out when every command belongs on the project's copy: yours then loads no engine. Any other command, or a project sharing your copy, resolves once.
+- A copy runs programs declared with any older copy of its protocol version, from 0.3.0 on. A release breaking that changes the protocol version, below 1.0.0 too, and a run needing two protocol versions fails, naming the versions to align.
+
 `--help` after a group's path, or the program alone, prints the whole contract of that group and of its direct subcommands. Deeper commands print in overview: their usage, which names their arguments and marks `[options]`, their description and when to consider them. Ask help at their group for the rest, or `--output json` for every contract at once. Run options print in full at the program's root, by name below it. Help counts the commands that are unavailable, and `--help --verbose` lists them with the reason.
 
 ## Chain commands

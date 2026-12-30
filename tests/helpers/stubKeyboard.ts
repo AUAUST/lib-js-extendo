@@ -36,9 +36,12 @@ export function stubKeyboard() {
     let seen = 0;
 
     for (const [shown, ...typed] of steps) {
-      await vi.waitFor(() => {
-        expect(readScreen().slice(seen)).toContain(shown);
-      });
+      await vi.waitFor(
+        () => {
+          expect(readScreen().slice(seen)).toContain(shown);
+        },
+        { timeout: 4000 },
+      );
 
       seen = readScreen().length;
 

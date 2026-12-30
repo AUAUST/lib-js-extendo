@@ -133,6 +133,7 @@
     "@vitest/coverage-istanbul": "^5.0.0",
     "baseline-browser-mapping": "^2.11.0",
     "eslint": "^10.0.0",
+    "extendo-0.3.0": "npm:@auaust/extendo@0.3.0",
     "jiti": "^2.7.0",
     "jscpd": "^5.0.0",
     "lefthook": "^2.0.0",
