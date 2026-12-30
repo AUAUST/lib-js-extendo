@@ -24,7 +24,7 @@ export default defineTsdownConfig.at(import.meta.url)(
           },
           {
             name: "engine",
-            test: /\/src\/engine\/(?!operations\/(?:resolve|run)Chain).*(?<!\.d)\.ts$/u,
+            test: /\/src\/engine\/(?!operations\/(?:measure|resolve|run)Chain).*(?<!\.d)\.ts$/u,
           },
         ],
       },

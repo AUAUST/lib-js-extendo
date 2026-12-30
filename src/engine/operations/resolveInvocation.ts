@@ -20,12 +20,17 @@ export async function resolveInvocation(
   args: readonly string[],
   {
     scope,
+    partial,
     ...settings
   }: ResolutionSettings & {
     /**
      * Names the invocation in the measures of its phases.
      */
     readonly scope?: string;
+    /**
+     * Whether to leave out the command's own `parse`.
+     */
+    readonly partial?: boolean | undefined;
   },
 ): Promise<Resolution> {
   const memory = readCommandMemory();
@@ -38,7 +43,11 @@ export async function resolveInvocation(
     throw failure.error;
   }
 
-  const resolution = await resolveCommand(composed, args, { memory, scope });
+  const resolution = await resolveCommand(composed, args, {
+    memory,
+    scope,
+    partial,
+  });
 
   if (resolution.kind === "broken") {
     throw resolution.error;

@@ -200,3 +200,25 @@ entries:
     leads:
       - Measured on engrenage 0.35.0, 2026-12-28
     created: 2026-12-27T23:13:03Z
+  - id: BL-ea1acb
+    title: Options of a group without an action are accepted though no run can apply them
+    sites:
+      - src/engine/operations/resolveCommand.ts
+      - src/eslint/parts/core/rules/noUnusableParameter.ts
+    why: The navigator drops one given before opening, without a word
+    want: The declaration is refused, by lint or checkProgram
+    created: 2026-12-30T12:56:43Z
+  - id: BL-ecc25f
+    title: The package bundles MIT libraries without their license texts
+    sites:
+      - package.json
+      - tsdown.config.ts
+    why: The navigator inlines @clack/prompts and its dependencies, listed in inlinedDependencies
+    want: The published files carry their notices
+    created: 2026-12-30T12:56:46Z
+  - id: BL-6c1210
+    title: Stepping back among several values in the navigator loses the one typed
+    sites:
+      - src/extensions/navigator/operations/askValue.ts
+    why: The value asked again starts empty, or as it was before the prompt opened
+    created: 2026-12-30T12:56:48Z

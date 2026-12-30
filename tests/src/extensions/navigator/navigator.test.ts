@@ -176,6 +176,51 @@ describe("navigator", () => {
     });
   });
 
+  test("accepts a value the command refuses only until an optional one joins it", async () => {
+    const copy = vi.fn();
+
+    const joint = program({
+      root: command({
+        name: "demo",
+        subcommands: [
+          command({
+            name: "copy",
+            arguments: [argument({ name: "from" })],
+            options: [option({ name: "to", type: "string" })],
+            parse(from, options, _invocation) {
+              if (options.to === undefined) {
+                throw new CommandUsageError("Name a target.");
+              }
+
+              return [from, options.to];
+            },
+            action: copy,
+          }),
+        ],
+      }),
+    });
+
+    const { answer } = stubKeyboard();
+
+    await awaitAll([
+      runProgram(joint, {
+        argv: ["node", "demo"],
+        output: scenarioOutput({ detectors: [() => "human"] }),
+      }),
+      answer(
+        ["choose a command", enter],
+        ["<from>", "a", enter],
+        ["optional value", enter],
+        ["Name a target.", down, enter],
+        ["--to", "b", enter],
+        ["--to <value> = b", enter],
+        ["Run this command?", enter],
+      ),
+    ]);
+
+    expect(copy).toHaveBeenCalledExactlyOnceWith("a", "b");
+  });
+
   test("finds a deeper command by its description, and prints its line alone", async () => {
     forgetPackageManager();
 

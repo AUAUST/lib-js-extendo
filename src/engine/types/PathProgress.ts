@@ -18,6 +18,10 @@ export interface PathProgress {
   readonly reader: SourceReader;
   readonly timer: PhaseTimer;
   /**
+   * Whether the command's own `parse` is left out.
+   */
+  readonly partial: boolean;
+  /**
    * The options every command of the path accepts, and the values given to them.
    */
   readonly runOptions: readonly OptionDeclaration[];

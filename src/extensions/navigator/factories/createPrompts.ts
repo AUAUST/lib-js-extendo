@@ -12,6 +12,7 @@ import { createAsker } from "#extensions/navigator/factories/createAsker.ts";
 import { awaitNoticed } from "#extensions/navigator/operations/awaitNoticed.ts";
 import { guardRefusal } from "#extensions/navigator/operations/guardRefusal.ts";
 import { searchRows } from "#extensions/navigator/operations/searchRows.ts";
+import { cutText } from "#extensions/navigator/utils/cutText.ts";
 import type { Prompts } from "#extensions/navigator/apis";
 import type { PromptRow, PromptStreams } from "#extensions/navigator/types";
 
@@ -34,6 +35,10 @@ export function createPrompts({
     output,
     signal,
   });
+
+  function measureRow() {
+    return max((output.columns || 80) - rowLead, 1);
+  }
 
   /** @effectful */
   async function pick<Value extends object>(
@@ -90,9 +95,7 @@ export function createPrompts({
   }
 
   return {
-    measureRow() {
-      return max((output.columns || 80) - rowLead, 1);
-    },
+    measureRow,
     search(request) {
       return searchRows(request, { ask, output });
     },
@@ -100,7 +103,7 @@ export function createPrompts({
     pickSeveral,
     write,
     wait(message, task) {
-      return awaitNoticed(message, task, output);
+      return awaitNoticed(cutText(message, measureRow()), task, output);
     },
     show(text) {
       output.write(`\n${text}\n`);

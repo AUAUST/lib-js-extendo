@@ -14,6 +14,7 @@ export function startPath(
   composed: ComposedProgram,
   memory: CommandMemory,
   timer: PhaseTimer,
+  partial: boolean,
 ): PathProgress {
   return {
     composed,
@@ -22,6 +23,7 @@ export function startPath(
     }),
     reader: memory.reader,
     timer,
+    partial,
     runOptions: [...composed.options.keys()],
     runValues: new Map(),
     errors: [],

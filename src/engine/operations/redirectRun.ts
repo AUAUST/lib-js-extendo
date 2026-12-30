@@ -57,8 +57,12 @@ export async function redirectRun(
     async detectScenario() {
       return output.detect?.();
     },
-    resolve(redirected) {
-      return resolveInvocation(program, redirected, { output, extensions });
+    resolve(redirected, { partial } = {}) {
+      return resolveInvocation(program, redirected, {
+        output,
+        extensions,
+        partial,
+      });
     },
   };
 

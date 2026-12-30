@@ -1,37 +1,19 @@
 taps:
-  - {id: FR-629d93, at: 2026-12-22T04:13:12Z, note: "met again reading another repository: --include and an unquoted echo word starting with ="}
   - {id: FR-0628da, at: 2026-12-22T04:19:12Z, note: "met again by the reviewer of #5"}
-  - {id: FR-629d93, at: 2026-12-22T04:19:15Z, note: "met again reviewing #5: unquoted --include"}
   - {id: FR-68ed4d, at: 2026-12-22T04:36:00Z, note: pnpm exec in a scratch copy with linked node_modules}
-  - {id: FR-6e244e, at: 2026-12-22T04:36:02Z, note: zsh expands unquoted words starting with =}
   - {id: FR-0628da, at: 2026-12-22T04:36:04Z, note: gh issue view refused for issues}
   - {id: FR-0628da, at: 2026-12-22T04:52:13Z, note: gh issue view blocked by hook}
-  - {id: FR-6e244e, at: 2026-12-22T04:52:15Z, note: zsh expands words starting with =}
   - {id: FR-0628da, at: 2026-12-22T04:54:31Z, note: gh issue view refused in a review}
-  - {id: FR-629d93, at: 2026-12-22T05:09:49Z, note: zsh unmatched glob}
   - {id: FR-0628da, at: 2026-12-22T12:44:20Z}
-  - {id: FR-629d93, at: 2026-12-22T13:02:56Z}
   - {id: FR-0628da, at: 2026-12-22T19:54:41Z, note: "npm view in a batch refused likewise, dropping the batch"}
   - {id: FR-0628da, at: 2026-12-22T20:11:10Z, note: reading an issue with gh issue view}
-  - {id: FR-2c76ef, at: 2026-12-22T20:15:54Z, note: unquoted --include=*.md again}
-  - {id: FR-e9b27e, at: 2026-12-22T20:47:33Z, note: unquoted zsh words}
   - {id: FR-0628da, at: 2026-12-22T21:18:52Z, note: reading issues with gh issue view}
-  - {id: FR-629d93, at: 2026-12-22T21:18:54Z, note: unquoted glob in zsh}
-  - {id: FR-6e244e, at: 2026-12-23T13:25:11Z, note: zsh expands a word starting with =}
   - {id: FR-f9728d, at: 2026-12-23T13:36:11Z, note: thrown-errors lint reads identifiers as prose}
   - {id: FR-162ee5, at: 2026-12-23T14:09:01Z, note: tsc on one file beside a tsconfig}
   - {id: FR-0628da, at: 2026-12-23T14:09:02Z, note: reading an issue with gh}
-  - {id: FR-640867, at: 2026-12-23T14:13:15Z, note: zsh fails a grep --include=* glob}
-  - {id: FR-a4eccf, at: 2026-12-23T14:18:17Z, note: unquoted --include glob again}
-  - {id: FR-640925, at: 2026-12-23T14:26:29Z, note: shell hook refusing zsh word splitting}
   - {id: FR-5139e4, at: 2026-12-23T14:27:32Z, note: agent brief refused}
-  - {id: FR-6e244e, at: 2026-12-23T16:00:57Z, note: zsh expands a bare == separator}
-  - {id: FR-e9b27e, at: 2026-12-24T12:47:16Z, note: zsh expanding a word starting with =}
-  - {id: FR-e9b27e, at: 2026-12-25T23:35:15Z, note: zsh = expansion in echo separators}
   - {id: FR-0628da, at: 2026-12-27T22:36:21Z}
-  - {id: FR-a4eccf, at: 2026-12-27T22:38:34Z, note: unquoted glob in a zsh command}
   - {id: FR-0628da, at: 2026-12-27T23:09:26Z, note: gh issue view refused by a hook}
-  - {id: FR-629d93, at: 2026-12-27T23:09:33Z}
   - {id: FR-0628da, at: 2026-12-27T23:10:09Z, note: issues read through gh}
 entries:
   - id: FR-1d180a
@@ -49,16 +31,6 @@ entries:
     tried: resolving a public entry for a spawned script in a source run
     stopped: it always resolves to dist; read the source entry from tsconfig paths
     created: 2026-12-22T03:33:37Z
-  - id: FR-7dfc80
-    subject: backlog relocate refuses an entry with two moved sites
-    tried: Relocating each moved file of one entry in turn
-    stopped: Each write is refused for the other stale site; set both with backlog update --sites
-    created: 2026-12-22T03:40:52Z
-  - id: FR-629d93
-    subject: zsh globbing of an unquoted --include option
-    tried: grep -r --include=* over src and tests
-    stopped: zsh refused the unmatched glob, twice; dropped or quoted the option
-    created: 2026-12-22T03:47:49Z
   - id: FR-c9e13d
     subject: auaust/import-effect-hints counts one passed import twice
     tried: selecting an effectful export by name in a declarer, then returning it
@@ -84,21 +56,11 @@ entries:
     tried: git grep -E with \s and \b
     stopped: matched nothing silently; used -P
     created: 2026-12-22T04:14:55Z
-  - id: FR-ece201
-    subject: zsh traps in shell commands
-    tried: unquoted option variable, unmatched glob, command held in a variable
-    stopped: each failed or matched nothing; used a bash script or plain commands
-    created: 2026-12-22T04:14:57Z
   - id: FR-0628da
     subject: gh issue view refused
     tried: gh issue view 5
     stopped: hook names planning issue read; the refused command also dropped the rest of its batch
     created: 2026-12-22T04:15:12Z
-  - id: FR-6e244e
-    subject: zsh = expansion in echo separators
-    tried: echo with an unquoted run of equals signs
-    stopped: hook refused the whole command; dropped the separator
-    created: 2026-12-22T04:15:14Z
   - id: FR-bfa753
     subject: action parameters without options start at its arguments
     tried: typing a test action as (options, argument)
@@ -109,26 +71,11 @@ entries:
     tried: placing parseCommandTokens, which passes parseArgs its arguments, in utils
     stopped: node:util parseArgs counts as observing even with args given; kept it in operations
     created: 2026-12-22T04:45:16Z
-  - id: FR-640867
-    subject: unquoted glob in zsh
-    tried: grep --include=*.ts and a path glob matching nothing
-    stopped: zsh aborts with no matches found; read the imports with a script instead
-    created: 2026-12-22T04:47:26Z
-  - id: FR-640925
-    subject: zsh-only syntax in shell commands
-    tried: unquoted --include globs and a zsh split expansion
-    stopped: no matches found, then the shell hook refused; reran with find and listed paths
-    created: 2026-12-22T04:58:42Z
   - id: FR-f9728d
     subject: thrown-errors lint on onError in prose
     tried: naming `onError` in the doc of `RunSettings.signal`
     stopped: auaust/thrown-errors matches "Error" inside the name; said "failure handler" instead
     created: 2026-12-22T05:09:56Z
-  - id: FR-e9b27e
-    subject: zsh expanding a separator word starting with =
-    tried: separating outputs of one command with echo and a row of equals signs
-    stopped: the shell hook refused the command; used dashes
-    created: 2026-12-22T13:01:49Z
   - id: FR-514843
     subject: tsdown code splitting groups
     tried: Grouped JS modules by path through outputOptions.codeSplitting
@@ -139,11 +86,6 @@ entries:
     tried: Relocated moved files from a shell loop over variables
     stopped: The hook refused the whole command, its unrelated steps included; one literal call per file passed
     created: 2026-12-22T13:34:46Z
-  - id: FR-0b7a47
-    subject: zsh hook refuses an unquoted ===== separator
-    tried: printing ===== between two file listings in one command
-    stopped: the hook refused the whole command; repeated it with a quoted dash separator
-    created: 2026-12-22T13:40:44Z
   - id: FR-162ee5
     subject: tsc on a scratch file needs --ignoreConfig
     tried: type-checking one file outside the project with pnpm exec tsc
@@ -154,11 +96,6 @@ entries:
     tried: reading tsdown.config.ts by a relative path after cd into node_modules
     stopped: the path resolved through the pnpm symlink target; read from the root instead
     created: 2026-12-22T14:22:42Z
-  - id: FR-2c76ef
-    subject: zsh glob and equals expansion in shell commands
-    tried: an unquoted --include=* and a bare ======= separator
-    stopped: zsh expanded both; quoted or reworded them
-    created: 2026-12-22T20:01:38Z
   - id: FR-c0dccc
     subject: unguarded variable in rm
     tried: rm "$T/$r/file" in a loop over a disposable copy
@@ -179,11 +116,6 @@ entries:
     tried: counting flags with git grep -E and a word boundary
     stopped: it matched nothing silently; used git grep -P
     created: 2026-12-23T13:03:29Z
-  - id: FR-a4eccf
-    subject: unquoted glob in zsh
-    tried: grep --include=*.ts across repositories
-    stopped: zsh found no match and skipped the search; quoted the pattern and reran
-    created: 2026-12-23T13:50:22Z
   - id: FR-98df12
     subject: fast-string-truncated-width truncation index
     tried: cutting a status line at the index it returns
@@ -214,11 +146,6 @@ entries:
     tried: capping a benchmark with timeout
     stopped: refused by a hook; ran it again under the tool timeout
     created: 2026-12-23T15:41:44Z
-  - id: FR-4b7c5e
-    subject: zsh word splitting
-    tried: Looped over space-separated sizes with set -- in a probe
-    stopped: zsh splits no unquoted variable; the probe ran malformed once, rewritten with arrays
-    created: 2026-12-23T16:03:06Z
   - id: FR-e99e57
     subject: static node:util import loads worker_threads
     tried: importing stripVTControlCharacters in a module every run loads
@@ -229,26 +156,11 @@ entries:
     tried: created .config/metalbrain.ts before moving the options sync names
     stopped: every hook was refused until agents.compass and github.labels moved; moved them in the next command
     created: 2026-12-25T23:27:51Z
-  - id: FR-e53f24
-    subject: engrenage migrations before the first sync
-    tried: pnpm engrenage migrations right after upgrading
-    stopped: no upgrade recorded until sync runs; passed --from 0.30.1
-    created: 2026-12-25T23:27:53Z
   - id: FR-43548c
     subject: shared scratchpad name collision
     tried: copying dist to dist-before in the session scratchpad
     stopped: the dispatcher had used that name, so the copy nested in it; moved it out
     created: 2026-12-25T23:40:03Z
-  - id: FR-c15777
-    subject: metalbrain reviewing skill after merging rename
-    tried: migration 0.3.0 steps, then sync
-    stopped: sync deletes merger and merging but never writes reviewer; installed with agents skills add reviewing
-    created: 2026-12-27T14:37:09Z
-  - id: FR-feb49a
-    subject: engrenage eslint:fix with absolute paths
-    tried: fixing 90 files listed by absolute path
-    stopped: hung at full CPU, ignoring SIGTERM; passed relative paths
-    created: 2026-12-27T14:52:25Z
   - id: FR-58e2c0
     subject: engrenage eslint:fix refuses --help
     tried: reading its options with eslint:fix --help
@@ -304,11 +216,6 @@ entries:
     tried: variables and a zsh-only form around backlog add
     stopped: two hook refusals, two retries
     created: 2026-12-27T23:13:21Z
-  - id: FR-bc038f
-    subject: zsh-only shell syntax refused
-    tried: echo ======= and ${=M} word splitting in Bash calls
-    stopped: the shell guard refused both commands whole; rewrote as POSIX sh, a script holding the repeated command
-    created: 2026-12-27T23:18:49Z
   - id: FR-de1e83
     subject: pnpm engine switch inside the sandbox
     tried: pnpm engrenage gate with pnpm 12.31.0 installed, 12.30.1 pinned, store-dir already set globally as metalbrain 0.6.5 advises

@@ -1,6 +1,7 @@
 import { padEnd } from "@auaust/toolkit/string";
 
 import { cutText } from "#extensions/navigator/utils/cutText.ts";
+import { measureColumns } from "#reports";
 
 /**
  * A row's label within `columns`: `name`, padded to `width`, then what fits
@@ -19,7 +20,7 @@ export function labelRow(
 
   const lead = `${padEnd(name, width)}  `;
 
-  const left = columns - lead.length;
+  const left = columns - measureColumns(lead);
 
   return left < 8
     ? cutText(name, columns)

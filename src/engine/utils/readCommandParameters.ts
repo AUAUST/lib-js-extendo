@@ -1,5 +1,6 @@
 import { isArray } from "@auaust/toolkit";
 import { assemble } from "@auaust/toolkit/array";
+import { omit } from "@auaust/toolkit/object";
 
 import {
   deferRejections,
@@ -67,7 +68,8 @@ function createParameters(
 
 /**
  * The parameters the action of the command at `path` receives, or `undefined`
- * once `errors`, which gains its usage errors, holds one before its `parse`.
+ * once `errors`, which gains its usage errors, holds one before its `parse`,
+ * left out when `partial`.
  *
  * @throws {TypeError} When the command's `parse` returns no list.
  * @throws {unknown} What the command's `parse` throws besides a usage error.
@@ -80,11 +82,13 @@ export function readCommandParameters(
     layers,
     given,
     positionals,
+    partial,
   }: {
     readonly path: CommandPath;
     readonly layers: CommandLayers;
     readonly given: GivenValues;
     readonly positionals: readonly string[];
+    readonly partial: boolean;
   },
   errors: CommandUsageError[],
 ): readonly unknown[] | undefined {
@@ -99,7 +103,7 @@ export function readCommandParameters(
   return errors.length > 0
     ? undefined
     : createParameters(
-        declaration,
+        partial ? omit(declaration, "parse") : declaration,
         path,
         layers.options,
         given,

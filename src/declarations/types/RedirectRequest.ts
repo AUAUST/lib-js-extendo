@@ -29,9 +29,13 @@ export interface RedirectRequest extends Pick<TakeOverRequest, "commands"> {
    */
   detectScenario(): Promise<string | undefined>;
   /**
-   * What `args` would resolve to as one invocation, loading no action.
+   * What `args` would resolve to as one invocation, loading no action nor, when
+   * `partial`, calling the command's `parse`.
    *
    * @throws {unknown} What breaks resolving them.
    */
-  resolve(args: readonly string[]): Promise<Resolution>;
+  resolve(
+    args: readonly string[],
+    settings?: { readonly partial?: boolean },
+  ): Promise<Resolution>;
 }

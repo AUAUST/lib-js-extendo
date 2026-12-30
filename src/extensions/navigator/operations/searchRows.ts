@@ -36,6 +36,7 @@ export async function searchRows<Value extends object>(
         return readMessage();
       },
       options() {
+        // @debt drives the prompt library's own fields and events to redraw the list and place its highlight, which an upgrade could change
         const redraw = () => {
           if (this.state !== "active" && this.state !== "error") {
             return;

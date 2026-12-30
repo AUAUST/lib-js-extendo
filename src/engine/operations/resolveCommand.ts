@@ -220,7 +220,7 @@ function finishCommand(
   tokens: CommandTokens,
   progress: PathProgress,
 ): Promise<Resolution> {
-  const { errors, timer } = progress;
+  const { errors, partial, timer } = progress;
 
   const parameters = timer.time(runPhases.validation, () => {
     return readCommandParameters(
@@ -230,6 +230,7 @@ function finishCommand(
         layers,
         given: tokens.given,
         positionals: tokens.positionals,
+        partial,
       },
       errors,
     );
@@ -340,9 +341,10 @@ async function resolvePath(
 
 /**
  * Resolves `args`, the arguments after the program's name, without loading any
- * action, timing each phase behind `scope`: each option and argument binds to the
- * command it follows, which must run. What fails to load, unless an extension
- * takes over, or contradicts another declaration breaks it.
+ * action, timing each phase behind `scope`: each option and argument binds to
+ * the command it follows, which must run, its `parse` uncalled when `partial`. A
+ * declaration failing to load, unless an extension takes over, or contradicting
+ * another breaks it.
  */
 export async function resolveCommand(
   composed: ComposedProgram,
@@ -350,13 +352,15 @@ export async function resolveCommand(
   {
     memory,
     scope,
+    partial = false,
   }: {
     readonly memory: CommandMemory;
     readonly scope?: string | undefined;
+    readonly partial?: boolean | undefined;
   },
 ): Promise<Resolution | BrokenResolution> {
   const timer = createPhaseTimer(scope);
-  const progress = startPath(composed, memory, timer);
+  const progress = startPath(composed, memory, timer, partial);
 
   try {
     return await resolvePath(progress, args);
