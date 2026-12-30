@@ -1,5 +1,5 @@
 import type { ProgramInspector, RedirectRequest } from "#declarations";
-import type { Prompts } from "#extensions/navigator/apis";
+import type { CommandLine, Prompts } from "#extensions/navigator/apis";
 
 /**
  * What every step of the navigator reads the program and asks through.
@@ -7,5 +7,6 @@ import type { Prompts } from "#extensions/navigator/apis";
 export interface Navigation {
   readonly inspector: ProgramInspector;
   readonly prompts: Prompts;
+  readonly line: CommandLine;
   readonly request: RedirectRequest;
 }

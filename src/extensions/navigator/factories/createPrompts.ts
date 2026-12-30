@@ -1,17 +1,13 @@
-import {
-  autocompleteMultiselect,
-  log,
-  select,
-  text as writeText,
-} from "@clack/prompts";
+import { log, select } from "@clack/prompts";
 
-import { find, map } from "@auaust/toolkit/array";
+import { find } from "@auaust/toolkit/array";
 import { max } from "@auaust/toolkit/math";
 
 import { createAsker } from "#extensions/navigator/factories/createAsker.ts";
 import { awaitNoticed } from "#extensions/navigator/operations/awaitNoticed.ts";
-import { guardRefusal } from "#extensions/navigator/operations/guardRefusal.ts";
+import { pickTicked } from "#extensions/navigator/operations/pickTicked.ts";
 import { searchRows } from "#extensions/navigator/operations/searchRows.ts";
+import { writeText } from "#extensions/navigator/operations/writeText.ts";
 import { cutText } from "#extensions/navigator/utils/cutText.ts";
 import type { Prompts } from "#extensions/navigator/apis";
 import type { PromptRow, PromptStreams } from "#extensions/navigator/types";
@@ -56,52 +52,18 @@ export function createPrompts({
     return find(rows, ({ value }) => value === picked)?.value;
   }
 
-  /** @effectful */
-  function pickSeveral(
-    message: string,
-    choices: readonly string[],
-    { given, required }: Parameters<Prompts["pickSeveral"]>[2],
-  ) {
-    return ask<string[]>((settings) => {
-      return autocompleteMultiselect<string>({
-        ...settings,
-        message,
-        options: map(choices, (value) => {
-          return { value };
-        }),
-        initialValues: [...given],
-        required,
-      });
-    });
-  }
-
-  /** @effectful */
-  function write(
-    message: string,
-    { given, refuse }: Parameters<Prompts["write"]>[1],
-  ) {
-    return ask<string>(async (settings, fail) => {
-      const accept = guardRefusal(refuse, fail);
-
-      const written = await writeText({
-        ...settings,
-        message,
-        initialValue: given,
-        validate: (value = "") => accept(value),
-      });
-
-      return written ?? "";
-    });
-  }
-
   return {
     measureRow,
     search(request) {
       return searchRows(request, { ask, output });
     },
     pick,
-    pickSeveral,
-    write,
+    pickSeveral(request) {
+      return pickTicked(request, { ask, output });
+    },
+    write(request) {
+      return writeText(request, { ask, output });
+    },
     wait(message, task) {
       return awaitNoticed(cutText(message, measureRow()), task, output);
     },

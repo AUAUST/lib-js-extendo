@@ -10,6 +10,10 @@ export interface SearchRequest<Value extends object> {
    */
   readMessage(): string;
   /**
+   * The command line once `highlighted` is picked, or left as it is without it.
+   */
+  readLine(highlighted: Value | undefined): string;
+  /**
    * The rows to list for the text typed, `redraw` listing them anew. The first
    * stays highlighted until the person moves to another.
    */

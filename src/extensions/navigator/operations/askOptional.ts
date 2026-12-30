@@ -1,4 +1,4 @@
-import { join, map } from "@auaust/toolkit/array";
+import { filter, join, map } from "@auaust/toolkit/array";
 
 import { askDeclared } from "#extensions/navigator/operations/askDeclared.ts";
 import { refuseArguments } from "#extensions/navigator/operations/refuseArguments.ts";
@@ -10,6 +10,7 @@ import { giveValue } from "#extensions/navigator/utils/giveValue.ts";
 import { isAsked } from "#extensions/navigator/utils/isAsked.ts";
 import { labelRow } from "#extensions/navigator/utils/labelRow.ts";
 import { listOptional } from "#extensions/navigator/utils/listOptional.ts";
+import { matchesTyped } from "#extensions/navigator/utils/matchesTyped.ts";
 import { namePlace } from "#extensions/navigator/utils/namePlace.ts";
 import type {
   Declared,
@@ -23,6 +24,10 @@ interface OptionalRow {
    * What the row sets, absent from the one continuing.
    */
   readonly declared?: Declared;
+  /**
+   * What typing narrows it by.
+   */
+  readonly text: string;
 }
 
 function listRows(
@@ -33,20 +38,61 @@ function listRows(
 
   return [
     {
-      value: {},
+      value: { text: "Continue" },
       label: "Continue",
     },
     ...map(listOptional(declared, given), (each) => {
+      const name = `${describeDeclared(each)}${describeGiven(given.get(each))}`;
+      const description = descriptions.get(each) ?? "";
+
       return {
-        value: { declared: each },
-        label: labelRow(
-          `${describeDeclared(each)}${describeGiven(given.get(each))}`,
-          descriptions.get(each) ?? "",
-          { columns },
-        ),
+        value: { declared: each, text: `${name} ${description}` },
+        label: labelRow(name, description, { columns }),
       };
     }),
   ];
+}
+
+/**
+ * What is given with the boolean option `declared` given or left out.
+ *
+ * @pure
+ */
+function flipOption(
+  form: Form,
+  given: GivenValues,
+  declared: Declared,
+): GivenValues {
+  return giveValue(
+    form.declared,
+    given,
+    declared,
+    given.has(declared) ? undefined : [],
+  );
+}
+
+/**
+ * What the command line shows as given once the row of `declared` is picked, an
+ * option whose value is then asked for adding its flag.
+ *
+ * @pure
+ */
+function previewChange(
+  form: Form,
+  given: GivenValues,
+  declared: Declared | undefined,
+): GivenValues {
+  if (declared === undefined) {
+    return given;
+  }
+
+  if (!isAsked(declared)) {
+    return flipOption(form, given, declared);
+  }
+
+  return declared.kind === "argument" || given.has(declared)
+    ? given
+    : new Map([...given, [declared, []]]);
 }
 
 /**
@@ -62,12 +108,7 @@ async function changeValue(
     return (await askDeclared(form, given, declared)) ?? given;
   }
 
-  const flipped = giveValue(
-    form.declared,
-    given,
-    declared,
-    given.has(declared) ? undefined : [],
-  );
+  const flipped = flipOption(form, given, declared);
 
   const refusal = await refuseChange(form, given, flipped);
 
@@ -92,21 +133,36 @@ export async function askOptional(
   const {
     place,
     declared,
-    navigation: { prompts, request },
+    navigation: { line, prompts, request },
   } = form;
+
+  function listArguments(listed: GivenValues): readonly string[] {
+    return [...place.path, ...buildArguments(declared, listed)];
+  }
 
   let given = values;
 
   for (;;) {
-    const rows = listRows(form, given);
+    const current = given;
+    const rows = listRows(form, current);
     const offers = rows.length > 1;
 
     const picked = offers
-      ? await prompts.pick(
-          `${namePlace(place)}: continue, or set an optional value. Esc goes back.`,
-          rows,
-        )
-      : {};
+      ? await prompts.search<OptionalRow>({
+          readMessage() {
+            return `${namePlace(place)}: continue, or set an optional value. Esc goes back.`;
+          },
+          readLine(row) {
+            return line.compare(
+              listArguments(current),
+              listArguments(previewChange(form, current, row?.declared)),
+            );
+          },
+          list(typed) {
+            return filter(rows, ({ value }) => matchesTyped(value.text, typed));
+          },
+        })
+      : { text: "" };
 
     if (picked === undefined) {
       return { given, continued: false };

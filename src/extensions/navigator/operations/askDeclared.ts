@@ -1,5 +1,6 @@
 import { askValue } from "#extensions/navigator/operations/askValue.ts";
 import { refuseChange } from "#extensions/navigator/operations/refuseChange.ts";
+import { buildArguments } from "#extensions/navigator/utils/buildArguments.ts";
 import { describeDeclared } from "#extensions/navigator/utils/describeDeclared.ts";
 import { giveValue } from "#extensions/navigator/utils/giveValue.ts";
 import { isRequired } from "#extensions/navigator/utils/isRequired.ts";
@@ -15,8 +16,12 @@ export async function askDeclared(
   asked: Declared,
 ): Promise<GivenValues | undefined> {
   const { place, declared, descriptions, navigation } = form;
-  const { inspector, prompts } = navigation;
+  const { inspector, line, prompts } = navigation;
   const without = giveValue(declared, given, asked, undefined);
+
+  function listArguments(values: GivenValues): readonly string[] {
+    return [...place.path, ...buildArguments(declared, values)];
+  }
 
   const description = descriptions.get(asked) ?? "";
 
@@ -28,6 +33,20 @@ export async function askDeclared(
       given: given.get(asked) ?? [],
       required: isRequired(asked),
       prompts,
+      readLine(next, built) {
+        return line.compare(
+          listArguments(
+            built === undefined
+              ? given
+              : giveValue(declared, given, asked, built),
+          ),
+          listArguments(
+            next === undefined
+              ? given
+              : giveValue(declared, given, asked, next),
+          ),
+        );
+      },
       refuse(texts) {
         return refuseChange(
           form,

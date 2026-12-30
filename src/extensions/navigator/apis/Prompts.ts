@@ -1,7 +1,8 @@
 import type {
+  ChoicesRequest,
   PromptRow,
-  Refuse,
   SearchRequest,
+  TextRequest,
 } from "#extensions/navigator/types";
 
 /**
@@ -26,21 +27,8 @@ export interface Prompts {
     message: string,
     rows: readonly PromptRow<Value>[],
   ): Promise<Value | undefined>;
-  /**
-   * Asks for any number of `choices`, at least one when `required`.
-   */
-  pickSeveral(
-    message: string,
-    choices: readonly string[],
-    settings: { given: readonly string[]; required: boolean },
-  ): Promise<readonly string[] | undefined>;
-  /**
-   * Asks for a text, `given` filled in.
-   */
-  write(
-    message: string,
-    settings: { given: string; refuse: Refuse<string> },
-  ): Promise<string | undefined>;
+  pickSeveral(request: ChoicesRequest): Promise<readonly string[] | undefined>;
+  write(request: TextRequest): Promise<string | undefined>;
   /**
    * Awaits `task`, stating `message` while it lasts long enough to notice.
    */

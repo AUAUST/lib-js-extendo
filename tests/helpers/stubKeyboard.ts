@@ -55,6 +55,7 @@ export function stubKeyboard() {
     input,
     setRawMode,
     readScreen,
+    readDrawing: streams.stderr,
     readOutput: streams.stdout,
     answer,
   };

@@ -124,7 +124,7 @@ function nameRow({ path, group }: CommandRow): string {
  */
 async function askRow(
   view: View,
-  { inspector, prompts }: Navigation,
+  { inspector, line, prompts }: Navigation,
 ): Promise<LevelRow | undefined> {
   const { place } = view;
   const name = namePlace(place);
@@ -157,12 +157,23 @@ async function askRow(
     };
   }
 
+  function findPath(row: LevelRow | undefined): Place["path"] {
+    if (row?.kind === "command") {
+      return row.path;
+    }
+
+    return (row?.kind === "up" ? leaveView(view)?.place : place)?.path ?? [];
+  }
+
   try {
     return await prompts.search<LevelRow>({
       readMessage() {
         const loading = search.isRunning() ? " Still searching…" : "";
 
         return `${name}: choose a ${view.plumbing ? "plumbing command" : "command"}. Esc ${leaving}.${loading}`;
+      },
+      readLine(row) {
+        return line.compare(place.path, findPath(row));
       },
       list(typed, redraw) {
         if (trim(typed) === "") {

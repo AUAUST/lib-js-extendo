@@ -12,7 +12,7 @@ function buildOption(
     return [];
   }
 
-  if (type === "boolean") {
+  if (type === "boolean" || texts.length === 0) {
     return [`--${name}`];
   }
 

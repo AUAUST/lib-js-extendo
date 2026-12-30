@@ -1,4 +1,5 @@
 import { namePlace } from "#extensions/navigator/utils/namePlace.ts";
+import { splitTyped } from "#extensions/navigator/utils/splitTyped.ts";
 import { splitWords } from "#extensions/navigator/utils/splitWords.ts";
 import type { Navigation, Place } from "#extensions/navigator/types";
 
@@ -8,23 +9,24 @@ import type { Navigation, Place } from "#extensions/navigator/types";
  */
 export async function askForwarded<Settled>(
   place: Place,
-  { prompts }: Navigation,
+  { line, prompts }: Navigation,
   confirm: (args: readonly string[]) => Promise<Settled | undefined>,
 ): Promise<Settled | undefined> {
   let given = "";
 
   for (;;) {
-    const written = await prompts.write(
-      `Arguments of ${namePlace(place)}, passed on as they are; quote those holding spaces`,
-      {
-        given,
-        async refuse(text) {
-          return splitWords(text) === undefined
-            ? "A quote or a backslash is left open"
-            : undefined;
-        },
+    const written = await prompts.write({
+      message: `Arguments of ${namePlace(place)}, passed on as they are; quote those holding spaces`,
+      given,
+      readLine(typed = "") {
+        return line.compare(place.path, [...place.path, ...splitTyped(typed)]);
       },
-    );
+      async refuse(text) {
+        return splitWords(text) === undefined
+          ? "A quote or a backslash is left open"
+          : undefined;
+      },
+    });
 
     if (written === undefined) {
       return;

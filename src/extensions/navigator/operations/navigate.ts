@@ -1,10 +1,10 @@
 import { getRunContext, type RedirectRequest } from "#declarations";
 import { NavigatorLeft } from "#extensions/navigator/errors/NavigatorLeft.ts";
+import { createCommandLine } from "#extensions/navigator/factories/createCommandLine.ts";
 import { createPrompts } from "#extensions/navigator/factories/createPrompts.ts";
 import { askCommand } from "#extensions/navigator/operations/askCommand.ts";
 import { askForwarded } from "#extensions/navigator/operations/askForwarded.ts";
 import { askParsed } from "#extensions/navigator/operations/askParsed.ts";
-import { describeLine } from "#extensions/navigator/operations/describeLine.ts";
 import { describePlace } from "#extensions/navigator/operations/describePlace.ts";
 import { leavePlace } from "#extensions/navigator/utils/leavePlace.ts";
 import type { Navigation, Place } from "#extensions/navigator/types";
@@ -17,16 +17,16 @@ interface Settled {
 }
 
 /**
- * Shows the line running `args` and asks what to do with it, `undefined`
- * to change it.
+ * Shows the line running `args` after the run options and asks what to do with
+ * it, `undefined` to change it.
  */
 async function confirmLine(
   args: readonly string[],
-  { inspector, prompts, request }: Navigation,
+  { line, prompts, request }: Navigation,
 ): Promise<Settled | undefined> {
-  const line = describeLine(inspector.root.name, args, request.args);
+  const described = line.describe(args);
 
-  prompts.show(line);
+  prompts.show(described);
 
   const picked = await prompts.pick("Run this command?", [
     {
@@ -44,14 +44,14 @@ async function confirmLine(
   ]);
 
   if (picked?.action === "run") {
-    return { args };
+    return { args: [...request.options, ...args] };
   }
 
   if (picked?.action !== "print") {
     return;
   }
 
-  process.stdout.write(`${line}\n`);
+  process.stdout.write(`${described}\n`);
 
   return {};
 }
@@ -64,14 +64,11 @@ async function prepareCommand(
   place: Place,
   navigation: Navigation,
 ): Promise<Settled | undefined> {
-  const { inspector, prompts, request } = navigation;
+  const { inspector, prompts } = navigation;
   const command = place.commands.at(-1) ?? inspector.root;
 
   function confirm(args: readonly string[]) {
-    return confirmLine(
-      [...request.options, ...place.path, ...args],
-      navigation,
-    );
+    return confirmLine([...place.path, ...args], navigation);
   }
 
   await describePlace(place, navigation);
@@ -154,6 +151,7 @@ export async function navigate(
     const { args } = await settle({
       inspector,
       prompts,
+      line: createCommandLine(inspector.root.name, request, process.stderr),
       request,
     });
 
