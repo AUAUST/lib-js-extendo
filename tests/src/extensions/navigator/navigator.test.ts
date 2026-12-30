@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   argument,
   command,
+  commandSource,
   CommandUsageError,
   forwardingCommand,
   getReporter,
@@ -12,14 +13,15 @@ import {
 } from "@auaust/extendo";
 import { helpNotes } from "@auaust/extendo/help";
 import { scenarioOutput } from "@auaust/extendo/scenarios";
+import { noop } from "@auaust/toolkit";
 import { awaitAll } from "@auaust/toolkit/async";
-import { repeat, split } from "@auaust/toolkit/string";
+import { includes, repeat, split } from "@auaust/toolkit/string";
 
 import { keys } from "#tests/fixtures/keys.ts";
 import { createTemporaryProject } from "#tests/helpers/createTemporaryProject.ts";
 import { stubKeyboard } from "#tests/helpers/stubKeyboard.ts";
 
-const { enter, escape, down, interrupt, end } = keys;
+const { enter, escape, up, down, interrupt, end } = keys;
 
 const plumbing = helpNotes({ plumbing: true });
 
@@ -269,6 +271,119 @@ describe("navigator", () => {
     expect(apart).toContain("inner");
     expect(readScreen()).toContain("dump");
   });
+
+  test.each([
+    {
+      name: "highlights the first row as late results arrive",
+      moves: [],
+      chosen: "Arguments of demo pricing families",
+    },
+    {
+      name: "leaves the highlight on a row moved to as late results arrive",
+      moves: [down, up],
+      chosen: "Arguments of demo tools",
+    },
+  ])("$name", async ({ moves, chosen }) => {
+    const opening = Promise.withResolvers<undefined>();
+
+    const late = program({
+      root: command({
+        name: "demo",
+        subcommands: [
+          forwardingCommand({
+            name: "tools",
+            description: "Reads pricing families.",
+            action: noop,
+          }),
+          command({
+            name: "pricing",
+            subcommands: [
+              commandSource({
+                async commands() {
+                  await opening.promise;
+
+                  return [
+                    forwardingCommand({
+                      name: "families",
+                      description: "Lists them.",
+                      action: noop,
+                    }),
+                  ];
+                },
+              }),
+            ],
+          }),
+        ],
+      }),
+    });
+
+    const { answer, readScreen } = stubKeyboard();
+
+    await awaitAll([
+      runProgram(late, {
+        argv: ["node", "demo"],
+        output: scenarioOutput({ detectors: [() => "human"] }),
+      }),
+      (async () => {
+        await answer(
+          ["choose a command", "pricing families"],
+          ["Still searching", ...moves],
+        );
+
+        opening.resolve(undefined);
+
+        await answer(["pricing families  Lists them.", enter], [chosen, end]);
+      })(),
+    ]);
+
+    expect(readScreen()).toContain(chosen);
+  });
+
+  test.each([
+    {
+      group: "a group holding others",
+      args: [],
+      marked: true,
+    },
+    {
+      group: "a group holding no others",
+      args: ["run"],
+      marked: false,
+    },
+  ])(
+    "marks plumbing commands found from $group: $marked",
+    async ({ args, marked }) => {
+      const scripts = program({
+        root: command({
+          name: "demo",
+          subcommands: [
+            command({
+              name: "run",
+              subcommands: [
+                command({
+                  name: "dump",
+                  annotations: [plumbing],
+                  action: noop,
+                }),
+              ],
+            }),
+          ],
+        }),
+      });
+
+      const { answer, readScreen } = stubKeyboard();
+
+      await awaitAll([
+        runProgram(scripts, {
+          argv: ["node", "demo", ...args],
+          output: scenarioOutput({ detectors: [() => "human"] }),
+        }),
+        answer(["choose a command", "dum"], ["dump", end]),
+      ]);
+
+      expect(includes(readScreen(), "(plumbing)")).toBe(marked);
+    },
+  );
 
   test.each([
     ["Escape", escape],

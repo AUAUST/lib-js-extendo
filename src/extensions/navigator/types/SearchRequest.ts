@@ -10,7 +10,8 @@ export interface SearchRequest<Value extends object> {
    */
   readMessage(): string;
   /**
-   * The rows to list for the text typed, `redraw` listing them anew.
+   * The rows to list for the text typed, `redraw` listing them anew. The first
+   * stays highlighted until the person moves to another.
    */
   list(typed: string, redraw: () => void): readonly PromptRow<Value>[];
   refuse?: Refuse<Value>;

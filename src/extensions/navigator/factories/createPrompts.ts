@@ -1,24 +1,19 @@
 import {
-  autocomplete,
   autocompleteMultiselect,
   log,
   select,
   text as writeText,
 } from "@clack/prompts";
 
-import { isArray } from "@auaust/toolkit";
 import { find, map } from "@auaust/toolkit/array";
 import { max } from "@auaust/toolkit/math";
 
 import { createAsker } from "#extensions/navigator/factories/createAsker.ts";
 import { awaitNoticed } from "#extensions/navigator/operations/awaitNoticed.ts";
+import { guardRefusal } from "#extensions/navigator/operations/guardRefusal.ts";
+import { searchRows } from "#extensions/navigator/operations/searchRows.ts";
 import type { Prompts } from "#extensions/navigator/apis";
-import type {
-  PromptRow,
-  PromptStreams,
-  Refuse,
-  SearchRequest,
-} from "#extensions/navigator/types";
+import type { PromptRow, PromptStreams } from "#extensions/navigator/types";
 
 /**
  * The columns the guide and the mark of a row take, one left free.
@@ -39,67 +34,6 @@ export function createPrompts({
     output,
     signal,
   });
-
-  function guard<Value>(
-    refuse: Refuse<Value>,
-    fail: (error: unknown) => void,
-  ): Refuse<Value> {
-    return async (value) => {
-      try {
-        return await refuse(value);
-      } catch (error) {
-        fail(error);
-      }
-    };
-  }
-
-  /** @effectful */
-  async function search<Value extends object>({
-    readMessage,
-    list,
-    refuse,
-  }: SearchRequest<Value>): Promise<Value | undefined> {
-    let rows: readonly PromptRow<Value>[] = [];
-
-    function findValue(picked: unknown): Value | undefined {
-      return find(rows, ({ value }) => value === picked)?.value;
-    }
-
-    const picked = await ask<object>((settings, fail) => {
-      const accept = refuse && guard(refuse, fail);
-
-      return autocomplete<object>({
-        ...settings,
-        get message() {
-          return readMessage();
-        },
-        options() {
-          const redraw = () => {
-            if (this.state !== "active") {
-              return;
-            }
-
-            this.emit("userInput", "");
-            this.emit("userInput", this.userInput);
-
-            output.emit("resize");
-          };
-
-          rows = list(this.userInput, redraw);
-
-          return [...rows];
-        },
-        filter: () => true,
-        validate(value) {
-          const row = isArray(value) ? undefined : findValue(value);
-
-          return row === undefined ? "Pick a row of the list" : accept?.(row);
-        },
-      });
-    });
-
-    return findValue(picked);
-  }
 
   /** @effectful */
   async function pick<Value extends object>(
@@ -142,7 +76,7 @@ export function createPrompts({
     { given, refuse }: Parameters<Prompts["write"]>[1],
   ) {
     return ask<string>(async (settings, fail) => {
-      const accept = guard(refuse, fail);
+      const accept = guardRefusal(refuse, fail);
 
       const written = await writeText({
         ...settings,
@@ -159,7 +93,9 @@ export function createPrompts({
     measureRow() {
       return max((output.columns || 80) - rowLead, 1);
     },
-    search,
+    search(request) {
+      return searchRows(request, { ask, output });
+    },
     pick,
     pickSeveral,
     write,

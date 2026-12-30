@@ -1,0 +1,78 @@
+import { autocomplete } from "@clack/prompts";
+
+import { isArray } from "@auaust/toolkit";
+import { find } from "@auaust/toolkit/array";
+
+import { guardRefusal } from "#extensions/navigator/operations/guardRefusal.ts";
+import type { Asker } from "#extensions/navigator/apis";
+import type {
+  PromptRow,
+  PromptStreams,
+  SearchRequest,
+} from "#extensions/navigator/types";
+
+/**
+ * Asks for a row of a list typing narrows, highlighting the first one until the
+ * person moves to another.
+ */
+export async function searchRows<Value extends object>(
+  { readMessage, list, refuse }: SearchRequest<Value>,
+  { ask, output }: Pick<PromptStreams, "output"> & Asker,
+): Promise<Value | undefined> {
+  let rows: readonly PromptRow<Value>[] = [];
+  let listed = "";
+  let moved = false;
+
+  function findValue(picked: unknown): Value | undefined {
+    return find(rows, ({ value }) => value === picked)?.value;
+  }
+
+  const picked = await ask<object>((settings, fail) => {
+    const accept = refuse && guardRefusal(refuse, fail);
+
+    return autocomplete<object>({
+      ...settings,
+      get message() {
+        return readMessage();
+      },
+      options() {
+        const redraw = () => {
+          if (this.state !== "active" && this.state !== "error") {
+            return;
+          }
+
+          if (!moved && !this.isNavigating) {
+            this.focusedValue = undefined;
+          }
+
+          this.emit("userInput", "");
+          this.emit("userInput", this.userInput);
+
+          output.emit("resize");
+        };
+
+        if (this.userInput === listed) {
+          moved ||= this.isNavigating;
+        } else {
+          listed = this.userInput;
+          moved = false;
+
+          this.isNavigating = false;
+          this.focusedValue = undefined;
+        }
+
+        rows = list(this.userInput, redraw);
+
+        return [...rows];
+      },
+      filter: () => true,
+      validate(value) {
+        const row = isArray(value) ? undefined : findValue(value);
+
+        return row === undefined ? "Pick a row of the list" : accept?.(row);
+      },
+    });
+  });
+
+  return findValue(picked);
+}

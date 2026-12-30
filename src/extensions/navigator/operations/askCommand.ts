@@ -1,4 +1,4 @@
-import { filter, join, last, map } from "@auaust/toolkit/array";
+import { every, filter, join, last, map } from "@auaust/toolkit/array";
 import { floor, max, min } from "@auaust/toolkit/math";
 import { trim } from "@auaust/toolkit/string";
 
@@ -140,15 +140,17 @@ async function askRow(
 
   const search = createCommandSearch(inspector, level.commands);
   const rows = listRows(level, view, prompts.measureRow());
+  const onlyPlumbing = every(level.commands, ({ plumbing }) => plumbing);
   const leaving = leaveView(view) === undefined ? "leaves" : "goes back";
 
   function labelFound(row: CommandRow): PromptRow<LevelRow> {
     const path = [...row.path.slice(place.path.length, -1), nameRow(row)];
+    const marked = row.plumbing && !onlyPlumbing;
 
     return {
       value: row,
       label: labelRow(
-        `${join(path, " ")}${row.plumbing ? " (plumbing)" : ""}`,
+        `${join(path, " ")}${marked ? " (plumbing)" : ""}`,
         row.description,
         { columns: prompts.measureRow() },
       ),
