@@ -1,8 +1,28 @@
 import { defineTsdownConfig } from "@auaust/engrenage/tsdown";
+import { flatMap } from "@auaust/toolkit/array";
+import { values } from "@auaust/toolkit/object";
+
+import { collectNotices } from "#tooling/notices";
 
 export default defineTsdownConfig.at(import.meta.url)(
   {},
   {
+    plugins: [
+      {
+        name: "extendo:notices",
+        generateBundle(_options, bundle) {
+          this.emitFile({
+            type: "asset",
+            fileName: "THIRD-PARTY-NOTICES.txt",
+            source: collectNotices(
+              flatMap(values(bundle), (output) => {
+                return output.type === "chunk" ? output.moduleIds : [];
+              }),
+            ),
+          });
+        },
+      },
+    ],
     outputOptions: {
       codeSplitting: {
         groups: [

@@ -210,14 +210,6 @@ entries:
     why: The navigator drops one given before opening, without a word
     want: The declaration is refused, by lint or checkProgram
     created: 2026-12-30T12:56:43Z
-  - id: BL-ecc25f
-    title: The package bundles MIT libraries without their license texts
-    sites:
-      - package.json
-      - tsdown.config.ts
-    why: The navigator inlines @clack/prompts and its dependencies, listed in inlinedDependencies
-    want: The published files carry their notices
-    created: 2026-12-30T12:56:46Z
   - id: BL-6c1210
     title: Stepping back among several values in the navigator loses the one typed
     sites:

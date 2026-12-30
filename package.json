@@ -92,7 +92,8 @@
     "#testing/*": "./src/testing/*",
     "#testing/types": "./src/testing/types/index.ts",
     "#tests/*": "./tests/*",
-    "#tooling/*": "./tooling/*"
+    "#tooling/*": "./tooling/*",
+    "#tooling/notices": "./tooling/notices/index.ts"
   },
   "exports": {
     ".": "./dist/index.mjs",
