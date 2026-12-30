@@ -2,9 +2,10 @@ import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { isArray, isString } from "@auaust/toolkit";
-import { filter, flat, includes, toSorted } from "@auaust/toolkit/array";
+import { filter, flat, toSorted } from "@auaust/toolkit/array";
 import { awaitAll } from "@auaust/toolkit/async";
-import { entries, get } from "@auaust/toolkit/object";
+import { hasErrorCode } from "@auaust/toolkit/error";
+import { entries } from "@auaust/toolkit/object";
 
 import { pathExists } from "#discovery/operations/pathExists.ts";
 import type {
@@ -37,7 +38,7 @@ async function listNames(directory: Directory): Promise<readonly string[]> {
 
     return toSorted(names);
   } catch (error) {
-    if (includes(["ENOENT", "ENOTDIR"], get(error, "code"))) {
+    if (hasErrorCode(error, "ENOENT", "ENOTDIR")) {
       return [];
     }
 

@@ -1,4 +1,5 @@
 import { join, keys } from "@auaust/toolkit/array";
+import { addIfAbsent } from "@auaust/toolkit/setlike";
 
 import type { CommandPath } from "#declarations";
 
@@ -71,12 +72,9 @@ export function describeHelpPaths(paths: readonly CommandPath[]): string {
   const parts: string[] = [];
 
   for (const path of paths) {
-    if (written.has(path)) {
-      continue;
+    if (addIfAbsent(written, path)) {
+      parts.push(describeVariants(path, paths, written));
     }
-
-    written.add(path);
-    parts.push(describeVariants(path, paths, written));
   }
 
   return join(parts, ", ");

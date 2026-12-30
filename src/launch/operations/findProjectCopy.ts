@@ -2,7 +2,7 @@ import { findPackageJSON } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { get } from "@auaust/toolkit/object";
+import { hasErrorCode } from "@auaust/toolkit/error";
 
 import type { ProjectCopy } from "#launch/types";
 
@@ -12,7 +12,7 @@ function findManifest(base: URL): string | undefined {
   try {
     return findPackageJSON(manifest.name, base);
   } catch (error) {
-    if (get(error, "code") === "ERR_MODULE_NOT_FOUND") {
+    if (hasErrorCode(error, "ERR_MODULE_NOT_FOUND")) {
       return;
     }
 

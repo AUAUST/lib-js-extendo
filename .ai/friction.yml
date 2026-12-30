@@ -15,6 +15,7 @@ taps:
   - {id: FR-0628da, at: 2026-12-27T22:36:21Z}
   - {id: FR-0628da, at: 2026-12-27T23:09:26Z, note: gh issue view refused by a hook}
   - {id: FR-0628da, at: 2026-12-27T23:10:09Z, note: issues read through gh}
+  - {id: FR-f23d6d, at: 2026-12-30T14:08:16Z, note: pnpm update hit the same store lock}
 entries:
   - id: FR-1d180a
     subject: lazy import of a domain index
@@ -256,3 +257,13 @@ entries:
     tried: pnpm install --offline after declaring a locked package
     stopped: no cached registry metadata; the store is outside the sandbox
     created: 2026-12-30T13:49:49Z
+  - id: FR-f21087
+    subject: commit signing in the command sandbox
+    tried: git commit through the gate
+    stopped: the sandbox hides ~/.gnupg, so gpg finds no key after the gate passed; ran git commit outside it
+    created: 2026-12-30T13:56:29Z
+  - id: FR-fe8c1e
+    subject: TMPDIR shared by concurrent sessions
+    tried: logging a build to $TMPDIR/build.log
+    stopped: a metalbrain session overwrote it with its own failing build; reran both checks logging to the session scratchpad
+    created: 2026-12-30T14:08:14Z

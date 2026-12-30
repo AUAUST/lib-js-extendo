@@ -1,11 +1,13 @@
 import { includes } from "@auaust/toolkit/array";
+import { hasErrorCode } from "@auaust/toolkit/error";
 import { get } from "@auaust/toolkit/object";
 
 function rethrowUnlessClosed(this: unknown, error: unknown): void {
-  const code = get(error, "code");
-  const isTerminalClosed = code === "EIO" && get(this, "isTTY") === true;
+  const isTerminalClosed = (
+    hasErrorCode(error, "EIO") && get(this, "isTTY") === true
+  );
 
-  if (code !== "EPIPE" && !isTerminalClosed) {
+  if (!hasErrorCode(error, "EPIPE") && !isTerminalClosed) {
     throw error;
   }
 }

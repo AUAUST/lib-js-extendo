@@ -17,6 +17,7 @@ type Format = Parameters<typeof styleText>[0];
  * The lines under the message of `prompt`, as the prompt library's own
  * `text` draws them.
  */
+// @debt copies the look of the prompt library's `text`, which shows nothing typed before submission, so an upgrade can make the two differ
 function drawInput({
   state,
   error,

@@ -4,6 +4,7 @@ taps:
   - {id: BL-71c13d, at: 2026-12-27T18:42:22Z, note: "toolkit 0.11.2, alone and minified: map, filter, flatMap 1.1 kB, find and some 0.7, trim 0.5, partition 1.1, toError 5.2 still; full lint autofix adds 0 to 3 kB per entry"}
   - {id: BL-a8f301, at: 2026-12-30T13:19:25Z, note: "Since launch takes project (AUAUST/lib-js-extendo#36), a host naming the project runs its scripts on their own copy; left for hosts naming none"}
   - {id: BL-84fdce, at: 2026-12-30T13:19:25Z, note: "Since launch takes project (AUAUST/lib-js-extendo#36), a host naming the project runs its scripts on their own copy; left for hosts naming none"}
+  - {id: BL-71c13d, at: 2026-12-30T14:08:17Z, note: "toolkit 0.12.0, alone and minified: toError 0.5 kB and toMessage 0.3, resolved; map, filter, partition 1.0 to 1.1, find 0.7, trim 1.2, up from 0.5"}
 entries:
   - id: BL-40a0de
     title: Inline actions naming two parameters or more get each typed as the union of all

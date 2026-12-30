@@ -199,8 +199,8 @@ importers:
         specifier: ^0.6.5
         version: 0.6.5(eslint@10.17.0(jiti@2.7.0))(jiti@2.7.0)(magicast@0.5.5)(typescript@6.0.3)
       '@auaust/toolkit':
-        specifier: ^0.11.2
-        version: 0.11.2(eslint@10.17.0(jiti@2.7.0))
+        specifier: ^0.12.0
+        version: 0.12.0(eslint@10.17.0(jiti@2.7.0))
       '@changesets/cli':
         specifier: ^3.0.0
         version: 3.2.0
@@ -333,8 +333,8 @@ packages:
       valibot:
         optional: true
 
-  '@auaust/toolkit@0.11.2':
-    resolution: {integrity: sha512-jMlmBTmEWlzNWhnG55jVyPleC8I3FS1g7aOpQzjGc/9r0GsQDJtw4RRbzok09sSfWVUfX4z0brpxzTdsdYInzQ==}
+  '@auaust/toolkit@0.12.0':
+    resolution: {integrity: sha512-kBivoHevQg2jYzWkxOOUCKC8l1cs8p2MDvY9KDk6vUUU7/MpyhM52OcM8v0XI3Ko+/52b9M1ypomQXPRK6/B5A==}
     engines: {node: '>=22'}
     peerDependencies:
       eslint: ^10.0.0
@@ -2525,7 +2525,7 @@ snapshots:
       - jiti
       - magicast
 
-  '@auaust/toolkit@0.11.2(eslint@10.17.0(jiti@2.7.0))':
+  '@auaust/toolkit@0.12.0(eslint@10.17.0(jiti@2.7.0))':
     optionalDependencies:
       eslint: 10.17.0(jiti@2.7.0)
 
