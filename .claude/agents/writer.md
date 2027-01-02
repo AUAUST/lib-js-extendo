@@ -99,8 +99,6 @@ Dispatch gatherers to locate every source on a subject and an analyser to find o
 
 ## Wording
 
-Refines the Writing section for instructions.
-
 - Write each rule as its trigger and the behavior it produces, without words its heading, column or list states.
 - State which situations a rule reaches by the criterion deciding them, never by examples or an enumeration, whose entries agents take as its whole reach; list only what no criterion decides.
 - Show a format, code convention or command by its shortest sample or template, in place of the prose describing it.

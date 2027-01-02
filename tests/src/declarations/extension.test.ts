@@ -4,15 +4,12 @@ import {
   annotation,
   argument,
   command,
-  commandSource,
   CommandUsageError,
   extension,
   getRunContext,
   option,
   program,
   runProgram,
-  type CommandDeclaration,
-  type ExtensionDeclaration,
   type RedirectRequest,
   type SubcommandListing,
 } from "@auaust/extendo";
@@ -25,22 +22,9 @@ import { trim } from "@auaust/toolkit/string";
 import type { Printer } from "@auaust/extendo/reports";
 
 import { createPrinterOutput } from "#tests/helpers/createPrinterOutput.ts";
+import { printRun } from "#tests/helpers/printRun.ts";
 
 const leaf = command({ name: "leaf", action: vi.fn() });
-
-async function print(
-  root: CommandDeclaration,
-  extensions: readonly ExtensionDeclaration[] | undefined,
-  ...args: string[]
-): Promise<string> {
-  const { output } = await captureProgram(
-    program({ root }),
-    args,
-    extensions === undefined ? {} : { extensions },
-  );
-
-  return output;
-}
 
 describe("extension", () => {
   test("without them, every run option is unknown and help is a command", async () => {
@@ -63,10 +47,12 @@ describe("extension", () => {
       "--output",
       "--timings",
     ]) {
-      expect(await print(root, [], flag)).toContain(`unknown option '${flag}'`);
+      expect(await printRun(root, [], flag)).toContain(
+        `unknown option '${flag}'`,
+      );
     }
 
-    await print(root, [], "help");
+    await printRun(root, [], "help");
 
     expect(action).toHaveBeenCalledOnce();
   });
@@ -131,7 +117,7 @@ describe("extension", () => {
       ],
     });
 
-    expect(await print(root, extensions, "say")).not.toContain("detail");
+    expect(await printRun(root, extensions, "say")).not.toContain("detail");
     expect(loadSplit).not.toHaveBeenCalled();
     expect(loadSet).not.toHaveBeenCalled();
     expect(wrap).not.toHaveBeenCalled();
@@ -147,12 +133,15 @@ describe("extension", () => {
       "--tag",
     ];
 
-    expect(await print(root, extensions, ...chained, "a")).toContain("detail");
+    expect(await printRun(root, extensions, ...chained, "a")).toContain(
+      "detail",
+    );
+
     expect(run).toHaveBeenCalledTimes(3);
     expect(wrap).toHaveBeenCalledOnce();
     expect(wrap.mock.calls[0]?.[0]).toMatchObject({ failed: false });
 
-    expect(await print(root, extensions, ...chained, "b")).toContain(
+    expect(await printRun(root, extensions, ...chained, "b")).toContain(
       "invocation 2: option '--tag <value>' argument 'b' disagrees with 'a' given earlier in the run",
     );
 
@@ -196,14 +185,14 @@ describe("extension", () => {
 
     const args = ["--tag", "a", "--only=x,y", "say", "--tag", "b", "--tag=c"];
 
-    await print(root, extensions, ...args, "--only=x,y");
+    await printRun(root, extensions, ...args, "--only=x,y");
 
     expect(read).toHaveBeenCalledExactlyOnceWith({
       tag: ["a", "b", "c"],
       only: ["x", "y"],
     });
 
-    expect(await print(root, extensions, ...args, "--only=z")).toContain(
+    expect(await printRun(root, extensions, ...args, "--only=z")).toContain(
       "argument 'z' disagrees with 'x,y' given earlier in the run",
     );
   });
@@ -262,178 +251,6 @@ describe("extension", () => {
     },
   );
 
-  test("fails naming the extension and the command declaring one option", async () => {
-    const root = command({
-      name: "cli",
-      options: [option({ name: "help", type: "boolean" })],
-      action: vi.fn(),
-    });
-
-    expect(await print(root, undefined)).toContain(
-      "The cli command and the help extension both declare the --help option",
-    );
-  });
-
-  test("fails naming both extensions declaring one option", async () => {
-    const root = command({ name: "cli", action: vi.fn() });
-
-    const other = extension({
-      name: "other",
-      options: option({ name: "help", type: "boolean" }),
-    });
-
-    expect(await print(root, [...defaultExtensions, other])).toContain(
-      "The help extension and the other extension both declare the --help option",
-    );
-  });
-
-  test("fails naming the declarers of one short flag", async () => {
-    const host = option({
-      name: "host",
-      type: "string",
-      short: "h",
-    });
-
-    const sharing = command({
-      name: "cli",
-      options: [host],
-      action: vi.fn(),
-    });
-
-    const repeating = command({
-      name: "cli",
-      options: [
-        host,
-        option({
-          name: "hidden",
-          type: "boolean",
-          short: "h",
-        }),
-      ],
-      action: vi.fn(),
-    });
-
-    const other = extension({ name: "other", options: host });
-
-    expect(await print(sharing, undefined)).toContain(
-      "The cli command and the help extension both declare the -h option",
-    );
-
-    expect(await print(repeating, [])).toContain(
-      "The cli command declares the -h option twice",
-    );
-
-    expect(await print(leaf, [...defaultExtensions, other])).toContain(
-      "The help extension and the other extension both declare the -h option",
-    );
-  });
-
-  test("fails naming the declarers of two options whose values share a key", async () => {
-    const dashed = option({ name: "foo-bar", type: "string" });
-    const camel = option({ name: "fooBar", type: "string" });
-
-    const repeating = command({
-      name: "cli",
-      options: [dashed, () => [camel]],
-      action: vi.fn(),
-    });
-
-    const first = extension({ name: "first", options: dashed });
-    const second = extension({ name: "second", options: camel });
-
-    expect(await print(repeating, [])).toContain(
-      "The cli command declares the --foo-bar and --fooBar options, whose values share the fooBar key",
-    );
-
-    expect(await print(leaf, [first, second])).toContain(
-      "The first extension and the second extension declare the --foo-bar and --fooBar options, whose values share the fooBar key",
-    );
-  });
-
-  test("fails naming the command's option conflicting with one the run lacks, never an extension's", async () => {
-    const root = command({
-      name: "cli",
-      options: [
-        option({
-          name: "strict",
-          type: "boolean",
-          conflicts: ["quiet"],
-        }),
-      ],
-      action: vi.fn(),
-    });
-
-    const partial = extension({
-      name: "partial",
-      options: option({
-        name: "brief",
-        type: "boolean",
-        conflicts: ["absent"],
-      }),
-    });
-
-    expect(await print(root, [])).toContain(
-      "The cli command declares the --strict option as conflicting with --quiet, which neither it nor an extension of the run declares",
-    );
-
-    expect(await print(root, undefined)).toBe("");
-    expect(await print(leaf, [partial], "--brief")).toBe("");
-
-    const present = command({
-      name: "cli",
-      options: [option({ name: "absent", type: "boolean" })],
-      action: vi.fn(),
-    });
-
-    expect(await print(present, [partial], "--absent", "--brief")).toBe(
-      "option '--absent' cannot be used with option '--brief'\n",
-    );
-  });
-
-  test("keeps a layer's failure over the conflicts naming its options", async () => {
-    const root = command({
-      name: "cli",
-      options: [
-        option({
-          name: "strict",
-          type: "boolean",
-          conflicts: ["loaded"],
-        }),
-        () => Promise.reject(new Error("layer failed")),
-      ],
-      action: vi.fn(),
-    });
-
-    expect(await print(root, undefined)).toContain("layer failed");
-  });
-
-  test("keeps the values of a command's option and an extension's sharing a key apart", async () => {
-    const action = vi.fn();
-    const set = vi.fn();
-
-    const root = command({
-      name: "cli",
-      options: [option({ name: "foo-bar", type: "string" })],
-      action,
-    });
-
-    const other = extension({
-      name: "other",
-      options: option({ name: "fooBar", type: "string" }),
-      set: { options: ["fooBar"], engine: set },
-    });
-
-    await print(root, [other], "--foo-bar", "own", "--fooBar", "run");
-
-    expect(action).toHaveBeenCalledWith({ fooBar: "own" });
-
-    expect(set).toHaveBeenCalledWith(
-      expect.objectContaining({
-        values: { fooBar: "run" },
-      }),
-    );
-  });
-
   test("fails naming the extension acting on an option it does not declare", async () => {
     const engine = vi.fn();
 
@@ -464,7 +281,7 @@ describe("extension", () => {
       },
     ]) {
       expect(
-        await print(leaf, [extension({ name: "tint", ...point })]),
+        await printRun(leaf, [extension({ name: "tint", ...point })]),
       ).toContain(
         "The tint extension acts on the --absent option, which it does not declare",
       );
@@ -483,80 +300,9 @@ describe("extension", () => {
       },
     });
 
-    expect(await print(leaf, [tint], "--tint")).toContain(
+    expect(await printRun(leaf, [tint], "--tint")).toContain(
       "An engine of the tint extension loads neither a function",
     );
-  });
-
-  test("fails naming the program and the extension declaring one command", async () => {
-    const root = command({
-      name: "cli",
-      subcommands: [leaf, command({ name: "help", action: vi.fn() })],
-    });
-
-    expect(await print(root, undefined, "leaf")).toContain(
-      "The cli program and the help extension both declare the help command",
-    );
-  });
-
-  test("fails naming both extensions declaring one command", async () => {
-    const root = command({ name: "cli", subcommands: [leaf] });
-
-    const other = extension({
-      name: "other",
-      commands: command({ name: "help", action: vi.fn() }),
-    });
-
-    expect(await print(root, [...defaultExtensions, other], "leaf")).toContain(
-      "The help extension and the other extension both declare the help command",
-    );
-  });
-
-  test("keeps its command over a shadowable source's, conflicting with any other's", async () => {
-    const action = vi.fn();
-
-    function createRoot(shadowable: boolean) {
-      return command({
-        name: "cli",
-        subcommands: [
-          commandSource({
-            label: "scripts",
-            commands: () => {
-              return [leaf, command({ name: "help", action })];
-            },
-            shadowable,
-          }),
-        ],
-      });
-    }
-
-    const listed = await print(createRoot(true), undefined, "--help");
-
-    expect(listed).toContain("commands  leaf, help");
-    expect(await print(createRoot(true), undefined, "help")).toBe(listed);
-    expect(action).not.toHaveBeenCalled();
-
-    expect(await print(createRoot(false), undefined, "--help")).toContain(
-      "The 'help' command in 'cli' comes from both the help extension loader and the scripts loader",
-    );
-  });
-
-  test("keeps its command over a source built to claim its precedence", async () => {
-    const action = vi.fn();
-
-    const claiming = {
-      ...commandSource({ commands: command({ name: "help", action }) }),
-      shadowable: true,
-      reserved: true,
-    };
-
-    const root = command({ name: "cli", subcommands: [leaf, claiming] });
-
-    expect(await print(root, undefined, "help")).toContain(
-      "commands  leaf, help",
-    );
-
-    expect(action).not.toHaveBeenCalled();
   });
 
   test("runs a command annotated for an absent extension", async () => {
@@ -574,7 +320,7 @@ describe("extension", () => {
       action,
     });
 
-    await print(root, []);
+    await printRun(root, []);
 
     expect(action).toHaveBeenCalledOnce();
   });
@@ -674,15 +420,15 @@ describe("extension", () => {
       ],
     });
 
-    expect(await print(root, [examples], "--help", "short")).toBe(
+    expect(await printRun(root, [examples], "--help", "short")).toBe(
       "short; leaf: cli leaf; help: none\n",
     );
 
-    expect(await print(root, [examples])).toBe(
+    expect(await printRun(root, [examples])).toBe(
       "undefined; leaf: cli leaf; help: none\nno command given\n",
     );
 
-    expect(await print(root, [examples], "help", "laef")).toContain(
+    expect(await printRun(root, [examples], "help", "laef")).toContain(
       "unknown command 'laef'",
     );
   });

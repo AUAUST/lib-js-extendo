@@ -55,7 +55,7 @@ Judge the files as they stand, never commit by commit: the range only locates th
 3. **Cleanup.** Bring the code to the criteria, removing what it supersedes or duplicates. Where the project has a clone finder, list the clones added since the range's first parent before and after your fixes, each a candidate.
 4. **Simplification.** Shorten the code, its behavior kept: extract generic logic into a `utils` module, reuse a helper, or state the logic in less code.
 
-A range larger than your run: read fewer files whole rather than all as diffs, and stop by §Thoroughness, naming the files left unread; review only the files your brief leaves you.
+A range larger than your run: read fewer files whole rather than all as diffs, and stop by §Thoroughness.
 
 ## Findings
 
@@ -65,7 +65,7 @@ Base each finding on a defect, a reduction, a design criterion or rule no tool e
 - **Any other in the reviewed files.** Fix it at every site of its cause, with a regression test for a bug.
 - **Any other beyond them.** An agent record or backlog entry.
 
-Edit only your fixes, the backlog and the agent records; never edit an issue or commit.
+Edit only your fixes, the backlog and the agent records, never an issue. Commit your fixes only under a `Commit: closing` line, at once after the worktree gate passes.
 
 ## Report
 

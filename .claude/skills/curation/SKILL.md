@@ -38,7 +38,7 @@ Read beyond the stage-0 files only what a report points to, and check each findi
 3. **Logs.** Rename variant entries to the report's name with their log's `update`. Turn each subject `stats` flags as recurring in the `friction` or `missing` log into a backlog entry, or extend the one tracking it; report recurring discarded and instruction-lapse subjects without filing work.
 4. **Triage.** Dispatch the triage analyser. Apply only what it found; keep as a question what it could not settle, with its findings.
 5. **Overlaps.** The triage analyser also finds duplicates, overlaps, misplaced parents and issues the pushed default branch satisfies, grepping the issue file for cited paths and names.
-6. **File**, under the issue-drafts rule where the git rule allows GitHub writes, a draft for each entry needing no further decision, for the target repository's maintainers; report work needing several ordered tasks as needing planning. Stage-5 findings become draft edits: `state: completed` only when **Done when** holds on `origin/<default branch>`, `duplicate` linking the duplicate, parent moves through `subIssues`.
+6. **File**, under the issue-drafts rule where the git rule allows GitHub writes, a draft for each entry needing no further decision, for the target repository's maintainers; report work needing several ordered tasks as needing planning. Stage-5 findings become draft edits: `state: completed` only when **Done when** holds on `origin/<default branch>`, `duplicate` linking the duplicate, parent moves.
 
 ## Report
 

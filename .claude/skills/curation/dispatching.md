@@ -25,7 +25,7 @@ Issue: <issue>          one per issue, or `Draft: <path>`
 Backlog: <entry ID>     one per entry the agent works on
 Base: <dispatch base>
 Report: <path>
-Thoroughness: <level>
+Thoroughness: <level>   every dispatch
 ```
 
 Then what Writing › Transfer texts sets and the findings wanted back, never what the agent works out cheaply:
@@ -37,11 +37,11 @@ Then what Writing › Transfer texts sets and the findings wanted back, never wh
 
 ## Thoroughness levels
 
-- **Level.** Your skill's; otherwise `standard` for work of unknown cause; otherwise `scoped` for a `trivial` issue, `standard` for another `complexity`, a brief's issues taking their highest, for effort too; otherwise the agent's default. Resuming, add one only with a task of its own.
+- **Level.** Your skill's; otherwise `standard` for work of unknown cause; otherwise `scoped` for a `trivial` issue, `standard` for another `complexity`, a brief's issues taking their highest, for effort too; otherwise the agent's usual one. Resuming, add one only with a task of its own.
 
 ## Handing over
 
-Commit each work a report gives as done, closing it, empty when checkpoints hold it whole, before holding, dropping or briefing the rest: a stop ends a run, not its work. That commit is the rest's dispatch base, and the rest work at hand again once ready.
+Unless its agent did, commit each work reported done, closing it, empty when checkpoints hold it whole, before holding, dropping or briefing the rest: a stop ends a run, not its work. That commit is the rest's dispatch base, and the rest work at hand again once ready.
 
 - **A `Thoroughness stop:`.** Never resume the agent. Commit what is coherent of the work begun as `Towards`; leave the rest uncommitted, failing checks included, when the agent continuing it changes files there next, otherwise commit it as `snap` on your skill's hold branch, taken up without waiting for the user. Make the next issue due ready, then dispatch by §Funnelling, the work begun first, opening with its issue, if any, the report's path, the gaps your review found and where the rest is.
 - **An issue the stop shows large**, as `split` does. Before that dispatch, split it.
@@ -53,7 +53,7 @@ Let an agent you dispatched finish its brief: what arises on its work meanwhile 
 
 ## Reports
 
-- **Briefing.** A `Report: .ai/reports/<work>/<agent>-<task>.md` line, `<work>` being the walked issue, the run or the topic, for each report you forward or read by part, serving the work's later agents outside your context.
+- **Briefing.** A `Report: .ai/reports/<work>/<agent>-<task>.md` line, `<work>` being the walked issue, the run or the topic, for each report you forward or read by part.
 - **Reading.** Forward a report by its absolute path; read only the `## ` parts you act on.
 - **Deleting.** As the main session, delete a work's report directory in the step that ends the work, once each `Only here:` line names nothing later work needs, recording what does, and no handoff cites a file there.
 - **A writer ending with `Review suggested:`.** Only then, its work committed, dispatch one writer, `Thoroughness: scoped`, to review the range from the parent of the change's first commit, or its series' when the line names one, to its last, against the requests served, applying each fix it is confident is necessary and reporting the rest; no other round follows unless the user asks.

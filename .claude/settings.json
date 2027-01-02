@@ -113,7 +113,16 @@
       "pnpm metalbrain github *",
       "pnpm metalbrain planning issue *",
       "pnpm metalbrain agents dispatch *"
-    ]
+    ],
+    "network": {
+      "allowedDomains": ["github.com", "api.github.com", "registry.npmjs.org"]
+    },
+    "filesystem": {
+      "allowWrite": [
+        "~/Library/pnpm/store",
+        "/private/tmp/pnpm-store-operation-locks-501"
+      ]
+    }
   },
   "env": {
     "CLAUDE_CODE_SHELL": "bash"

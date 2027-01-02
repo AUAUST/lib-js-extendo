@@ -18,7 +18,7 @@ Proposals are `idea` issues the plan relates to, never sub-issues. Before a plan
 
 ## Decisions and questions
 
-- **Within your picture.** Settle it: write it with its premise into the **Decisions** of the issue it binds, replacing any line it revises, and list it in your reply with the alternative.
+- **Within your picture.** Settle it: write it with its premise into the **Decisions** of the issue it binds, ending any it revises, and list it in your reply with the alternative.
 - **Past it.** Raise it through your role's channel with your findings, changing no issue it concerns meanwhile.
 - **Answered.** Write the decision it settles into the **Decisions** of the issue it binds, and remove the question.
 

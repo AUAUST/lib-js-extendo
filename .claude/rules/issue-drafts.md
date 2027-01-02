@@ -97,12 +97,15 @@ Split an item along a seam: where an open decision or another open item's code h
 
 ## Drafts
 
-Write and edit issues as local drafts in `.ai/issues/`, never editing a claimed `<ref>.md`: `publish` merges against it. Read `.claude/rules/planning-sheet.md` before your first draft, unless loaded.
+Write and edit issues as local drafts in `.ai/issues/`, never reading or editing a claimed `<ref>.md`, which `publish` merges against. Read `.claude/rules/planning-sheet.md` before your first draft, unless loaded.
 
 - Start by reading `.ai/issues/`, where other sessions draft too: resume only your task's drafts, those the user names and those of the issues you were given; edit, check and publish only those you created, claimed or resumed.
-- Read a published issue with `pnpm metalbrain planning issue read`, never from its `<ref>.md`, and claim it before its first edit; a manifest recording `claim: existing` means another maintainer is drafting it: report it and keep working.
+- Read a published issue with `pnpm metalbrain planning issue read`; a manifest recording `claim: existing` means another maintainer is drafting it: report it and keep working.
 - Bring an issue whose body predates its type's sections to them when you edit it; fill or remove every section `create` writes, to the §Bodies shape you mean.
-- Order children only through their parent's `subIssues`.
+- **A fact, lead, assumption or decision.** Change it with `pnpm metalbrain planning issue part`, which keeps published numbers true: `update` only corrects it, `disprove` strikes a lead or assumption found wrong, and a different entry takes `remove` and `add`. Reword a moved one citing its former issue's entries by bare number.
+- **Metadata, parent or place among its siblings.** Change it with `planning issue update`. A published issue changing parent: write what the command names and publish the set its last line gives, claiming nothing by hand.
+- **Anything else, entries in tables included.** Edit the draft's file, claiming a published issue first.
+- **A settled question or planning point.** Remove it without a trace; what waits on one names the awaited decision by its subject, never a number.
 - End each round with the drafts it changed and the changes waiting on each question you asked, each such question written under its draft's **Questions**.
 - Publish when your skill says, otherwise once work needs the issue on GitHub: before dispatching it, unless the user asked to dispatch it from its draft, and before a handoff. Run `pnpm metalbrain planning issue check` on the drafts first, then `publish` on every draft due in one call, and put the diffs it prints in your next message or report. Dispatched and refused publishing: name the checked drafts in your report for your dispatcher to publish.
 

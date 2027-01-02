@@ -16,5 +16,6 @@
 /.ai/pending.yml merge=union
 /.ai/missing.yml merge=union
 /.ai/instruction-lapse.yml merge=union
+/.ai/scratchpad.md merge=union
 
 # @end

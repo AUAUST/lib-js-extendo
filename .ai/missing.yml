@@ -34,3 +34,8 @@ entries:
     need: show a prompt redraws without remnants
     instead: tests/helpers/drawScreen.ts
     created: 2026-12-30T13:49:50Z
+  - id: MI-1a5d90
+    subject: sync from the sandbox
+    need: refresh agent instructions after an upgrade
+    instead: engrenage sync fails with EPERM on .claude/settings.json; the user ran it in their terminal
+    created: 2027-01-02T13:55:53Z

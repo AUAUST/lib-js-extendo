@@ -125,8 +125,8 @@
     "std-env": "^4.3.0"
   },
   "devDependencies": {
-    "@auaust/engrenage": "^0.39.0",
-    "@auaust/metalbrain": "^0.6.5",
+    "@auaust/engrenage": "^0.41.0",
+    "@auaust/metalbrain": "^0.8.1",
     "@auaust/toolkit": "^0.12.0",
     "@changesets/cli": "^3.0.0",
     "@clack/core": "^1.6.0",
