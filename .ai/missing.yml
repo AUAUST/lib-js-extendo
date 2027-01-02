@@ -39,3 +39,8 @@ entries:
     need: refresh agent instructions after an upgrade
     instead: engrenage sync fails with EPERM on .claude/settings.json; the user ran it in their terminal
     created: 2027-01-02T13:55:53Z
+  - id: MI-0f33dd
+    subject: what a program loads before its action
+    need: count the modules and time each program of five projects loads to declare its commands
+    instead: a module hook script timing one import
+    created: 2027-01-02T14:26:47Z

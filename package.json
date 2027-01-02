@@ -30,6 +30,8 @@
     "typecheck": "engrenage typecheck"
   },
   "imports": {
+    "#agents/*": "./src/agents/*",
+    "#agents/constants": "./src/agents/constants.ts",
     "#declarations": "./src/declarations/index.ts",
     "#declarations/*": "./src/declarations/*",
     "#declarations/apis": "./src/declarations/apis/index.ts",
@@ -97,6 +99,7 @@
   },
   "exports": {
     ".": "./dist/index.mjs",
+    "./agents": "./dist/agents.mjs",
     "./chain": "./dist/chain.mjs",
     "./discovery": "./dist/discovery.mjs",
     "./engine": "./dist/engine.mjs",
@@ -112,10 +115,12 @@
     "./testing": "./dist/testing.mjs",
     "./timings": "./dist/timings.mjs",
     "./verbosity": "./dist/verbosity.mjs",
-    "./version": "./dist/version.mjs"
+    "./version": "./dist/version.mjs",
+    "./metalbrain/guides/*.md": "./data/metalbrain/guides/*.md"
   },
   "files": [
     "dist",
+    "data",
     "src",
     "CHANGELOG.md",
     "!src/tsconfig.json"

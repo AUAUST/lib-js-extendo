@@ -5,6 +5,7 @@
     "noEmit": true,
     "paths": {
       "@auaust/extendo": ["./src/entry.ts"],
+      "@auaust/extendo/agents": ["./src/agents/entry.ts"],
       "@auaust/extendo/discovery": ["./src/discovery/entry.ts"],
       "@auaust/extendo/engine": ["./src/engine/entry.ts"],
       "@auaust/extendo/eslint": ["./src/eslint/entry.ts"],

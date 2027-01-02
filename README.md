@@ -6,6 +6,8 @@ Declare commands, run them and report their output: a small engine, and parts a 
 pnpm add @auaust/extendo
 ```
 
+This page says what each part does. For which to choose, and the traps, a project whose agents run on `@auaust/metalbrain` and whose `extensions` list `@auaust/extendo` reads `pnpm metalbrain guide cli`.
+
 ## Declare a program
 
 ```ts
@@ -390,3 +392,4 @@ await fakeExecutables(
 | `/executables`                                                                   | `createExecutable`, running other programs                           |
 | `/testing`                                                                       | Captured runs, answers for the programs they run, and `checkProgram` |
 | `/eslint`                                                                        | The ESLint plugin, and the type `Rules` of its rules                 |
+| `/agents`                                                                        | What `@auaust/metalbrain` reads: the guide `cli`, for agents         |

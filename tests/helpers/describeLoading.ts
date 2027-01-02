@@ -13,6 +13,7 @@ import {
 } from "@auaust/toolkit/array";
 import { keys } from "@auaust/toolkit/object";
 import {
+  endsWith,
   raw,
   split,
   includes as toolkitIncludes,
@@ -209,6 +210,10 @@ const cases: readonly {
     entry: "./eslint",
     excluded: [/\/src\/(?!eslint\/|declarations\/)[^/\n]+\//u],
   },
+  {
+    entry: "./agents",
+    excluded: [/\/src\/(?!agents\/)[^/\n]+\//u],
+  },
 ];
 
 export function describeLoading(
@@ -224,11 +229,13 @@ export function describeLoading(
   }
 
   describe("module loading", { timeout: binaryTimeout }, () => {
-    test("covers every entry, each pattern matching a module that exists", () => {
+    test("covers every code entry, each pattern matching a module that exists", () => {
       const known = listKnownModules();
 
       expect(toSorted(map(cases, ({ entry }) => entry))).toEqual(
-        toSorted(keys(manifest.exports)),
+        toSorted(
+          filter(keys(manifest.exports), (entry) => !endsWith(entry, ".md")),
+        ),
       );
 
       for (const pattern of flatMap(cases, ({ excluded }) => excluded)) {

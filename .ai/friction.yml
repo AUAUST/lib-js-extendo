@@ -267,3 +267,8 @@ entries:
     tried: logging a build to $TMPDIR/build.log
     stopped: a metalbrain session overwrote it with its own failing build; reran both checks logging to the session scratchpad
     created: 2026-12-30T14:08:14Z
+  - id: FR-e8251a
+    subject: engrenage lint leaves no way to re-export a domain function as an action module
+    tried: export { f as default } from a domain index, and import then export default, linted in an actions directory of shopify.interscript.ch
+    stopped: batiment/role-exports refuses the first, unicorn/prefer-export-from the second; the guide cli wraps the function in a default one instead
+    created: 2027-01-02T14:37:39Z

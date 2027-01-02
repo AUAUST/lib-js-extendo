@@ -6,7 +6,8 @@ paths:
 # Project map: src
 
 ```
-src/  executables < entries < reports < scenarios < declarations < engine < extensions < discovery < defaults < launch < testing < eslint  The published library, within the Compass.  (global roles: *.d.ts *.config.ts .config/*.ts tsconfig.json tsconfig.*.json constants.ts)
+src/  executables < entries < reports < scenarios < declarations < engine < extensions < discovery < defaults < launch < testing < eslint < agents  The published library, within the Compass.  (global roles: *.d.ts *.config.ts .config/*.ts tsconfig.json tsconfig.*.json constants.ts)
+├─ agents*  State the instructions the package contributes to the agents of a project listing it.
 ├─ declarations  What a program is declared with and its actions read: the declarers, the contracts they state, usage errors and the context of the current run.
 ├─ defaults  Run programs with default output and extensions.
 ├─ discovery*  Find the programs in directories the caller names and mount them as commands.

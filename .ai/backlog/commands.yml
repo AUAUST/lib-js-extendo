@@ -222,3 +222,32 @@ entries:
     why: usageErrorKey is a unique symbol per copy, so CommandUsageError and all that reaches it differ
     want: Declarations of a same-protocol copy accepted without a cast
     created: 2026-12-30T13:19:26Z
+  - id: BL-232f34
+    title: Nothing tells an author how much code a program loads before its action
+    sites:
+      - src/testing
+    why: Interscript scripts load about 1470 modules to print help; lint judges actions only
+    want: A check failing a program whose declarations load too much
+    facts:
+      - "scripts/fonts/program.ts of Interscript loads 1473 modules in 1269 ms; protomatic, ten commands, 43 in 90 ms. Source: traced imports, 2027-01-02."
+    leads:
+      - A guide on creating a CLI could carry the advice until a check exists (analysis, 2027-01-02)
+    created: 2027-01-02T14:27:52Z
+  - id: BL-ac7bc6
+    title: An option cannot be declared as a number
+    sites:
+      - src/declarations/declarers/option.ts
+    why: Engrenage and metalbrain parse integers by hand at three sites; Interscript recorded the need
+    want: A numeric option, refusing anything else as a usage error
+    leads:
+      - "Sites: engrenage jscpdNewOptions.ts:12, metalbrain searchOptions.ts:12 and planning/walk/index.ts:19 (analyser report, 2027-01-02)"
+    created: 2027-01-02T14:27:56Z
+  - id: BL-0418c2
+    title: A short option written -s=value keeps the equals sign in its value
+    sites:
+      - src/engine
+    why: Protomatic strips it by hand, under a debt marker
+    want: The value without the sign, or a usage error naming the accepted form
+    leads:
+      - Protomatic friction FR-8f6a1e, 2026-12-28; not reproduced here
+    created: 2027-01-02T14:27:59Z

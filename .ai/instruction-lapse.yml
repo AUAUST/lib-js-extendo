@@ -107,3 +107,8 @@ entries:
     happened: cd into src/extensions/navigator in a chained read, breaking two parallel reads
     expected: absolute paths or a subshell
     created: 2026-12-30T13:30:20Z
+  - id: IL-0d478d
+    subject: cd outside a subshell
+    happened: cd into an installed package carried to the next call, where pnpm metalbrain installed a full dependency tree inside it; removed after checking creation times
+    expected: cd only within a subshell
+    created: 2027-01-02T14:24:02Z

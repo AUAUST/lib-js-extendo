@@ -48,7 +48,13 @@ export default defineConfig({
         "launch",
         "testing",
         "eslint",
+        "agents",
       ],
+    },
+  },
+  data: {
+    exports: {
+      "./metalbrain/guides/*.md": "data/metalbrain/guides/*.md",
     },
   },
   tests: {
