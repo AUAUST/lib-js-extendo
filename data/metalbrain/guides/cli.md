@@ -45,7 +45,14 @@ Measure after adding an import to a declaring module, on a second run, the first
 <program> --help --timings
 ```
 
-`startup` covers Node and the program's static imports, `source loading` its mounts and sources, a program hosted by another included. Together they take about 60 ms for a light program; several hundred is a leak. To find it, time each static import alone:
+| Phase            | Times loading                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| `startup`        | Node and static imports                                                                                 |
+| `source loading` | Mounts and function sources read to find the command asked about, a hosted program's included           |
+| `layer loading`  | Functions giving `choices`, `options` or `arguments` to that command or one above it, the root included |
+| `execution`      | Functions giving descriptions; every mount, source and function below that command                      |
+
+Together they take under 100 ms for a light program; a leak adds more than that to its phase. To find it, time each import the phase covers alone:
 
 ```sh
 node --input-type=module -e 'console.time("load"); await import("#reports"); console.timeEnd("load")'

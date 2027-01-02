@@ -29,9 +29,3 @@ entries:
     why: waits for an extendo release holding 333d95d
     owner: AUAUST/lib-js-extendo#25
     created: 2026-12-27T22:32:14Z
-  - id: PD-69a67c
-    subject: the cli guide misplaces load time under --help
-    what: state that --help shows the load time of mounts and loader functions in execution
-    why: a heavy module in either adds about 200 ms there, none to source loading (dist run)
-    owner: writer, on user consent
-    created: 2027-01-02T14:47:42Z

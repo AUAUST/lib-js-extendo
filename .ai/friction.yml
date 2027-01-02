@@ -282,3 +282,8 @@ entries:
     tried: committing a multi-line call after a one-line declaration in runProgram.test.ts
     stopped: one prettier pass splits the call, a second adds the blank line; gate --all then failed on the commit
     created: 2027-01-02T14:53:20Z
+  - id: FR-d97f4a
+    subject: a mount loading a program instead of its root command
+    tried: returned program() from commandMount load in a trial script; help silently omitted it
+    stopped: returned the command; running the mount named the cause
+    created: 2027-01-02T14:58:17Z
