@@ -29,3 +29,9 @@ entries:
     why: waits for an extendo release holding 333d95d
     owner: AUAUST/lib-js-extendo#25
     created: 2026-12-27T22:32:14Z
+  - id: PD-5ac625
+    subject: no test checks when package.json says the package helps
+    what: assert findHelpViolations finds nothing, in tests/src/agents/entry.test.ts
+    why: waits for the metalbrain release after 0.8.1 exporting it; projects ignore a wrong statement silently
+    owner: the session upgrading metalbrain
+    created: 2027-01-02T15:00:33Z

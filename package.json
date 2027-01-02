@@ -187,5 +187,9 @@
   },
   "publishConfig": {
     "access": "restricted"
+  },
+  "metalbrain": {
+    "version": "1.0",
+    "helps": "Before creating or extending a command-line program: commands, options, help, running other programs, formatted output and tests."
   }
 }
