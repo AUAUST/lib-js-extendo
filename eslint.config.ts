@@ -9,7 +9,6 @@ const preferenceRules = keys({ ...preferences.rules, ...typed.rules });
 
 const packageFreeFiles = ["src/launch/**/*.ts"];
 
-// @debt engrenage labels edit hints by a rule's last severity, whatever its files, so the block setting `info` must stay last
 export default defineEslintConfig.at(import.meta.url)(
   {},
   {

@@ -1,12 +1,5 @@
 purpose: "What a run reports: entries, printers, scenarios and how each output shows them."
 entries:
-  - id: BL-3db69c
-    title: JSON output of a tree drops its node tags
-    sites:
-      - src/reports/adapters/jsonPrinter.ts
-    why: A consumer listing records as JSON gets their titles without their IDs
-    want: JSON tree nodes carry their tag
-    created: 2026-12-22T19:14:15Z
   - id: BL-280052
     title: A tree label cannot say it is prose, so its code spans keep their backticks
     sites:
@@ -28,12 +21,3 @@ entries:
     leads:
       - About 25 lines fewer, estimated by reading (2026-12-23).
     created: 2026-12-23T14:50:48Z
-  - id: BL-121f68
-    title: Long text without spaces, as Chinese or Japanese prose, never wraps at the terminal width
-    sites:
-      - src/reports/utils/wrapReportText.ts
-    why: Wrapping breaks only at spaces, so the terminal breaks such a line itself, losing its indent
-    want: "Lines break between two wide characters too, never inside a word of narrow ones: a path or an address stays whole to copy"
-    leads:
-      - Read in src, not run (2026-12-23)
-    created: 2026-12-23T16:28:50Z

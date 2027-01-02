@@ -200,6 +200,15 @@ function readOption(
     return;
   }
 
+  if (
+    option === undefined &&
+    reading.blocked &&
+    token.index > context.firstName &&
+    context.firstName >= 0
+  ) {
+    return;
+  }
+
   if (option === undefined || !isDeclaredFlag(option, token)) {
     rejectOption(token, raw, context, reading);
 
@@ -266,9 +275,9 @@ function readUndeclared(
 
 /**
  * Parses one command's tokens in `args`, a group's up to the first name that
- * may route, reading only run options once one asks an extension to take over,
- * wherever it stands; adds a usage error to `errors` for each unknown option and
- * each missing or invalid value.
+ * may route, reading only run options once one asks an extension to take over;
+ * adds to `errors` each missing or invalid value and unknown option, but those
+ * following a name an earlier one keeps from routing.
  *
  * @throws {TypeError} When two options, run ones included, share a name or a
  * short flag; when two of the command's own, or two run ones, share a key.

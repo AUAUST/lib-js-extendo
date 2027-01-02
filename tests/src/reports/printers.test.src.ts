@@ -225,6 +225,7 @@ describe("jsonPrinter", () => {
       compact: false,
       nodes: [
         {
+          tag: "BL-2",
           label: "Other",
           children: [{ label: "want: y", children: [] }],
         },
@@ -260,6 +261,25 @@ describe("text wider than its character count", () => {
       "café    |",
       `${"한글".normalize("NFD")}    |`,
     ]);
+  });
+
+  test("breaks text written without spaces at the terminal's width, keeping punctuation beside its character", () => {
+    stubTerminal(13);
+
+    const printed = printPlain(
+      createRichPrinter(),
+      treeEntry([
+        {
+          label: "",
+          text: "日本語の文章、「折り返す」。 a/long/path",
+          children: [],
+        },
+      ]),
+    );
+
+    expect(printed).toContain(
+      "   日本語の文\n   章、「折り\n   返す」。\n   a/long/path",
+    );
   });
 
   test("aligns fields and wraps by terminal columns", () => {

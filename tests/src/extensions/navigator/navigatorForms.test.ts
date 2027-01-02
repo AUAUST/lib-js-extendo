@@ -14,7 +14,7 @@ import { forbidStyles } from "#tests/helpers/forbidStyles.ts";
 import { forgetPackageManager } from "#tests/helpers/forgetPackageManager.ts";
 import { stubKeyboard } from "#tests/helpers/stubKeyboard.ts";
 
-const { enter, down, end } = keys;
+const { enter, escape, down, end } = keys;
 
 const plumbing = helpNotes({ plumbing: true });
 
@@ -137,6 +137,24 @@ describe("navigator forms", () => {
         " ",
       ),
     );
+  });
+
+  test("keeps a value typed before when stepping back to it", async () => {
+    forgetPackageManager();
+    forbidStyles();
+
+    const { answer } = stubKeyboard();
+
+    await awaitAll([
+      runForms([]),
+      answer(
+        ["choose a command", enter],
+        ["optional value", "tag", enter],
+        ["Value 1", "one", enter],
+        ["Value 2", escape],
+        ["demo pack --tag one\n", end],
+      ),
+    ]);
   });
 
   test("leaves the line as it is on the way back from the plumbing commands", async () => {

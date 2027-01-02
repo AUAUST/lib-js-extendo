@@ -151,7 +151,8 @@ async function askText({
 }
 
 async function askTexts(asked: Asked): Promise<readonly string[] | undefined> {
-  const { message, given, required, refuse } = asked;
+  const { message, required, refuse } = asked;
+  const typed = [...asked.given];
   const texts: string[] = [];
 
   for (;;) {
@@ -160,7 +161,7 @@ async function askTexts(asked: Asked): Promise<readonly string[] | undefined> {
     const written = await askText({
       ...asked,
       message: `${message}\nValue ${position + 1}, or nothing to end`,
-      given: given.slice(position, position + 1),
+      given: typed.slice(position, position + 1),
       required: required && position === 0,
       refuse: (added) => refuse([...texts, ...added]),
       readLine: (added = []) => asked.readLine([...texts, ...added], texts),
@@ -174,6 +175,7 @@ async function askTexts(asked: Asked): Promise<readonly string[] | undefined> {
       return texts;
     } else {
       texts.push(...written);
+      typed.splice(position, 1, ...written);
     }
   }
 }

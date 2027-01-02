@@ -1,6 +1,8 @@
 import type { ParseArgsOptionsConfig } from "node:util";
 
+import { map } from "@auaust/toolkit/array";
 import { defined, record } from "@auaust/toolkit/object";
+import { startsWith } from "@auaust/toolkit/string";
 
 import type { OptionDeclaration } from "#declarations";
 import type { ParseToken } from "#engine/types";
@@ -13,6 +15,21 @@ function createParseConfig(
       return [name, defined({ type, short })];
     }),
   );
+}
+
+/**
+ * `token` without the `=` between a short flag and its value, which Node
+ * keeps in the value.
+ *
+ * @pure
+ */
+function dropShortSeparator(token: ParseToken): ParseToken {
+  return token.kind === "option" &&
+    token.inlineValue === true &&
+    !startsWith(token.rawName, "--") &&
+    startsWith(token.value, "=")
+    ? { ...token, value: token.value.slice(1) }
+    : token;
 }
 
 /**
@@ -34,5 +51,5 @@ export function tokenizeArguments(
     tokens: true,
   });
 
-  return tokens;
+  return map(tokens, dropShortSeparator);
 }

@@ -17,6 +17,7 @@ function stringifyValue(value: unknown): string {
 }
 
 interface JsonNode {
+  readonly tag: string | undefined;
   readonly label: string;
   readonly children: readonly JsonNode[];
 }
@@ -24,6 +25,7 @@ interface JsonNode {
 function readNodes(nodes: readonly TreeNode[]): JsonNode[] {
   return nodes.map((node) => {
     return {
+      tag: node.tag,
       label: readReportText(node.label),
       children: readNodes(listChildNodes(node)),
     };

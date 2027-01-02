@@ -89,23 +89,28 @@ describe("runProgram", () => {
     expect(output).toContain("set PROGRAM_DEBUG=1");
   });
 
-  test("names a debug variable any shell can set for a dashed name", async () => {
-    const { root } = createFailingProgram();
+  test.each([
+    ["my-tool", "MY_TOOL_DEBUG"],
+    ["7zip", "_7ZIP_DEBUG"],
+  ])(
+    "names a debug variable any shell can set for the name %s",
+    async (name, variable) => {
+      const { root } = createFailingProgram();
+      const renamed = program({
+        root: { ...root, name },
+      });
 
-    const dashed = program({
-      root: { ...root, name: "my-tool" },
-    });
+      const hinted = await captureProgram(renamed, ["failing"]);
 
-    const hinted = await captureProgram(dashed, ["failing"]);
+      expect(hinted.output).toContain(`set ${variable}=1`);
 
-    expect(hinted.output).toContain("set MY_TOOL_DEBUG=1");
+      vi.stubEnv(variable, "1");
 
-    vi.stubEnv("MY_TOOL_DEBUG", "1");
+      const debugged = await captureProgram(renamed, ["failing"]);
 
-    const debugged = await captureProgram(dashed, ["failing"]);
-
-    expect(debugged.output).toContain("    at ");
-  });
+      expect(debugged.output).toContain("    at ");
+    },
+  );
 
   test("prints the stack of an action failing after enabling debug", async () => {
     const { output } = await captureAction(() => {

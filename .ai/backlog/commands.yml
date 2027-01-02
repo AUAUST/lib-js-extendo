@@ -5,6 +5,7 @@ taps:
   - {id: BL-a8f301, at: 2026-12-30T13:19:25Z, note: "Since launch takes project (AUAUST/lib-js-extendo#36), a host naming the project runs its scripts on their own copy; left for hosts naming none"}
   - {id: BL-84fdce, at: 2026-12-30T13:19:25Z, note: "Since launch takes project (AUAUST/lib-js-extendo#36), a host naming the project runs its scripts on their own copy; left for hosts naming none"}
   - {id: BL-71c13d, at: 2026-12-30T14:08:17Z, note: "toolkit 0.12.0, alone and minified: toError 0.5 kB and toMessage 0.3, resolved; map, filter, partition 1.0 to 1.1, find 0.7, trim 1.2, up from 0.5"}
+  - {id: BL-232f34, at: 2027-01-02T14:47:14Z, note: "timings show a heavy load and its phase, never the import; under --help loaders count as execution, and startup mixes Node with the program (measured 2027-01-02)"}
 entries:
   - id: BL-40a0de
     title: Inline actions naming two parameters or more get each typed as the union of all
@@ -43,13 +44,6 @@ entries:
       - Only the JavaScript maps embed their sources; the declaration maps point to src (dist at f17d114).
       - engrenage sync adds src to files whenever source maps are on; toolkit and jaune publish it too (syncPackageJson.ts).
     created: 2026-12-22T04:15:23Z
-  - id: BL-c9312b
-    title: A program named with a leading digit names a debug variable no shell can set
-    sites:
-      - src/engine/utils/toDebugVariable.ts
-    why: "Issue #6 replaces the characters no variable accepts, but `7zip` still gives `7ZIP_DEBUG`"
-    done: Its hint names an assignable variable
-    created: 2026-12-22T04:30:22Z
   - id: BL-d043cc
     title: No check fails when a package entry gains or loses a public name
     sites:
@@ -87,14 +81,6 @@ entries:
     facts:
       - "tsc 6 on dist, strict: TS2769 and TS7006 with a bare or listed function; it passes annotated or without parameter (2026-12-22)"
     created: 2026-12-22T13:41:14Z
-  - id: BL-bfb485
-    title: Usage errors suggest nothing for a transposed command name or an inline value on a boolean flag
-    sites:
-      - src/engine/utils/suggestName.ts
-      - src/engine/operations/parseCommandTokens.ts
-    why: mpa does not suggest map, and --check=x fails as an unknown option without suggesting --check
-    want: Suggestions catching transpositions and a boolean flag given an inline value
-    created: 2026-12-22T19:14:14Z
   - id: BL-a2888c
     title: No declaration for an argument given positionally or as a flag
     sites:
@@ -141,15 +127,6 @@ entries:
     leads:
       - The status line reads the width at each draw and rests at its line start, so it should survive resizing (src read, 2026-12-23).
     created: 2026-12-23T14:50:53Z
-  - id: BL-56aa6d
-    title: Valid options after a command are reported unknown when an unknown option precedes it
-    sites:
-      - src/engine/operations/parseCommandTokens.ts
-    why: with --yes push --force, --force is also reported unknown, though push declares it
-    want: Only the misplaced option is reported
-    facts:
-      - An unknown option blocks routing, so later tokens are read as the group own (src/engine/operations/parseCommandTokens.ts, readOption).
-    created: 2026-12-24T12:50:47Z
   - id: BL-a8f301
     title: A script written for a newer extendo than the one running it loses features without a word
     sites:
@@ -181,9 +158,6 @@ entries:
     want: The error gives the command names of the group, or the usage and option names of the command
     leads:
       - The share is counted from command statistics of agents in five repositories, 2026-12-28
-    related:
-      - BL-bfb485
-      - BL-56aa6d
     created: 2026-12-27T23:12:58Z
   - id: BL-104428
     title: The usage text of a command does not name its required options
@@ -211,12 +185,6 @@ entries:
     why: The navigator drops one given before opening, without a word
     want: The declaration is refused, by lint or checkProgram
     created: 2026-12-30T12:56:43Z
-  - id: BL-6c1210
-    title: Stepping back among several values in the navigator loses the one typed
-    sites:
-      - src/extensions/navigator/operations/askValue.ts
-    why: The value asked again starts empty, or as it was before the prompt opened
-    created: 2026-12-30T12:56:48Z
   - id: BL-1c2efc
     title: Declarations typed by one extendo copy do not type-check where another copy takes them
     why: usageErrorKey is a unique symbol per copy, so CommandUsageError and all that reaches it differ
@@ -242,12 +210,3 @@ entries:
     leads:
       - "Sites: engrenage jscpdNewOptions.ts:12, metalbrain searchOptions.ts:12 and planning/walk/index.ts:19 (analyser report, 2027-01-02)"
     created: 2027-01-02T14:27:56Z
-  - id: BL-0418c2
-    title: A short option written -s=value keeps the equals sign in its value
-    sites:
-      - src/engine
-    why: Protomatic strips it by hand, under a debt marker
-    want: The value without the sign, or a usage error naming the accepted form
-    leads:
-      - Protomatic friction FR-8f6a1e, 2026-12-28; not reproduced here
-    created: 2027-01-02T14:27:59Z

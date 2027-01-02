@@ -199,9 +199,56 @@ describe("resolveInvocation", () => {
     await expect(resolve(group, "--quiet=true", "leaf")).resolves.toMatchObject(
       {
         kind: "failure",
-        errors: [new CommandUsageError("unknown option '--quiet=true'")],
+        errors: [
+          new CommandUsageError(
+            "option '--quiet' takes no value: '--quiet=true'",
+          ),
+        ],
       },
     );
+  });
+
+  test("reports only the misplaced option when the command it precedes takes options of its own", async () => {
+    const group = command({ name: "program", subcommands: [createLeaf()] });
+
+    await expect(
+      resolve(group, "--bogus", "leaf", "3", "--note", "hi", "--verbose"),
+    ).resolves.toMatchObject({
+      errors: [
+        new CommandUsageError(
+          "unknown option '--bogus': a command's option goes after that command",
+        ),
+      ],
+      values: { verbose: true },
+    });
+  });
+
+  test("reads a short flag's value after an equals sign, one the value starts with kept elsewhere", async () => {
+    const root = command({
+      name: "program",
+      options: [
+        option({
+          name: "set",
+          type: "string",
+          short: "s",
+        }),
+      ],
+      action: () => toPromise((_options: { set?: string | undefined }) => {}),
+    });
+
+    const read = async (...args: string[]) => {
+      const resolution = await resolve(root, ...args);
+
+      return resolution.kind === "invocation" && resolution.parameters[0];
+    };
+
+    await expect(read("-s=v")).resolves.toEqual({ set: "v" });
+
+    await expect(read("-sv")).resolves.toEqual({ set: "v" });
+
+    await expect(read("-s", "=v")).resolves.toEqual({ set: "=v" });
+
+    await expect(read("--set==v")).resolves.toEqual({ set: "=v" });
   });
 
   test("names an unknown option matching a positional argument as positional, with the command's usage line", async () => {
@@ -234,6 +281,20 @@ describe("resolveInvocation", () => {
       ],
     });
 
+    await expect(
+      resolve(
+        command({
+          name: "program",
+          subcommands: [command({ name: "map", subcommands: [createLeaf()] })],
+        }),
+        "mpa",
+      ),
+    ).resolves.toMatchObject({
+      errors: [
+        new CommandUsageError("unknown command 'mpa'\n(Did you mean map?)"),
+      ],
+    });
+
     await expect(resolve(group, "friction", "ta")).resolves.toMatchObject({
       kind: "failure",
       errors: [new CommandUsageError("unknown command 'ta'")],
@@ -256,7 +317,9 @@ describe("resolveInvocation", () => {
     ).resolves.toMatchObject({
       kind: "failure",
       errors: [
-        new CommandUsageError("unknown option '--quiet=true'"),
+        new CommandUsageError(
+          "option '--quiet' takes no value: '--quiet=true'",
+        ),
         new CommandUsageError("unknown command 'nope'"),
       ],
       values: { verbose: true },

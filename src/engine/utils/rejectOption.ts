@@ -13,7 +13,7 @@ import type { Misspellings, ParseToken } from "#engine/types";
 
 /**
  * Adds the usage error of an unknown option, noting the flags its suggestion
- * chooses from.
+ * chooses from, or of a boolean one given a value.
  *
  * @confined
  */
@@ -53,6 +53,12 @@ export function rejectOption(
       new CommandUsageError(
         `unknown option '${rawName}': '${name}' is a positional argument; usage: ${[...path, describeCommandUsage(declaration, declared)].join(" ")}`,
       ),
+    );
+  }
+
+  if (isLong && inlineValue === true && known.has(name)) {
+    return void errors.push(
+      new CommandUsageError(`option '${rawName}' takes no value: '${raw}'`),
     );
   }
 
