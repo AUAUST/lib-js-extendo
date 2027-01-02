@@ -1,5 +1,20 @@
 # @auaust/extendo
 
+## 0.3.2
+
+### Patch Changes
+
+- Add the guide `cli` on creating a command-line program, printed by `pnpm metalbrain guide cli` in a project listing `@auaust/extendo` among its `extensions`, from `@auaust/metalbrain` 0.7.0 on (b4becafd5)
+- Add to `package.json` when the package helps, which the `@auaust/metalbrain` release following 0.8.1 lists in `pnpm metalbrain guide` of every project it is installed in (f812e50a7)
+- Fix options given after a command's name being reported as unknown when an unknown option stands before that name: only the misplaced one is reported (0b71749f6)
+- Fix a short option written `-s=value` keeping the equals sign in its value (0b71749f6)
+- Change the error on a boolean option given a value, as in `--check=x`, to say that it takes none, instead of calling it unknown (0b71749f6)
+- Add to usage errors the suggestion of a name whose neighbouring characters were swapped, as `map` for `mpa` (0b71749f6)
+- Fix the debug variable of a program named with a leading digit, which no shell could set: `7zip` reads `_7ZIP_DEBUG` (0b71749f6)
+- Fix `--output json` leaving out the `tag` of a tree's nodes (0b71749f6)
+- Fix Chinese and Japanese text running past the terminal's width: lines break between its characters, punctuation kept in place (0b71749f6)
+- Fix the navigator losing a value typed among several when stepping back to it (0b71749f6)
+
 ## 0.3.1
 
 ### Patch Changes
