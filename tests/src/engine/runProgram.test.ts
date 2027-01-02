@@ -96,6 +96,7 @@ describe("runProgram", () => {
     "names a debug variable any shell can set for the name %s",
     async (name, variable) => {
       const { root } = createFailingProgram();
+
       const renamed = program({
         root: { ...root, name },
       });

@@ -272,3 +272,13 @@ entries:
     tried: export { f as default } from a domain index, and import then export default, linted in an actions directory of shopify.interscript.ch
     stopped: batiment/role-exports refuses the first, unicorn/prefer-export-from the second; the guide cli wraps the function in a default one instead
     created: 2027-01-02T14:37:39Z
+  - id: FR-badfca
+    subject: gh fails certificate checks in the sandbox
+    tried: gh run list and gh pr list to read CI before a release
+    stopped: x509 OSStatus -26276 through the sandbox proxy; ran them outside it
+    created: 2027-01-02T14:52:53Z
+  - id: FR-5fabc2
+    subject: the commit gate leaves a file prettier would still change
+    tried: committing a multi-line call after a one-line declaration in runProgram.test.ts
+    stopped: one prettier pass splits the call, a second adds the blank line; gate --all then failed on the commit
+    created: 2027-01-02T14:53:20Z
